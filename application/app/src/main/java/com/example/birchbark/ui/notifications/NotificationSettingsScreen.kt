@@ -15,23 +15,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.birchbark.model.NotificationSettingsRepository
-import com.google.firebase.Firebase
-import com.google.firebase.auth.auth
+import com.example.birchbark.model.NotificationRepository
 /**
  * Notification Settings Screen — Issue #23 (US 01.10.01).
  *
  * Allows authenticated users to enable or disable notifications.
  * Loads saved preferences from Firebase Firestore and saves changes
- * through NotificationSettingsRepository.
+ * through NotificationRepository.
  *
  * Handles loading, saving, and error states, and restores the
  * previous preference if saving fails.
  */
 @Composable
-fun NotificationSettingsScreen() {
-    val uid = Firebase.auth.currentUser?.uid
-    val repository = remember { NotificationSettingsRepository() }
+fun NotificationSettingsScreen(fid: String) {
+    val repository = remember { NotificationRepository() }
 
     var notificationsEnabled by remember { mutableStateOf(true) }
     var loading by remember { mutableStateOf(true) }
@@ -46,29 +43,28 @@ fun NotificationSettingsScreen() {
             }
         }
     }
+        LaunchedEffect(fid) {
+            loading = true
+            loaded = false
 
-    LaunchedEffect(uid) {
-        loading = true
-        loaded = false
-
-        if (uid == null) {
-            loading = false
-            message = "Please sign in first."
-        } else {
-            repository.loadPreference(
-                uid = uid,
-                onSuccess = { savedValue ->
-                    notificationsEnabled = savedValue
-                    loading = false
-                    loaded = true
-                },
-                onFailure = { error ->
-                    loading = false
-                    message = "Loading failed: ${error.message}"
-                }
-            )
+            if (fid.isBlank()) {
+                loading = false
+                message = "Unable to identify user."
+            } else {
+                repository.isEnabled(
+                    fid = fid,
+                    onResult = { savedValue ->
+                        notificationsEnabled = savedValue
+                        loading = false
+                        loaded = true
+                    },
+                    onFailure = { error ->
+                        loading = false
+                        message = "Loading failed: ${error.message}"
+                    }
+                )
+            }
         }
-    }
 
     Column(
         modifier = Modifier.fillMaxSize().padding(24.dp),
@@ -84,15 +80,15 @@ fun NotificationSettingsScreen() {
             enabled = notificationsEnabled,
             interactive = loaded && !saving,
             onEnabledChange = { newValue ->
-                if (uid != null && loaded && !saving) {
+                if (fid.isNotBlank() && loaded && !saving) {
                     val oldValue = notificationsEnabled
 
                     notificationsEnabled = newValue
                     saving = true
                     message = "Saving..."
 
-                    repository.savePreference(
-                        uid = uid,
+                    repository.setEnabled(
+                        fid = fid,
                         enabled = newValue,
                         onSuccess = {
                             saving = false

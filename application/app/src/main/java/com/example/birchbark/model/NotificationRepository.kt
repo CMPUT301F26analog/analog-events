@@ -5,6 +5,8 @@ package com.example.birchbark.model
 import com.google.android.gms.tasks.Tasks
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.firestore.MetadataChanges
 
 /**
  * US 01.10.01, 02.10.01, 02.10.02, 02.12.01, 03.08.01, 03.12.01: saves and loads
@@ -141,7 +143,42 @@ class NotificationRepository {
     ) {
         loadWhere("recipientId", recipientId, onResult, onFailure)
     }
+    /**
+     * US 01.03.01, 01.03.02: Observes an entrant's inbox
+     * in real time, newest first.
+     *
+     * @param recipientId the entrant's FID.
+     * @param onResult returns notifications and cache status.
+     * @param onFailure handles Firestore errors.
+     * @return registration used to remove the listener.
+     */
+    fun observeInbox(
+        recipientId: String,
+        onResult: (List<AppNotification>, Boolean) -> Unit,
+        onFailure: (Exception) -> Unit
+    ): ListenerRegistration {
 
+        return db.collection("notifications")
+            .whereEqualTo("recipientId", recipientId)
+            .addSnapshotListener(MetadataChanges.INCLUDE) { snapshot, error ->
+
+                if (error != null) {
+                    onFailure(error)
+                    return@addSnapshotListener
+                }
+
+                if (snapshot != null) {
+                    val notifications = snapshot
+                        .toObjects(AppNotification::class.java)
+                        .sortedByDescending { it.createdAt }
+
+                    onResult(
+                        notifications,
+                        snapshot.metadata.isFromCache
+                    )
+                }
+            }
+    }
     /**
      * US 02.10.02, 03.12.01: everything a user sent, newest first.
      *

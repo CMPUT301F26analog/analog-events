@@ -42,6 +42,7 @@ import com.example.birchbark.ui.owner.OwnerCampsitesApp
 import com.example.birchbark.ui.entrant.EntrantCampsitesApp
 import com.example.birchbark.ui.entrant.EditProfileScreen
 import androidx.compose.foundation.layout.statusBarsPadding
+import com.example.birchbark.ui.notifications.NotificationInboxScreen
 
 
 
@@ -127,6 +128,33 @@ private fun RoleHome(
     }
     val selected = activeRole
 
+    var viewingNotificationSettings by remember(profile.fid) {
+        mutableStateOf(false)
+    }
+    var viewingNotifications by remember(profile.fid) {
+        mutableStateOf(false)
+    }
+    if (viewingNotificationSettings && selected == "entrant") {
+        BackHandler {
+            viewingNotificationSettings = false
+        }
+
+        NotificationSettingsScreen(fid = profile.fid)
+        return
+    }
+    if (viewingNotifications && selected == "entrant") {
+        BackHandler {
+            viewingNotifications = false
+        }
+
+        NotificationInboxScreen(
+            fid = profile.fid,
+            onBack = {
+                viewingNotifications = false
+            }
+        )
+        return
+    }
     if (selected == null) {
         RoleSelectionScreen(
             roles = roles,
@@ -149,7 +177,22 @@ private fun RoleHome(
             .fillMaxSize()
             .statusBarsPadding()
     ) {
-
+        if (selected == "entrant") {
+            TextButton(
+                onClick = {
+                    viewingNotificationSettings = true
+                }
+            ) {
+                Text("Notification Settings")
+            }
+        }
+        if (selected == "entrant") {
+            TextButton(
+                onClick = { viewingNotifications = true }
+            ) {
+                Text("Notifications")
+            }
+        }
         if (selected == "entrant" || selected == "owner") {
             TextButton(
                 onClick = { viewingProfile = true }
