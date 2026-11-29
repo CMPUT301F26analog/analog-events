@@ -188,18 +188,21 @@ fun toListItems(reservations: List<Reservation>, campsites: Map<String, Campsite
         //rejected ones show as cancelled so the entrant sees what happened (US 02.08.01)
         .filter {
             it.status == ReservationStatus.CONFIRMED ||
-                it.status == ReservationStatus.CANCELLED ||
-                it.status == ReservationStatus.REJECTED
+                    it.status == ReservationStatus.CANCELLED ||
+                    it.status == ReservationStatus.REJECTED
         }
         .mapNotNull { reservation ->
             val start = reservation.startDate ?: return@mapNotNull null
             val end = reservation.endDate ?: return@mapNotNull null
+            val camp = reservation.campsiteId?.let { campsites[it] }
             ReservationListItem(
                 id = reservation.id,
-                campsiteName = reservation.campsiteId?.let { campsites[it]?.name } ?: "Campsite",
+                campsiteName = camp?.name ?: "Campsite",
                 startDate = Time.toLocalDate(start),
                 endDate = Time.lastDayOf(end),
-                cancelled = reservation.status != ReservationStatus.CONFIRMED
+                cancelled = reservation.status != ReservationStatus.CONFIRMED,
+                campsiteId = reservation.campsiteId,
+                imageUrl = camp?.allImages()?.firstOrNull()
             )
         }
 }

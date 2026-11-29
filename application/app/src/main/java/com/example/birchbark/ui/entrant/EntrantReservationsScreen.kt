@@ -94,6 +94,7 @@ fun EntrantReservationsScreen(
             PhotoCard(
                 height = 220.dp,
                 imageUrl = details.imageUrl,
+                campsiteId = details.campsiteId,
                 topRow = { StatusChip(statusText, statusKind) },
                 bottomStart = {
                     Text(
@@ -178,9 +179,10 @@ fun EntrantReservationsScreen(
                             modifier = Modifier.testTag("reservation-${reservation.id}"),
                             onClick = { selectedReservation = reservation },
                             imageUrl = reservation.imageUrl,
+                            campsiteId = reservation.campsiteId,
                             topRow = { StatusChip(statusText, statusKind) },
                             bottomStart = {
-                                Text(
+                        Text(
                                     reservation.campsiteName,
                                     style = MaterialTheme.typography.titleLarge,
                                     fontWeight = FontWeight.ExtraBold,

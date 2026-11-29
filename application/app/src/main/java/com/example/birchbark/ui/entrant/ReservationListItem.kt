@@ -18,6 +18,7 @@ data class ReservationListItem(
     val startDate: LocalDate,
     val endDate: LocalDate,
     val cancelled: Boolean = false,
+    val campsiteId: String? = null,
     val imageUrl: String? = null
 )
 
