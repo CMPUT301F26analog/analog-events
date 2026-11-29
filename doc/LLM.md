@@ -4185,3 +4185,21 @@ When the owner has no related campsites, lotteries, reservations, bookings, or w
     }
 }
 
+## Prompt #112 (Akshat)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Akshat Singh Chana |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-29-2026 |
+
+### Prompt
+
+> Restyle the owner home to match the admin side: bottom navigation bar, header, and campsite cards, without changing any logic.
+
+### Answer
+
+> Claude rewrote OwnerCampsitesApp to put the owner's main screens under a Scaffold with an admin-style NavigationBar and UserHeader, restyled MyCampsitesList to use ScreenTitle, CampsiteCard and EmptyState, kept the existing test tags, and passed the owner's name from MainActivity.
+
+---
