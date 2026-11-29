@@ -4258,3 +4258,21 @@ When the owner has no related campsites, lotteries, reservations, bookings, or w
 > Claude restyled OwnerReservationsList with a ScreenTitle, gold pill tabs, TealCard reservation cards with a StatusChip per status, styled Reject and Message entrant actions and a centered empty state, keeping all test tags and dialog texts.
 
 ---
+## Prompt #116 (Akshat)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Akshat Singh Chana |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-29-2026 |
+
+### Prompt
+
+> UserRepositoryTest fails with PERMISSION_DENIED when saving the profile. Find out why and fix the test.
+
+### Answer
+
+> Claude found the test used the old addProfile, which the current users rule rejects, and rewrote it to sign in anonymously, register through registerProfile (profile and authLinks in one batch), verify with getProfile, and clean up with removeProfile.
+
+---
