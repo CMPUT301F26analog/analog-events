@@ -4221,3 +4221,21 @@ When the owner has no related campsites, lotteries, reservations, bookings, or w
 > Claude wrote a reusable DatePickerField (an OutlinedTextField with a button that opens a Material3 DatePickerDialog and fills the field as YYYY-MM-DD), a PickerDates helper converting between the text and the picker's UTC millis, used it for the four Create Lottery date fields, and added unit tests.
 
 ---
+## Prompt #114 (Akshat)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Akshat Singh Chana |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-29-2026 |
+
+### Prompt
+
+> Restyle the owner campsite details screen to look like the admin side, keeping all the existing behaviour and test tags.
+
+### Answer
+
+> Claude rewrote CampsiteDetailsContent with a PhotoCard header, details grouped in TealCard sections with gold headings (About, Policies, Location, Lottery and bookings), and styled gold and outlined action buttons, keeping every test tag and tested text.
+
+---
