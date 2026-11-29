@@ -4203,3 +4203,21 @@ When the owner has no related campsites, lotteries, reservations, bookings, or w
 > Claude rewrote OwnerCampsitesApp to put the owner's main screens under a Scaffold with an admin-style NavigationBar and UserHeader, restyled MyCampsitesList to use ScreenTitle, CampsiteCard and EmptyState, kept the existing test tags, and passed the owner's name from MainActivity.
 
 ---
+## Prompt #113 (Akshat)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Akshat Singh Chana |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-29-2026 |
+
+### Prompt
+
+> Replace typed lottery dates with a pop-up calendar date picker like the entrant filter screen, without changing how the form reads the dates.
+
+### Answer
+
+> Claude wrote a reusable DatePickerField (an OutlinedTextField with a button that opens a Material3 DatePickerDialog and fills the field as YYYY-MM-DD), a PickerDates helper converting between the text and the picker's UTC millis, used it for the four Create Lottery date fields, and added unit tests.
+
+---
