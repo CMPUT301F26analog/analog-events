@@ -259,7 +259,11 @@ private fun RoleHome(
                             }
                         }
                     }
-                    "owner" -> OwnerCampsitesApp(ownerId = profile.fid)
+                    "owner" -> OwnerCampsitesApp(
+                        ownerId = profile.fid,
+                        ownerName = listOf(profile.firstName, profile.lastName)
+                            .filter { it.isNotBlank() }.joinToString(" ")
+                    )
                     "admin" -> key(adminRefresh) {
                         AdminBrowseScreen(
                             adminName = listOf(profile.firstName, profile.lastName)

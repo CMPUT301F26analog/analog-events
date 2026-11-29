@@ -6,13 +6,17 @@ import com.example.birchbark.model.MessageSide
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.example.birchbark.ui.theme.BirchBarkColors
+import com.example.birchbark.ui.theme.UserHeader
 import com.example.birchbark.model.Campsite
 import com.example.birchbark.model.Lottery
 import com.example.birchbark.ui.screens.EditLotteryRoute
@@ -32,18 +36,29 @@ import com.example.birchbark.waitlist.OwnerWaitlistScreen
  * the invite screen and Lottery Invites opens the owner's invites (US 02.04.08).
  * Sent Notifications opens everything the owner has sent (US 02.10.02).
  *
+ * The home screens (Campsites, Bookings, Messages, Sent) sit under a bottom
+ * bar like the admin side; the other screens open full screen on top of them.
+ *
  * Uses a few variables to remember which screen is open instead of a navigation
  * library, so nothing new had to be added to the build file. The phone's back
  * button goes back one screen.
  */
 
+/** The sections in the owner's bottom bar. */
+private enum class OwnerTab { CAMPSITES, BOOKINGS, MESSAGES, SENT }
+
 /**
  * Shows whichever owner campsite screen is open.
  *
  * @param ownerId the owner's ID, passed to the list and register screens.
+ * @param ownerName shown in the header above the bottom-bar screens.
  */
 @Composable
-fun OwnerCampsitesApp(ownerId: String) {
+fun OwnerCampsitesApp(ownerId: String, ownerName: String = "") {
+    //which bottom-bar section is showing
+    var tab by rememberSaveable { mutableStateOf(OwnerTab.CAMPSITES) }
+    //the reservation whose messages to open, when coming from Bookings
+    var threadId by rememberSaveable { mutableStateOf<String?>(null) }
     //null or false means that screen isn't open
     var registering by remember { mutableStateOf(false) }
     var selectedCampsiteId by remember { mutableStateOf<String?>(null) }
@@ -53,12 +68,9 @@ fun OwnerCampsitesApp(ownerId: String) {
     var waitlistLotteryId by remember { mutableStateOf<String?>(null) }
     var galleryCampsite by remember { mutableStateOf<Campsite?>(null) }
     var qrCampsite by remember { mutableStateOf<Campsite?>(null) }
-    var viewingReservations by remember { mutableStateOf(false) }
     //US 02.04.08: the lottery being invited into, and the invites screen
     var invitingInto by remember { mutableStateOf<Lottery?>(null) }
     var viewingInvites by remember { mutableStateOf(false) }
-    //US 02.10.02: the sent notifications screen
-    var viewingSent by remember { mutableStateOf(false) }
     val editing = editingCampsite
     val lotteryFor = lotteryCampsite
     val editLotteryFor = editingLotteryFor
@@ -68,35 +80,7 @@ fun OwnerCampsitesApp(ownerId: String) {
     val qrFor = qrCampsite
     val inviteLottery = invitingInto
 
-    var messages by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-    var threadId by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
-    if (viewingSent) {
-        //sent notifications screen (US 02.10.02), back goes to the list
-        BackHandler { viewingSent = false }
-        SentNotificationsScreen(
-            ownerId = ownerId,
-            onBack = { viewingSent = false }
-        )
-    } else if (messages) {
-        Column(Modifier.fillMaxSize()) {
-            Box(Modifier.weight(1f)) {
-                key(threadId) { MessageCenter(ownerId, MessageSide.OWNER, initialReservationId = threadId,
-                    onBack = { messages = false; threadId = null }, onNotifications = { viewingSent = true }) }
-            }
-            NavigationBar {
-                NavigationBarItem(false, {
-                    messages = false; threadId = null; viewingReservations = false
-                }, icon = { Text("△") }, label = { Text("Campsites") })
-                NavigationBarItem(false, {
-                    messages = false; threadId = null; viewingReservations = false; registering = true
-                }, icon = { Text("+") }, label = { Text("Register") })
-                NavigationBarItem(false, {
-                    messages = false; threadId = null; viewingReservations = true
-                }, icon = { Text("▦") }, label = { Text("Bookings") })
-                NavigationBarItem(true, { threadId = null }, icon = { Text("✉") }, label = { Text("Messages") })
-            }
-        }
-    } else if (viewingInvites) {
+    if (viewingInvites) {
         //lottery invites screen (US 02.04.08), back goes to the list
         BackHandler { viewingInvites = false }
         LotteryInvitesScreen(
@@ -110,25 +94,12 @@ fun OwnerCampsitesApp(ownerId: String) {
             lottery = inviteLottery,
             onBack = { invitingInto = null }
         )
-    } else if (viewingReservations) {
-        //reservations screen (US 02.07.01-03), back goes to the list
-        BackHandler { viewingReservations = false }
-        OwnerReservationsScreen(
-            ownerId = ownerId,
-            onBack = { viewingReservations = false },
-            onOpenMessage = { threadId = it; messages = true }
-        )
     } else if (waitlistId != null) {
-
-        BackHandler {
-            waitlistLotteryId = null
-        }
-
+        BackHandler { waitlistLotteryId = null }
         OwnerWaitlistScreen(
             lotteryId = waitlistId,
             onBack = { waitlistLotteryId = null }
         )
-
     } else if (qrFor != null) {
         BackHandler { qrCampsite = null }
         CampsiteQrCodeScreen(campsite = qrFor, onBack = { qrCampsite = null })
@@ -187,15 +158,95 @@ fun OwnerCampsitesApp(ownerId: String) {
             onInviteClick = { lottery -> invitingInto = lottery }
         )
     } else {
-        //list screen
-        MyCampsitesScreen(
-            ownerId = ownerId,
-            onCampsiteClick = { campsite -> selectedCampsiteId = campsite.id },
-            onRegisterClick = { registering = true },
-            onReservationsClick = { viewingReservations = true },
-            onInvitesClick = { viewingInvites = true },
-            onSentClick = { viewingSent = true },
-            onMessagesClick = { messages = true }
-        )
+        //the bottom-bar screens; back from any of them goes to Campsites
+        if (tab != OwnerTab.CAMPSITES) {
+            BackHandler { tab = OwnerTab.CAMPSITES; threadId = null }
+        }
+        Scaffold(
+            containerColor = BirchBarkColors.DarkGreen,
+            bottomBar = {
+                NavigationBar(containerColor = BirchBarkColors.DarkGreen) {
+                    OwnerTabItem("⌂", "Campsites", OwnerTab.CAMPSITES, tab, "owner-campsites-tab") {
+                        tab = it; threadId = null
+                    }
+                    OwnerTabItem("▦", "Bookings", OwnerTab.BOOKINGS, tab, "owner-bookings-tab") {
+                        tab = it; threadId = null
+                    }
+                    OwnerTabItem("✉", "Messages", OwnerTab.MESSAGES, tab, "owner-messages-tab") {
+                        tab = it; threadId = null
+                    }
+                    OwnerTabItem("▤", "Sent", OwnerTab.SENT, tab, "owner-sent-tab") {
+                        tab = it; threadId = null
+                    }
+                }
+            }
+        ) { padding ->
+            Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+                if (ownerName.isNotBlank()) {
+                    UserHeader(name = ownerName)
+                }
+                Box(modifier = Modifier.weight(1f)) {
+                    when (tab) {
+                        OwnerTab.CAMPSITES -> MyCampsitesScreen(
+                            ownerId = ownerId,
+                            onCampsiteClick = { campsite -> selectedCampsiteId = campsite.id },
+                            onRegisterClick = { registering = true },
+                            onReservationsClick = { tab = OwnerTab.BOOKINGS },
+                            onInvitesClick = { viewingInvites = true },
+                            onSentClick = { tab = OwnerTab.SENT },
+                            onMessagesClick = { tab = OwnerTab.MESSAGES }
+                        )
+
+                        //reservations (US 02.07.01-03)
+                        OwnerTab.BOOKINGS -> OwnerReservationsScreen(
+                            ownerId = ownerId,
+                            onBack = { tab = OwnerTab.CAMPSITES },
+                            onOpenMessage = { threadId = it; tab = OwnerTab.MESSAGES }
+                        )
+
+                        //reservation messages (US 02.12.01)
+                        OwnerTab.MESSAGES -> key(threadId) {
+                            MessageCenter(
+                                ownerId, MessageSide.OWNER, initialReservationId = threadId,
+                                onBack = { tab = OwnerTab.CAMPSITES; threadId = null },
+                                onNotifications = { tab = OwnerTab.SENT }
+                            )
+                        }
+
+                        //sent notifications (US 02.10.02)
+                        OwnerTab.SENT -> SentNotificationsScreen(
+                            ownerId = ownerId,
+                            onBack = { tab = OwnerTab.CAMPSITES }
+                        )
+                    }
+                }
+            }
+        }
     }
+}
+
+/** One bottom-bar item, coloured like the admin side's. */
+@Composable
+private fun RowScope.OwnerTabItem(
+    icon: String,
+    label: String,
+    tab: OwnerTab,
+    selected: OwnerTab,
+    tag: String,
+    onSelect: (OwnerTab) -> Unit
+) {
+    NavigationBarItem(
+        modifier = Modifier.testTag(tag),
+        selected = selected == tab,
+        onClick = { onSelect(tab) },
+        icon = { Text(icon) },
+        label = { Text(label) },
+        colors = NavigationBarItemDefaults.colors(
+            selectedIconColor = BirchBarkColors.DarkGreen,
+            selectedTextColor = BirchBarkColors.Gold,
+            indicatorColor = BirchBarkColors.Gold,
+            unselectedIconColor = BirchBarkColors.MutedText,
+            unselectedTextColor = BirchBarkColors.MutedText
+        )
+    )
 }

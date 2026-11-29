@@ -1,24 +1,19 @@
 package com.example.birchbark.ui.owner
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,6 +26,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.birchbark.model.Campsite
 import com.example.birchbark.model.CampsiteRepository
+import com.example.birchbark.ui.theme.BirchBarkColors
+import com.example.birchbark.ui.theme.CampsiteCard
+import com.example.birchbark.ui.theme.EmptyState
+import com.example.birchbark.ui.theme.ScreenTitle
+import com.example.birchbark.ui.theme.birchBarkButtonColors
 
 /**
  * US 02.03.01 View my campsites. The owner's "Your Campsites" page from the
@@ -44,11 +44,9 @@ import com.example.birchbark.model.CampsiteRepository
  * just draws whatever list it's given. That way the intent tests can give it
  * fake campsites without needing Firestore.
  *
- * Outstanding issues. The cards don't show a picture, rating or lottery status
- * yet like the mockup does, those need image upload, ratings and the lottery
- * link. The mockup has register in a bottom bar, for now it's a button since
- * there's no bottom bar yet. The ownerId comes from the dev login for now
- * until device ID (US 01.09.01) is done.
+ * Bookings, Messages and Sent notifications are in the owner's bottom bar
+ * ([OwnerCampsitesApp]); this screen keeps Register, Lottery invites and Sent
+ * notifications at the top.
  */
 
 /**
@@ -117,18 +115,18 @@ fun MyCampsitesScreen(
 
     if (error != null) {
         Box(
-            modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp),
+            modifier = Modifier.fillMaxSize().padding(16.dp),
             contentAlignment = Alignment.Center
         ) {
-            Text(error)
+            Text(error, color = BirchBarkColors.Cream)
         }
     } else if (list == null) {
         //still loading
         Box(
-            modifier = Modifier.fillMaxSize().safeDrawingPadding(),
+            modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
-            CircularProgressIndicator()
+            CircularProgressIndicator(color = BirchBarkColors.Gold)
         }
     } else {
         MyCampsitesList(
@@ -167,9 +165,9 @@ fun MyCampsitesList(
 }
 
 /**
- * Draws the owner's campsites as cards that swipe left and right, like the
- * mockup. Each one shows at least the name and location. If the list is empty
- * it shows a message telling the owner to register one.
+ * Draws the owner's campsites as photo cards (the same card the entrant and
+ * admin lists use), with Register at the top. If the list is empty it shows
+ * a message telling the owner to register one.
  *
  * @param campsites the campsites to show.
  * @param onCampsiteClick called with the campsite the owner tapped.
@@ -189,67 +187,57 @@ fun MyCampsitesList(
     onInvitesClick: () -> Unit = {},
     onSentClick: () -> Unit = {}
 ) {
-    Column(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)) {
-        Text("Your Campsites", style = MaterialTheme.typography.headlineSmall)
-        Spacer(modifier = Modifier.height(8.dp))
-        OutlinedButton(
-            onClick = onRegisterClick,
-            modifier = Modifier.testTag("registerButton")
+    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
+        //title with Register on the right, like the admin screens' title rows
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Register a Campsite")
+            ScreenTitle("Your Campsites", modifier = Modifier.weight(1f))
+            Button(
+                onClick = onRegisterClick,
+                colors = birchBarkButtonColors(),
+                modifier = Modifier.testTag("registerButton")
+            ) {
+                Text("+ Register")
+            }
         }
-        //US 02.07.01-03: reservations across all the owner's campsites
-        OutlinedButton(
-            onClick = onReservationsClick,
-            modifier = Modifier.testTag("reservationsButton")
-        ) {
-            Text("My Reservations")
+
+        //less used links; Bookings, Messages and Sent are also in the bottom bar
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            //US 02.04.08: invites from other owners to join their lottery
+            TextButton(
+                onClick = onInvitesClick,
+                modifier = Modifier.testTag("invitesButton")
+            ) {
+                Text("Lottery invites", color = BirchBarkColors.Gold)
+            }
+            //US 02.10.02: everything the owner has sent
+            TextButton(
+                onClick = onSentClick,
+                modifier = Modifier.testTag("sentNotificationsButton")
+            ) {
+                Text("Sent notifications", color = BirchBarkColors.Gold)
+            }
         }
-        OutlinedButton(onClick = onMessagesClick) { Text("Messages") }
-        //US 02.04.08: invites from other owners to join their lottery
-        OutlinedButton(
-            onClick = onInvitesClick,
-            modifier = Modifier.testTag("invitesButton")
-        ) {
-            Text("Lottery Invites")
-        }
-        //US 02.10.02: everything the owner has sent
-        OutlinedButton(
-            onClick = onSentClick,
-            modifier = Modifier.testTag("sentNotificationsButton")
-        ) {
-            Text("Sent Notifications")
-        }
-        Spacer(modifier = Modifier.height(16.dp))
 
         if (campsites.isEmpty()) {
-            Text(
-                "You haven't registered any campsites yet. Register one to see it here.",
-                modifier = Modifier.testTag("emptyMessage")
+            EmptyState(
+                title = "No campsites yet",
+                hint = "Tap + Register to add your first campsite.",
+                modifier = Modifier.fillMaxWidth().testTag("emptyMessage")
             )
         } else {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(campsites) { campsite ->
-                    Card(
-                        modifier = Modifier
-                            .width(280.dp)
-                            .clickable { onCampsiteClick(campsite) }
-                            .testTag("campsiteCard")
-                    ) {
-                        Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-                            Text(campsite.name, style = MaterialTheme.typography.titleLarge)
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(campsite.location, style = MaterialTheme.typography.bodyMedium)
-                            Spacer(modifier = Modifier.height(16.dp))
-                            //button to view campsite details, like the arrow button in the mockup
-                            Button(
-                                onClick = { onCampsiteClick(campsite) },
-                                modifier = Modifier.align(Alignment.End)
-                            ) {
-                                Text("View details")
-                            }
-                        }
-                    }
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+                contentPadding = PaddingValues(vertical = 8.dp)
+            ) {
+                items(campsites, key = { it.id }) { campsite ->
+                    CampsiteCard(
+                        campsite = campsite,
+                        onClick = { onCampsiteClick(campsite) },
+                        modifier = Modifier.testTag("campsiteCard")
+                    )
                 }
             }
         }
