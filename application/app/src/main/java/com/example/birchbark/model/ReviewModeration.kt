@@ -10,4 +10,11 @@ object ReviewModeration {
             review.copy(comment = "")
         }
     }
+    fun removeRating(review: Review): Review? {
+        return if (review.comment.isBlank()) {
+            null
+        } else {
+            review.copy(rating = null)
+        }
+    }
 }

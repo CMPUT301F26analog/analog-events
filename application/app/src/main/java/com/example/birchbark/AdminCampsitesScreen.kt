@@ -278,10 +278,25 @@ fun AdminCampsitesScreen() {
     selectedCampsite?.let { campsite ->
         AdminCampsiteDetailsFlow(
             campsite = campsite,
-            onClose = { selectedCampsite = null },
-            onDeleted = {
-                campsites = campsites.filterNot { it.campsiteId == campsite.campsiteId }
+            onClose = {
                 selectedCampsite = null
+            },
+            onDeleted = {
+                campsites = campsites.filterNot {
+                    it.campsiteId == campsite.campsiteId
+                }
+                selectedCampsite = null
+            },
+            onRatingChanged = { rating ->
+                campsites = campsites.map {
+                    if (it.campsiteId == campsite.campsiteId) {
+                        it.copy(rating = rating)
+                    } else {
+                        it
+                    }
+                }
+
+                selectedCampsite = selectedCampsite?.copy(rating = rating)
             }
         )
     }
@@ -294,6 +309,7 @@ fun AdminCampsitesScreen() {
  * @param onClose returns to the admin's previous screen.
  * @param onDeleted closes the QR dialog and refreshes admin data after deletion.
  */
+
 @Composable
 fun AdminScannedCampsiteDetails(
     campsite: Campsite,
@@ -325,78 +341,170 @@ fun AdminScannedCampsiteDetails(
 private fun AdminCampsiteDetailsFlow(
     campsite: CampsitePreview,
     onClose: () -> Unit,
-    onDeleted: () -> Unit
+    onDeleted: () -> Unit,
+    onRatingChanged: (Double) -> Unit = {}
 ) {
     val finishDeletion = onDeleted
-    var confirming by remember(campsite.campsiteId) { mutableStateOf(false) }
-    var showingReviews by remember(campsite.campsiteId) { mutableStateOf(false) }
-    var deleting by remember(campsite.campsiteId) { mutableStateOf(false) }
-    var deleteError by remember(campsite.campsiteId) { mutableStateOf<String?>(null) }
+
+    var confirming by remember(campsite.campsiteId) {
+        mutableStateOf(false)
+    }
+
+    var showingReviews by remember(campsite.campsiteId) {
+        mutableStateOf(false)
+    }
+
+    var ratingsMode by remember(campsite.campsiteId) {
+        mutableStateOf(false)
+    }
+
+    var displayedRating by remember(campsite.campsiteId) {
+        mutableStateOf(campsite.rating)
+    }
+
+    var deleting by remember(campsite.campsiteId) {
+        mutableStateOf(false)
+    }
+
+    var deleteError by remember(campsite.campsiteId) {
+        mutableStateOf<String?>(null)
+    }
+
     if (showingReviews) {
         AdminReviewsRoute(
             campsiteId = campsite.campsiteId,
             campsiteName = campsite.name,
+            ratingsMode = ratingsMode,
             onClose = {
                 showingReviews = false
+            },
+            onRatingChanged = { rating ->
+                displayedRating = rating
+                onRatingChanged(rating)
             }
         )
         return
     }
+
     if (!confirming) {
         AlertDialog(
             onDismissRequest = onClose,
             containerColor = TealCard,
-            title = { Text(campsite.name, color = Cream) },
+            title = {
+                Text(campsite.name, color = Cream)
+            },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Text("Location: ${campsite.location}", color = Cream)
                     Text("Owner: ${campsite.owner}", color = Cream)
-                    Text("Rating: ★ ${campsite.rating}", color = Gold)
+                    Text("Rating: ★ $displayedRating", color = Gold)
                     Text("Site type: ${campsite.siteType}", color = Cream)
                     Text("Capacity: ${campsite.capacity}", color = Cream)
                     Text("Status: ${campsite.status}", color = Cream)
+
                     TextButton(
                         modifier = Modifier.testTag("admin-view-reviews"),
                         onClick = {
+                            ratingsMode = false
                             showingReviews = true
                         }
                     ) {
                         Text("View reviews", color = Gold)
                     }
+
+                    TextButton(
+                        modifier = Modifier.testTag("admin-view-ratings"),
+                        onClick = {
+                            ratingsMode = true
+                            showingReviews = true
+                        }
+                    ) {
+                        Text("View ratings", color = Gold)
+                    }
                 }
             },
             dismissButton = {
-                TextButton(onClick = { confirming = true; deleteError = null },
-                    modifier = Modifier.testTag("adminQrDeleteButton")) { Text("Delete campsite", color = Gold) }
+                TextButton(
+                    onClick = {
+                        confirming = true
+                        deleteError = null
+                    },
+                    modifier = Modifier.testTag("adminQrDeleteButton")
+                ) {
+                    Text("Delete campsite", color = Gold)
+                }
             },
             confirmButton = {
-                TextButton(onClick = onClose, modifier = Modifier.testTag("adminQrCloseButton")) { Text("Close", color = Gold) }
+                TextButton(
+                    onClick = onClose,
+                    modifier = Modifier.testTag("adminQrCloseButton")
+                ) {
+                    Text("Close", color = Gold)
+                }
             }
         )
     } else {
         AlertDialog(
-            onDismissRequest = { if (!deleting) { confirming = false; deleteError = null } },
-            containerColor = TealCard,
-            title = { Text("Delete campsite?", color = Cream) },
-            text = { Column {
-                Text("Delete ${campsite.name} from the campsites?", color = Cream)
-                deleteError?.let { Text(it, color = Cream) }
-            } },
-            confirmButton = {
-                TextButton(enabled = !deleting, onClick = {
-                    deleting = true
+            onDismissRequest = {
+                if (!deleting) {
+                    confirming = false
                     deleteError = null
-                    CampsiteRepository().deleteCampsite(campsite.campsiteId, object : CampsiteRepository.DeleteCallback {
-                        override fun onDeleted() { deleting = false; finishDeletion() }
-                        override fun onError(error: Exception) {
-                            deleting = false
-                            deleteError = error.localizedMessage ?: "Could not delete campsite."
-                        }
-                    })
-                }) { Text("Delete", color = Gold) }
+                }
+            },
+            containerColor = TealCard,
+            title = {
+                Text("Delete campsite?", color = Cream)
+            },
+            text = {
+                Column {
+                    Text(
+                        "Delete ${campsite.name} from the campsites?",
+                        color = Cream
+                    )
+                    deleteError?.let {
+                        Text(it, color = Cream)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !deleting,
+                    onClick = {
+                        deleting = true
+                        deleteError = null
+
+                        CampsiteRepository().deleteCampsite(
+                            campsite.campsiteId,
+                            object : CampsiteRepository.DeleteCallback {
+                                override fun onDeleted() {
+                                    deleting = false
+                                    finishDeletion()
+                                }
+
+                                override fun onError(error: Exception) {
+                                    deleting = false
+                                    deleteError = error.localizedMessage
+                                        ?: "Could not delete campsite."
+                                }
+                            }
+                        )
+                    }
+                ) {
+                    Text("Delete", color = Gold)
+                }
             },
             dismissButton = {
-                TextButton(enabled = !deleting, onClick = { confirming = false; deleteError = null }) { Text("Cancel", color = Cream) }
+                TextButton(
+                    enabled = !deleting,
+                    onClick = {
+                        confirming = false
+                        deleteError = null
+                    }
+                ) {
+                    Text("Cancel", color = Cream)
+                }
             }
         )
     }

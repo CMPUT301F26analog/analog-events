@@ -26,6 +26,10 @@ class ReviewRepository {
     //created on first use, so checking an invalid review never needs Firebase (and can be unit tested)
     private val db by lazy { FirebaseFirestore.getInstance() }
 
+    interface RemoveRatingCallback {
+        fun onRemoved(remainingReview: Review?, campsite: Campsite)
+        fun onError(error: Exception)
+    }
     /** Receives the result of [saveReview]. Exactly one function is called. */
     interface SaveCallback {
         /**
@@ -131,6 +135,79 @@ class ReviewRepository {
         }
     }
 
+    /**
+     * US 03.09.01: Removes a rating and updates the campsite's overall rating.
+     */
+    fun removeRating(review: Review, callback: RemoveRatingCallback) {
+        if (review.campsiteId.isBlank() ||
+            review.entrantId.isBlank() ||
+            review.rating == null
+        ) {
+            callback.onError(
+                IllegalArgumentException("A rating is required.")
+            )
+            return
+        }
+
+        val campsiteRef = db.collection(CAMPSITES)
+            .document(review.campsiteId)
+
+        val reviewRef = campsiteRef.collection(REVIEWS)
+            .document(review.entrantId)
+
+        db.runTransaction { transaction ->
+
+            val campsite = transaction.get(campsiteRef)
+                .toObject(Campsite::class.java)
+                ?: throw FirebaseFirestoreException(
+                    "Campsite not found.",
+                    FirebaseFirestoreException.Code.NOT_FOUND
+                )
+
+            val current = transaction.get(reviewRef)
+                .toObject(Review::class.java)
+
+            // Prevent removing the same rating twice.
+            if (current == null || current.rating == null) {
+                return@runTransaction Pair(current, campsite)
+            }
+
+            if (current.rating != review.rating) {
+                throw FirebaseFirestoreException(
+                    "The rating has changed. Reopen the ratings and try again.",
+                    FirebaseFirestoreException.Code.ABORTED
+                )
+            }
+
+            val remaining = ReviewModeration.removeRating(current)
+
+            val updatedCampsite = ReviewCalculator.update(
+                campsite,
+                oldRating = current.rating,
+                newRating = null
+            )
+
+            if (remaining == null) {
+                transaction.delete(reviewRef)
+            } else {
+                transaction.update(reviewRef, "rating", null)
+            }
+
+            transaction.update(
+                campsiteRef,
+                "ratingTotal", updatedCampsite.ratingTotal,
+                "ratingCount", updatedCampsite.ratingCount
+            )
+
+            Pair(remaining, updatedCampsite)
+
+        }.addOnSuccessListener { (remaining, campsite) ->
+            callback.onRemoved(remaining, campsite)
+
+        }.addOnFailureListener { error ->
+            callback.onError(error)
+        }
+    }
     /**
      * Loads all reviews for a campsite, ordered newest first.
      *

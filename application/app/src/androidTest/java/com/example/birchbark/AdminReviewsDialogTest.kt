@@ -40,7 +40,8 @@ class AdminReviewsDialogTest {
 
     private fun show(
         fail: Boolean = false,
-        initialReviews: List<Review> = listOf(violating, other)
+        initialReviews: List<Review> = listOf(violating, other),
+        ratingsMode: Boolean = false
     ) {
         composeRule.setContent {
 
@@ -66,7 +67,11 @@ class AdminReviewsDialogTest {
                         } else {
                             reviews = reviews.mapNotNull {
                                 if (it.entrantId == review.entrantId) {
-                                    ReviewModeration.removeComment(it)
+                                    if (ratingsMode) {
+                                        ReviewModeration.removeRating(it)
+                                    } else {
+                                        ReviewModeration.removeComment(it)
+                                    }
                                 } else {
                                     it
                                 }
@@ -74,7 +79,8 @@ class AdminReviewsDialogTest {
 
                             finished(null)
                         }
-                    }
+                    },
+                    ratingsMode = ratingsMode,
                 )
             }
         }
@@ -178,5 +184,57 @@ class AdminReviewsDialogTest {
 
         composeRule.onNodeWithText("No written reviews.")
             .assertIsDisplayed()
+    }
+    @Test
+    fun ratingsModeDisplaysOnlyRatings() {
+        show(ratingsMode = true)
+
+        composeRule.onNodeWithText("★ 4/5")
+            .assertIsDisplayed()
+
+        composeRule.onNodeWithTag("remove-rating-u2")
+            .assertDoesNotExist()
+    }
+
+    @Test
+    fun cancellingRatingRemovalKeepsRating() {
+        show(ratingsMode = true)
+
+        composeRule.onNodeWithTag("remove-rating-u1")
+            .performClick()
+
+        composeRule.onNodeWithText("Remove rating?")
+            .assertIsDisplayed()
+
+        composeRule.onNodeWithTag("cancel-rating-removal")
+            .performClick()
+
+        composeRule.onNodeWithText("★ 4/5")
+            .assertIsDisplayed()
+
+        composeRule.runOnIdle {
+            assertEquals(0, removalCalls)
+        }
+    }
+
+    @Test
+    fun confirmingRatingRemovalRemovesSelectedRating() {
+        show(ratingsMode = true)
+
+        composeRule.onNodeWithTag("remove-rating-u1")
+            .performClick()
+
+        composeRule.onNodeWithTag("confirm-rating-removal")
+            .performClick()
+
+        composeRule.onNodeWithText("★ 4/5")
+            .assertDoesNotExist()
+
+        composeRule.onNodeWithText("No ratings.")
+            .assertIsDisplayed()
+
+        composeRule.runOnIdle {
+            assertEquals(1, removalCalls)
+        }
     }
 }

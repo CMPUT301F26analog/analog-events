@@ -41,4 +41,56 @@ class ReviewModerationTest {
             ReviewModeration.removeComment(ratingOnly)
         )
     }
+    @Test
+    fun removingRatingKeepsWrittenReview() {
+        assertEquals(
+            review.copy(rating = null),
+            ReviewModeration.removeRating(review)
+        )
+    }
+
+    @Test
+    fun removingRatingWithoutCommentDeletesDocument() {
+        assertNull(
+            ReviewModeration.removeRating(
+                review.copy(comment = "")
+            )
+        )
+    }
+
+    @Test
+    fun removingRatingUpdatesCampsiteAverage() {
+        val campsite = Campsite(
+            ratingTotal = 12,
+            ratingCount = 3
+        )
+
+        val updated = ReviewCalculator.update(
+            campsite,
+            oldRating = 3,
+            newRating = null
+        )
+
+        assertEquals(9, updated.ratingTotal)
+        assertEquals(2, updated.ratingCount)
+        assertEquals(4.5, updated.averageRating()!!, 0.001)
+    }
+
+    @Test
+    fun removingLastRatingLeavesNoAverage() {
+        val campsite = Campsite(
+            ratingTotal = 4,
+            ratingCount = 1
+        )
+
+        val updated = ReviewCalculator.update(
+            campsite,
+            oldRating = 4,
+            newRating = null
+        )
+
+        assertEquals(0, updated.ratingTotal)
+        assertEquals(0, updated.ratingCount)
+        assertNull(updated.averageRating())
+    }
 }

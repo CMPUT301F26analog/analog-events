@@ -12,6 +12,7 @@ import com.example.birchbark.model.Review
 import com.example.birchbark.model.ReviewModeration
 import com.example.birchbark.model.ReviewRepository
 import com.example.birchbark.ui.theme.BirchBarkColors
+import com.example.birchbark.model.Campsite
 
 /**
  * Loads reviews for the selected campsite and handles repository requests.
@@ -20,7 +21,9 @@ import com.example.birchbark.ui.theme.BirchBarkColors
 fun AdminReviewsRoute(
     campsiteId: String,
     campsiteName: String,
-    onClose: () -> Unit
+    onClose: () -> Unit,
+    ratingsMode: Boolean = false,
+    onRatingChanged: (Double) -> Unit = {}
 ) {
     val repository = remember { ReviewRepository() }
 
@@ -28,8 +31,13 @@ fun AdminReviewsRoute(
         mutableStateOf(emptyList<Review>())
     }
 
-    var loading by remember { mutableStateOf(true) }
-    var loadError by remember { mutableStateOf<String?>(null) }
+    var loading by remember(campsiteId) {
+        mutableStateOf(true)
+    }
+
+    var loadError by remember(campsiteId) {
+        mutableStateOf<String?>(null)
+    }
 
     LaunchedEffect(campsiteId) {
         repository.getAllReviews(
@@ -57,29 +65,64 @@ fun AdminReviewsRoute(
         loading = loading,
         loadError = loadError,
         onClose = onClose,
+        ratingsMode = ratingsMode,
+
+
+
         onRemoveReview = { review, finished ->
 
-            repository.removeComment(
-                review,
-                object : ReviewRepository.RemoveCallback {
+            if (ratingsMode) {
+                repository.removeRating(
+                    review,
+                    object : ReviewRepository.RemoveRatingCallback {
 
-                    override fun onRemoved() {
-                        campsiteReviews = campsiteReviews.mapNotNull {
-                            if (it.entrantId == review.entrantId) {
-                                ReviewModeration.removeComment(it)
-                            } else {
-                                it
+                        override fun onRemoved(
+                            remainingReview: Review?,
+                            campsite: Campsite
+                        ) {
+                            campsiteReviews = campsiteReviews.mapNotNull {
+                                if (it.entrantId == review.entrantId) {
+                                    remainingReview
+                                } else {
+                                    it
+                                }
                             }
+
+                            onRatingChanged(
+                                campsite.averageRating() ?: 0.0
+                            )
+
+                            finished(null)
                         }
 
-                        finished(null)
+                        override fun onError(error: Exception) {
+                            finished(error)
+                        }
                     }
+                )
+            } else {
+                repository.removeComment(
+                    review,
+                    object : ReviewRepository.RemoveCallback {
 
-                    override fun onError(error: Exception) {
-                        finished(error)
+                        override fun onRemoved() {
+                            campsiteReviews = campsiteReviews.mapNotNull {
+                                if (it.entrantId == review.entrantId) {
+                                    ReviewModeration.removeComment(it)
+                                } else {
+                                    it
+                                }
+                            }
+
+                            finished(null)
+                        }
+
+                        override fun onError(error: Exception) {
+                            finished(error)
+                        }
                     }
-                }
-            )
+                )
+            }
         }
     )
 }
@@ -87,13 +130,18 @@ fun AdminReviewsRoute(
  * US 03.10.01: Allows an admin to view and remove written reviews.
  */
 @Composable
+/**
+ * Allows admins to view and remove violating ratings and reviews.
+ * US 03.09.01 and US 03.10.01.
+ */
 fun AdminReviewsDialog(
     campsiteName: String,
     reviews: List<Review>,
     loading: Boolean,
     loadError: String?,
     onClose: () -> Unit,
-    onRemoveReview: (Review, (Exception?) -> Unit) -> Unit
+    onRemoveReview: (Review, (Exception?) -> Unit) -> Unit,
+    ratingsMode: Boolean = false
 ) {
     var pendingReview by remember {
         mutableStateOf<Review?>(null)
@@ -103,8 +151,14 @@ fun AdminReviewsDialog(
     var removeError by remember { mutableStateOf<String?>(null) }
 
     val selected = pendingReview
-    val writtenReviews = reviews.filter {
-        it.comment.isNotBlank()
+    val contentType = if (ratingsMode) "rating" else "review"
+
+    val visibleReviews = reviews.filter {
+        if (ratingsMode) {
+            it.rating != null
+        } else {
+            it.comment.isNotBlank()
+        }
     }
 
     if (selected == null) {
@@ -114,7 +168,11 @@ fun AdminReviewsDialog(
 
             title = {
                 Text(
-                    "Reviews: $campsiteName",
+                    if (ratingsMode) {
+                        "Ratings: $campsiteName"
+                    } else {
+                        "Reviews: $campsiteName"
+                    },
                     color = BirchBarkColors.Cream
                 )
             },
@@ -122,7 +180,7 @@ fun AdminReviewsDialog(
             text = {
                 when {
                     loading -> {
-                        Text("Loading reviews...")
+                        Text("Loading ${contentType}s...")
                     }
 
                     loadError != null -> {
@@ -132,8 +190,14 @@ fun AdminReviewsDialog(
                         )
                     }
 
-                    writtenReviews.isEmpty() -> {
-                        Text("No written reviews.")
+                    visibleReviews.isEmpty() -> {
+                        Text(
+                            if (ratingsMode) {
+                                "No ratings."
+                            } else {
+                                "No written reviews."
+                            }
+                        )
                     }
 
                     else -> {
@@ -142,7 +206,7 @@ fun AdminReviewsDialog(
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             items(
-                                writtenReviews,
+                                visibleReviews,
                                 key = { it.entrantId }
                             ) { review ->
 
@@ -157,20 +221,24 @@ fun AdminReviewsDialog(
                                     )
 
                                     Text(
-                                        review.comment,
+                                        if (ratingsMode) {
+                                            "★ ${review.rating}/5"
+                                        } else {
+                                            review.comment
+                                        },
                                         color = BirchBarkColors.Cream
                                     )
 
                                     TextButton(
                                         modifier = Modifier.testTag(
-                                            "remove-review-${review.entrantId}"
+                                            "remove-$contentType-${review.entrantId}"
                                         ),
                                         onClick = {
                                             pendingReview = review
                                             removeError = null
                                         }
                                     ) {
-                                        Text("Remove review")
+                                        Text("Remove $contentType")
                                     }
                                 }
                             }
@@ -186,7 +254,6 @@ fun AdminReviewsDialog(
             }
         )
     } else {
-
         AlertDialog(
             onDismissRequest = {
                 if (!removing) {
@@ -197,7 +264,7 @@ fun AdminReviewsDialog(
             containerColor = BirchBarkColors.TealCard,
 
             title = {
-                Text("Remove review?")
+                Text("Remove $contentType?")
             },
 
             text = {
@@ -205,10 +272,20 @@ fun AdminReviewsDialog(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        "Remove this written review? Any star rating will be kept."
+                        if (ratingsMode) {
+                            "Remove this rating? Any written review will be kept."
+                        } else {
+                            "Remove this written review? Any star rating will be kept."
+                        }
                     )
 
-                    Text(selected.comment)
+                    Text(
+                        if (ratingsMode) {
+                            "★ ${selected.rating}/5"
+                        } else {
+                            selected.comment
+                        }
+                    )
 
                     removeError?.let {
                         Text(
@@ -222,7 +299,9 @@ fun AdminReviewsDialog(
             confirmButton = {
                 TextButton(
                     enabled = !removing,
-                    modifier = Modifier.testTag("confirm-review-removal"),
+                    modifier = Modifier.testTag(
+                        "confirm-$contentType-removal"
+                    ),
 
                     onClick = {
                         removing = true
@@ -235,7 +314,7 @@ fun AdminReviewsDialog(
                                 pendingReview = null
                             } else {
                                 removeError = error.localizedMessage
-                                    ?: "Could not remove review."
+                                    ?: "Could not remove $contentType."
                             }
                         }
                     }
@@ -247,7 +326,9 @@ fun AdminReviewsDialog(
             dismissButton = {
                 TextButton(
                     enabled = !removing,
-                    modifier = Modifier.testTag("cancel-review-removal"),
+                    modifier = Modifier.testTag(
+                        "cancel-$contentType-removal"
+                    ),
                     onClick = {
                         pendingReview = null
                     }
