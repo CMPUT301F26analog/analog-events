@@ -161,6 +161,19 @@ internal fun EntrantCampsiteDetailsRoute(
         })
     }
 
+    var allCampsites by remember { mutableStateOf<List<Campsite>>(emptyList()) }
+
+    LaunchedEffect(Unit) {
+        com.example.birchbark.model.CampsiteRepository().getAllCampsites(
+            object : com.example.birchbark.model.CampsiteRepository.ListCallback {
+                override fun onLoaded(campsites: List<Campsite>) {
+                    allCampsites = campsites
+                }
+                override fun onError(error: Exception) {}
+            }
+        )
+    }
+
     // Handle Android system back button cleanly across all sub-screens
     BackHandler {
         when (activeSubScreen) {
@@ -212,15 +225,22 @@ internal fun EntrantCampsiteDetailsRoute(
 
         else -> {
             val list = lotteries.orEmpty()
-            //the open lottery if there is one, otherwise the latest one so we can say why they can't join
             val lottery = selectOpenLottery(list, System.currentTimeMillis())
                 ?: list.maxByOrNull { it.registrationStart }
+
+            val otherLotteryCampsites = remember(lottery, allCampsites, currentCampsite.id) {
+                val ids = lottery?.campsiteIds?.distinct().orEmpty()
+                if (ids.size <= 1) emptyList()
+                else allCampsites.filter { it.id in ids && it.id != currentCampsite.id }
+            }
 
             when (activeSubScreen) {
                 "details" -> {
                     CampsiteDetailsScreen(
                         campsite = currentCampsite,
                         lottery = lottery,
+                        otherLotteryCampsites = otherLotteryCampsites,
+                        onSelectCampsite = { chosen -> currentCampsite = chosen },
                         joined = false,
                         isFull = false,
                         message = null,
