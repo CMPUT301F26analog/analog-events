@@ -1,4 +1,6 @@
 package com.example.birchbark.ui.entrant
+import com.example.birchbark.ui.notifications.NotificationInboxScreen
+import com.example.birchbark.ui.notifications.EntrantNotificationAlerts
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -64,8 +66,12 @@ fun EntrantApp(
     onProfileDeleted: () -> Unit
 ) {
     var currentProfile by remember { mutableStateOf(profile) } // TBD
+    EntrantNotificationAlerts(fid = currentProfile.fid)
     var tab by rememberSaveable { mutableStateOf(EntrantTab.HOME) }
     var profilePage by rememberSaveable { mutableStateOf(ProfilePage.MENU) }
+    var viewingNotifications by rememberSaveable(profile.fid) {
+        mutableStateOf(false)
+    }
 
     val name = listOf(currentProfile.firstName, currentProfile.lastName) // changed to var TBD
         .filter { it.isNotBlank() }
@@ -74,7 +80,16 @@ fun EntrantApp(
 
     // See [TBD 2] in LLM.md
     val photo = remember(currentProfile.profileImage) { currentProfile.profileImage?.toBytes() }
+    // US 01.03.01, 01.03.02: displays the entrant's inbox.
+    if (viewingNotifications) {
+        BackHandler { viewingNotifications = false }
 
+        NotificationInboxScreen(
+            fid = currentProfile.fid,
+            onBack = { viewingNotifications = false }
+        )
+        return
+    }
     // See [TBD 1] in LLM.md
     Scaffold(
         containerColor = BirchBarkColors.DarkGreen,
@@ -93,7 +108,13 @@ fun EntrantApp(
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             //the profile tab shows who you are in its own page
             if (tab != EntrantTab.PROFILE) {
-                UserHeader(name, imageBytes = photo)
+                UserHeader(
+                    name = name,
+                    imageBytes = photo,
+                    onNotificationsClick = {
+                        viewingNotifications = true
+                    }
+                )
             }
 
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
@@ -211,7 +232,7 @@ private fun ProfileTab(
             TextButton(onClick = { onPage(ProfilePage.MENU) }) {
                 Text("Back", color = BirchBarkColors.Gold)
             }
-            NotificationSettingsScreen()
+            NotificationSettingsScreen(fid = profile.fid)
         }
         ProfilePage.REVIEWS -> {
             val selectedItem = editingReviewItem
