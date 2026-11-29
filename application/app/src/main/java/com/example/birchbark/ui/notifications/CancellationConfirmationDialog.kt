@@ -14,6 +14,7 @@ import com.example.birchbark.util.Time
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.example.birchbark.model.AppNotification
 
 /**
  * US 01.07.02: Lets an entrant choose how to receive
@@ -23,10 +24,20 @@ import kotlinx.coroutines.withContext
 fun CancellationConfirmationDialog(
     reservation: Reservation,
     campsiteName: String,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    sendNotification: (
+        AppNotification,
+        (Int) -> Unit,
+        (Exception) -> Unit
+    ) -> Unit = { notification, onResult, onFailure ->
+        NotificationRepository().send(
+            listOf(notification),
+            onResult,
+            onFailure
+        )
+    }
 ) {
     val context = LocalContext.current
-    val repository = remember { NotificationRepository() }
     val scope = rememberCoroutineScope()
 
     var working by remember { mutableStateOf(false) }
@@ -106,11 +117,10 @@ fun CancellationConfirmationDialog(
                             campsiteName,
                             Time.now()
                         )
+                    sendNotification(
+                        notification,
 
-                    repository.send(
-                        notifications = listOf(notification),
-
-                        onResult = { count ->
+                        { count ->
                             working = false
 
                             if (count > 0) {
@@ -121,7 +131,7 @@ fun CancellationConfirmationDialog(
                             }
                         },
 
-                        onFailure = { error ->
+                        { error ->
                             working = false
                             message = "Sending failed: ${error.message}"
                         }

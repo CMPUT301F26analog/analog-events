@@ -47,6 +47,8 @@ import com.example.birchbark.ui.theme.birchBarkFieldColors
 import com.example.birchbark.util.Time
 import com.example.birchbark.util.datesLabel
 import java.time.LocalDate
+import com.example.birchbark.ui.notifications.CancellationConfirmationDialog
+
 
 // See #056 in LLM.md
 
@@ -73,6 +75,10 @@ fun EntrantReservationsRoute(
     var errorMessage by remember { mutableStateOf<String?>(null) }
     //US 01.07.01: tells the entrant if cancelling worked
     var notice by remember { mutableStateOf<String?>(null) }
+    // US 01.07.02: stores the cancelled reservation and its campsite name.
+    var cancelledConfirmation by remember {
+        mutableStateOf<Pair<Reservation, String>?>(null)
+    }
     var answering by remember { mutableStateOf<Reservation?>(null) }
     //bumped after accepting or declining so the list reloads
     var reloadKey by remember { mutableIntStateOf(0) }
@@ -114,7 +120,17 @@ fun EntrantReservationsRoute(
         )
         return
     }
+    // US 01.07.02: offers notification or CSV after cancellation.
+    cancelledConfirmation?.let { (reservation, campsiteName) ->
 
+        CancellationConfirmationDialog(
+            reservation = reservation,
+            campsiteName = campsiteName,
+            onDismiss = {
+                cancelledConfirmation = null
+            }
+        )
+    }
     val list = reservations
     val error = errorMessage
     Column(modifier = Modifier.fillMaxSize()) {
@@ -149,9 +165,17 @@ fun EntrantReservationsRoute(
                                     reservation,
                                     onSuccess = {
                                         notice = "Reservation cancelled"
+
+                                        cancelledConfirmation = Pair(
+                                            reservation.copy(status = ReservationStatus.CANCELLED),
+                                            item.campsiteName
+                                        )
+
                                         reloadKey++
                                     },
-                                    onFailure = { notice = "Couldn't cancel, check your connection and try again" }
+                                    onFailure = {
+                                        notice = "Couldn't cancel, check your connection and try again"
+                                    }
                                 )
                             }
                         }
