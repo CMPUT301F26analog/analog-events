@@ -4,22 +4,22 @@ import com.example.birchbark.model.ProfileDeletionCoordinator
 import org.junit.Assert.*
 import org.junit.Test
 
-/*
-Additional Testing Requested:
-Verify deletion for an entrant belonging to multiple waitlists.
-Confirm that all affected waitlist membership documents are removed.
-Verify that waitlist counts are decremented correctly.
-Confirm that users/{fid} and authLinks/{authUid} are removed.
-Verify that Cancel preserves the profile and its memberships. - Done in DeleteProfileSectionTest
-Verify that unauthorized users cannot delete another person's profile. - Done in ProfileDeletionCoordinatorTest
- */
+// See [41] in LLM.md
 
-/* See [41] in LLM.md, used to help understand what can be done in Test file versus through
-application self-testing. Some of the below tests were planned out/built on with LLM assistance.
+/**
+ * Unit tests for [ProfileDeletionCoordinator].
+ * Covers US 01.02.04: as an entrant, I want to delete my profile.
+ *
+ * Verifies client-side guardrails before Firestore or Firebase Auth are touched—
+ * ensuring incomplete profile identities are rejected and users cannot trigger
+ * deletion for an account that does not match the signed-in user.
  */
-
 class ProfileDeletionCoordinatorTest {
 
+    /**
+     * Ensures [ProfileDeletionCoordinator.deleteProfile] immediately fails with an
+     * [IllegalArgumentException] when both `fid` and `authUid` are blank.
+     */
     @Test
     fun deleteProfile_failsWhenProfileIdentityMissing() {
         val coordinator = ProfileDeletionCoordinator()
@@ -43,6 +43,10 @@ class ProfileDeletionCoordinatorTest {
         )
     }
 
+    /**
+     * Ensures deletion is refused when the Firestore document ID (`fid`) is missing,
+     * even if `authUid` is present.
+     */
     @Test
     fun deleteProfile_failsWhenFidMissing() {
         val coordinator = ProfileDeletionCoordinator()
@@ -62,6 +66,9 @@ class ProfileDeletionCoordinatorTest {
         assertTrue(error is IllegalArgumentException)
     }
 
+    /**
+     * Ensures deletion is refused when `authUid` is missing, even if `fid` is present.
+     */
     @Test
     fun deleteProfile_failsWhenAuthUidMissing() {
         val coordinator = ProfileDeletionCoordinator()
@@ -81,6 +88,10 @@ class ProfileDeletionCoordinatorTest {
         assertTrue(error is IllegalArgumentException)
     }
 
+    /**
+     * Ensures a user cannot delete a profile whose `authUid` does not match the
+     * currently authenticated Firebase user.
+     */
     @Test
     fun deleteProfile_failsWhenDeletingOtherUsersProfile() {
         val coordinator = ProfileDeletionCoordinator()
