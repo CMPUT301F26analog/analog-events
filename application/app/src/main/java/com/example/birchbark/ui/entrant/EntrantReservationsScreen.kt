@@ -37,6 +37,7 @@ import com.example.birchbark.ui.theme.ScreenTitle
 import com.example.birchbark.ui.theme.StatusChip
 import com.example.birchbark.ui.theme.BirchBarkColors
 
+/** Filter tabs shown at the top of the entrant's reservation list. */
 private enum class ReservationTab {
     ACTIVE, PAST, CANCELLED
 }
@@ -49,7 +50,7 @@ private enum class ReservationTab {
  * US 01.07.01 (added by Yash): the details view of a reservation that isn't
  * over has a Cancel Reservation button, which asks "are you sure" first.
  *
- * Outstanding issues. The photo is a placeholder. Downloading a CSV from the
+ * Outstanding issues. Downloading a CSV from the
  * details view (US 01.05.02) isn't here yet.
  *
  * @param reservations the entrant's reservations.

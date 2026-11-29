@@ -127,7 +127,7 @@ fun FilterScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
-            // One button replaces the two date text fields. See [4] in LLM.md, used to understand and learn about showPicker
+
             // Date section (two side-by-side Start / End boxes like the mockup)
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(

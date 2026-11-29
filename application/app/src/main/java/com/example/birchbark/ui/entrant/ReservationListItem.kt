@@ -10,6 +10,7 @@ import java.time.LocalDate
  * @property startDate The check-in date of the reservation.
  * @property endDate The check-out date of the reservation.
  * @property cancelled Whether the reservation has been cancelled. Defaults to `false`.
+ * @property campsiteId Optional Firestore ID of the reserved campsite, used to load its gallery photo.
  * @property imageUrl Optional URL of the thumbnail image for the campsite.
  */
 data class ReservationListItem(

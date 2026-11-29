@@ -18,8 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.birchbark.ui.theme.birchBarkButtonColors
 
-import androidx.compose.ui.tooling.preview.Preview
-
 /**
  * US 01.05.01: the confirmation the entrant sees after confirming a reservation.
  * Shows the campsite name and the dates that were booked.
@@ -68,14 +66,4 @@ fun ReservationConfirmationScreen(
             Text("Done")
         }
     }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun ReservationConfirmationScreenPreview() {
-    ReservationConfirmationScreen(
-        campsiteName = "Pine Ridge Overlook",
-        dates = "Jul 20 – Jul 23, 2026",
-        onDone = {}
-    )
 }

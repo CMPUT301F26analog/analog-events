@@ -35,12 +35,20 @@ fun selectOpenLottery(
 
 /**
  * The Browse tab: search results, the filter screen, and campsite details.
- * System back closes the filter screen or the details first.
+ *
+ * Loads lotteries from Firestore so [CampsiteFilter.matches] can filter campsites
+ * by available booking dates. Also supports opening directly into a preselected
+ * campsite (e.g., from a bookmark or deep link) via [initialCampsite]. System back
+ * closes the filter screen or campsite details before leaving the tab.
+ *
+ * @param entrantId the signed-in entrant's user ID, passed down for lottery entry and actions.
+ * @param entrantName the signed-in entrant's display name, defaulting to `"Entrant"`.
+ * @param initialCampsite optional campsite to open immediately in the details view.
+ * @param onInitialCampsiteConsumed called when the user navigates back from [initialCampsite]
+ *   so the caller can clear the selection.
  */
 @Composable
 fun EntrantCampsitesApp(
-    //entrantId: String = "",     // Pass the signed-in user's ID/FID from MainActivity/Auth
-    //entrantName: String = ""    // Pass the signed-in user's name from MainActivity/Auth
     entrantId: String = "",
     entrantName: String = "Entrant",
     initialCampsite: Campsite? = null,

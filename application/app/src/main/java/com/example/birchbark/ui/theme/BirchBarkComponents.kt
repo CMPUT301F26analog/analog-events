@@ -31,7 +31,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.birchbark.model.Campsite
-import com.example.birchbark.ui.theme.BirchBarkColors
 import com.example.birchbark.util.ratingLabel
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
@@ -77,12 +76,12 @@ fun ScreenTitle(text: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * A round circle with the person's initials. Swap for their profile photo
- * once image upload exists.
+ * A round circle with the person's initials.
  *
  * @param name the person's name, used for the initials.
  * @param modifier modifier from the parent layout.
  * @param size the diameter of the circle.
+ * @param imageBytes optional raw photo bytes to display instead of initials
  */
 @Composable
 fun Avatar(
@@ -124,6 +123,7 @@ fun Avatar(
  * @param modifier modifier from the parent layout.
  * @param onNotificationsClick called when the bell is tapped, or null to hide the bell
  *   (until the notifications screen exists).
+ * @param imageBytes optional raw photo bytes passed to [Avatar]
  */
 @Composable
 fun UserHeader(
@@ -187,7 +187,6 @@ fun StatusChip(text: String, kind: ChipKind = ChipKind.NEUTRAL, modifier: Modifi
 
 /**
  * The campsite photo placeholder: the dark green gradient from the mockup.
- * Replace the gradient with the real promo image when image upload is done.
  *
  * @param modifier modifier from the parent layout, set the size here.
  */
@@ -213,6 +212,9 @@ fun PhotoPlaceholder(modifier: Modifier = Modifier) {
  * @param topRow chips shown in the top left corner.
  * @param bottomStart the text shown along the bottom, on a dark strip.
  * @param bottomEnd something shown at the bottom right, like a status marker or button.
+ * @param imageUrl
+ * @param campsiteId
+ * @param topEnd
  */
 @Composable
 fun PhotoCard(
@@ -374,7 +376,18 @@ fun EmptyState(title: String, hint: String, modifier: Modifier = Modifier) {
     }
 }
 
-// See [TBD 7] in LLL.md
+// See [TBD 7] in LLM.md
+/**
+ * Loads and displays an image from either a Base64-encoded string or a remote URL.
+ *
+ * Decoding and network fetching run asynchronously on [Dispatchers.IO] whenever
+ * [imageUrl] changes. Falls back to [PhotoPlaceholder] while loading, if [imageUrl]
+ * is null or blank, or if decoding fails.
+ *
+ * @param imageUrl the Base64 image data or HTTP(S) URL to display, or null if none is set.
+ * @param contentDescription accessibility description for the loaded image.
+ * @param modifier modifier applied to the image or fallback placeholder.
+ */
 @Composable
 fun RemotePhoto(
     imageUrl: String?,

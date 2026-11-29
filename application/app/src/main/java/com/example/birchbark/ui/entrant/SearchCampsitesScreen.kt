@@ -11,12 +11,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,7 +29,6 @@ import com.example.birchbark.model.Campsite
 import com.example.birchbark.model.CampsiteRepository
 import com.example.birchbark.ui.theme.EmptyState
 import com.example.birchbark.ui.theme.BirchBarkColors
-import com.example.birchbark.ui.theme.CampsiteCard
 import com.example.birchbark.ui.theme.birchBarkFieldColors
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.PaddingValues
@@ -63,9 +60,7 @@ import com.example.birchbark.ui.theme.birchBarkButtonColors
  * entrant shell (EntrantApp) takes care of that.
  *
  * Outstanding issues. Recommended campsites and recommended searches from the
- * mockup aren't here yet. The result cards are plain for now and can be swapped
- * for the campsite summary card (US 01.01.04). The photo is a placeholder until
- * image upload is done.
+ * mockup aren't here.
  */
 
 /**

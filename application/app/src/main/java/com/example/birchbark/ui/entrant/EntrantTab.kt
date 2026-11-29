@@ -1,8 +1,8 @@
 package com.example.birchbark.ui.entrant
 
 /**
- * The tabs along the bottom of the entrant screens, from the mockup's bottom
- * navigation (Home, Browse, Profile).
+ * The tabs along the bottom of the entrant screens (Home, Browse, Scan,
+ * Messages, and Profile).
  *
  * @property label text under the icon.
  * @property icon the symbol used as the icon.

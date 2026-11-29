@@ -82,15 +82,3 @@ fun PolicyMenuItem(
         Text("App Policy and Guidelines")
     }
 }
-
-/*
-@Preview(showBackground = true, name = "Policy Screen")
-@Composable
-fun PolicyScreenPreview() {
-    // Wrap this in your app theme (e.g., BirchBarkTheme) if available
-    // so birchBarkButtonColors() and typography render accurately.
-    Surface {
-        PolicyScreen(onBack = {})
-    }
-}
-*/

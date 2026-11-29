@@ -81,6 +81,8 @@ import com.google.firebase.firestore.FirebaseFirestore
  * @property statusKind Visual styling category ([ChipKind]) applied to the status badge.
  * @property statusMessage Detailed descriptive text explaining the entrant's current lottery status.
  * @property actionLabel Label for the primary interactive button, or `null` if no action is available.
+ * @property allCampsites the full list of available campsites to display or browse through.
+ * @property extraCampsiteCount the number of additional campsites beyond the previewed items (e.g., for a "+N" badge).
  */
 private data class EntrantLotteryItem(
     val lottery: Lottery,
@@ -114,13 +116,11 @@ private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, v
  * Use this in MainActivity instead of EntrantCampsitesApp. The Browse tab shows
  * EntrantCampsitesApp, so searching, filtering and campsite details work as before.
  *
- * Outstanding issues. The Home tab only shows the empty "Your Lotteries" message,
- * it needs the lotteries the entrant has joined. The bell in the header is hidden until the
+ * Outstanding issues. The bell in the header is hidden until the
  * notifications screen exists. Reservations are loaded by [EntrantReservationsRoute].
  *
  * @param profile the signed-in entrant's profile.
  * @param onProfileDeleted called after the entrant deletes their profile.
- * @param reservations the entrant's reservations for the booking list.
  * @param onQrPayload raw scan callback for US 01.12.01 shared QR navigation.
  * @param qrScannerFactory injectable scanner factory for tests.
  */
@@ -128,7 +128,6 @@ private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, v
 fun EntrantApp(
     profile: UserProfile,
     onProfileDeleted: () -> Unit,
-    reservations: List<ReservationListItem> = emptyList(),
     onQrPayload: (String) -> Unit = {},
     qrScannerFactory: @Composable ((QrScanResult) -> Unit) -> QrCodeScanner =
         { callback -> rememberZXingQrCodeScanner(callback) }
@@ -307,12 +306,6 @@ fun EntrantApp(
                             profilePage = it
                             refreshTrigger++
                                  },
-                        waitlistItems = lotteryItems.filter { it.lottery.id in waitlistLotteryIds },
-                        onOpenCampsiteFromWaitlist = { camp ->
-                            browseInitialCampsite = camp
-                            profilePage = ProfilePage.MENU
-                            tab = EntrantTab.BROWSE
-                        },
                         onProfileUpdated = { currentProfile = it },
                         onProfileDeleted = onProfileDeleted
                     )
@@ -352,7 +345,8 @@ private fun EntrantBottomBar(selected: EntrantTab, onSelect: (EntrantTab) -> Uni
 }
 
 // See [TBD 6] in LLM.md
-/** The Home tab, "Your Lotteries" in the mockup. Only the empty message for now. */
+/** The Home tab, \"Your Lotteries\" in the mockup. Displays the entrant's joined lotteries and
+ * their status badges." */
 @Composable
 private fun YourLotteries(
     items: List<EntrantLotteryItem>,
@@ -484,8 +478,6 @@ private fun ProfileTab(
     name: String,
     page: ProfilePage,
     onPage: (ProfilePage) -> Unit,
-    waitlistItems: List<EntrantLotteryItem>,
-    onOpenCampsiteFromWaitlist: (Campsite) -> Unit,
     onProfileUpdated: (UserProfile) -> Unit,
     onProfileDeleted: () -> Unit
 ) {
@@ -546,82 +538,6 @@ private fun ProfileTab(
         ProfilePage.POLICY -> PolicyScreen(
             onBack = { onPage(ProfilePage.MENU) }
         )
-    }
-}
-
-/**
- * Displays the screen listing all campsite lottery waitlists the entrant is currently joined to.
- *
- * Shows a back navigation button, screen header, and either an [EmptyState] placeholder if [items]
- * is empty or a scrollable list of [PhotoCard]s displaying each campsite's photo, status chip,
- * location, status message, and a button to view campsite details.
- *
- * @param items The list of [EntrantLotteryItem] entries representing the entrant's active waitlists.
- * @param onBack Callback invoked when the user taps the `"Back"` button.
- * @param onCampsiteClick Callback invoked with the selected [Campsite] when a card or its `"View"` button is clicked.
- */
-@Composable
-private fun CurrentWaitlistsScreen(
-    items: List<EntrantLotteryItem>,
-    onBack: () -> Unit,
-    onCampsiteClick: (Campsite) -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        TextButton(onClick = onBack) {
-            Text("Back", color = BirchBarkColors.Gold)
-        }
-
-        ScreenTitle("Current Waitlists")
-
-        if (items.isEmpty()) {
-            EmptyState(
-                title = "No active waitlists",
-                hint = "Join a campsite lottery waitlist from Browse to see it here",
-                modifier = Modifier.fillMaxSize()
-            )
-        } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(items, key = { "${it.lottery.id}_${it.campsite?.id.orEmpty()}" }) { item ->
-                    val camp = item.campsite
-                    PhotoCard(
-                        imageUrl = camp?.allImages()?.firstOrNull(),
-                        campsiteId = camp?.id,
-                        onClick = { if (camp != null) onCampsiteClick(camp) },
-                        topRow = { StatusChip(item.statusLabel, item.statusKind) },
-                        bottomStart = {
-                            val title = when {
-                                camp == null -> "Campsite Lottery"
-                                item.extraCampsiteCount > 0 -> "${camp.name} + ${item.extraCampsiteCount} more"
-                                else -> camp.name
-                            }
-                            Text(
-                                text = title,
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = BirchBarkColors.Cream
-                            )
-                            if (camp != null) Text(camp.location, color = BirchBarkColors.Cream)
-                            Text(item.statusMessage, color = BirchBarkColors.MutedText)
-                        },
-                        bottomEnd = {
-                            if (camp != null) {
-                                Button(
-                                    onClick = { onCampsiteClick(camp) },
-                                    colors = birchBarkButtonColors()
-                                ) {
-                                    Text("View")
-                                }
-                            }
-                        }
-                    )
-                }
-            }
-        }
     }
 }
 

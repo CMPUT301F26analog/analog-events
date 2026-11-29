@@ -30,25 +30,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.birchbark.model.Campsite
 import com.example.birchbark.model.Lottery
-import com.example.birchbark.ui.entrant.DetailTab
 import com.example.birchbark.ui.theme.BirchBarkColors
 import com.example.birchbark.ui.theme.PhotoCard
 import com.example.birchbark.ui.theme.StatusChip
 import com.example.birchbark.ui.theme.birchBarkButtonColors
 import com.example.birchbark.util.priceLabel
 import com.example.birchbark.util.ratingLabel
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import com.example.birchbark.ui.theme.RemotePhoto
-import java.util.Locale
 import androidx.compose.ui.platform.testTag
 
 /**
@@ -72,8 +66,7 @@ private enum class DetailsSection(val label: String, val emptyText: String) {
  *
  * US 01.01.05 See details of a campsite
  *
- * Outstanding issues. TBD. The photo is a placeholder until image upload is done.
- * [joined], [isFull], [message], [onJoin] and [onLeave] aren't used yet, the
+ * Outstanding issues. [joined], [isFull], [message], [onJoin] and [onLeave] aren't used yet, the
  * lottery part is drawn by [EntrantWaitlistSection], which has its own join button.
  *
  * @param campsite The campsite model containing metadata, description text, and rules.
@@ -85,6 +78,7 @@ private enum class DetailsSection(val label: String, val emptyText: String) {
  * @param onJoin Callback triggered when the user commits an entry action to join the lottery.
  * @param onLeave Callback triggered when the user elects to leave the lottery.
  * @param onReviewsClick Callback triggered when the user taps the rating chip to view all reviews.
+ * @param writtenReviewCount Number of written reviews to display alongside the rating.
  * @param modifier The modifier chain to pass down to the root scrolling Column layout.
  */
 @Composable
@@ -101,9 +95,6 @@ fun CampsiteDetailsScreen(
     writtenReviewCount: Int = 0,
     modifier: Modifier = Modifier
 ) {
-    // OUT OF DATE: Setting up the tabs : See [1] in References.md, which was used for documentation
-    // var selectedTab by remember { mutableStateOf(DetailTab.DESCRIPTION) }
-
     // See [TBD 10] in LLM.md
     var selectedSection by remember { mutableStateOf(DetailsSection.DESCRIPTION) }
     var repoImages by remember(campsite.id) { mutableStateOf<List<String>>(emptyList()) }
