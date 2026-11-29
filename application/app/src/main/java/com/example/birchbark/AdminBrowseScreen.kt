@@ -1,3 +1,4 @@
+
 package com.example.birchbark
 
 import androidx.compose.ui.platform.testTag
@@ -31,17 +32,25 @@ import com.example.birchbark.ui.theme.BirchBarkTheme
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 
-// Lists the sections that can be opened from the admin navigation bar.
+/**
+ * Represents the sections that can be opened from the admin navigation bar.
+ */
 private enum class AdminSection {
+    /** The campsite browsing section. */
     CAMPSITES,
+    /** The profile browsing section. */
     PROFILES,
+    /** The uploaded image browsing section. */
     IMAGES,
+    /** The notification log section. */
     LOGS
 }
 
-// Shows the admin browsing screen, including the admin header and bottom tabs.
-// adminName is the name displayed in the header.
-// It uses the signed-in user's name by default if no name is passed in.
+/**
+ * Shows the admin browsing screen with an admin header and bottom navigation tabs.
+ *
+ * @param adminName Name displayed in the header; defaults to the signed-in user's name.
+ */
 @Composable
 fun AdminBrowseScreen(adminName: String = currentAdminName()) {
     // Saves the selected tab when the screen is recreated, such as after rotation.
@@ -61,7 +70,7 @@ fun AdminBrowseScreen(adminName: String = currentAdminName()) {
                     // Shows the icon for the Campsites tab.
                     icon = {
                         Text(
-                            "⌂",
+                            "âŒ‚",
                             color = if (selectedSection == AdminSection.CAMPSITES) {
                                 DarkGreen
                             } else {
@@ -83,7 +92,7 @@ fun AdminBrowseScreen(adminName: String = currentAdminName()) {
                     // Shows the icon for the Profiles tab.
                     icon = {
                         Text(
-                            "○",
+                            "â—‹",
                             color = if (selectedSection == AdminSection.PROFILES) {
                                 DarkGreen
                             } else {
@@ -100,7 +109,7 @@ fun AdminBrowseScreen(adminName: String = currentAdminName()) {
                     onClick = { selectedSection = AdminSection.IMAGES },
                     icon = {
                         Text(
-                            "▧",
+                            "â–§",
                             color = if (selectedSection == AdminSection.IMAGES) DarkGreen else MutedText
                         )
                     },
@@ -117,7 +126,7 @@ fun AdminBrowseScreen(adminName: String = currentAdminName()) {
                     // Shows the icon for the Logs tab.
                     icon = {
                         Text(
-                            "▤",
+                            "â–¤",
                             color = if (selectedSection == AdminSection.LOGS) {
                                 DarkGreen
                             } else {
@@ -159,8 +168,11 @@ fun AdminBrowseScreen(adminName: String = currentAdminName()) {
     }
 }
 
-// Returns the colors used for selected and unselected navigation items.
-// There are no parameters; the function returns the navigation item's color settings.
+/**
+ * Returns the color configuration shared by the admin navigation items.
+ *
+ * @return Colors for selected and unselected navigation items.
+ */
 @Composable
 private fun navigationItemColors() =
     NavigationBarItemDefaults.colors(
@@ -176,8 +188,11 @@ private fun navigationItemColors() =
         unselectedTextColor = MutedText
     )
 
-// Shows the admin's initials, welcome message, and name.
-// name is the admin's name that will appear in the header.
+/**
+ * Shows the admin's initials, welcome message, and name.
+ *
+ * @param name Admin name displayed in the header.
+ */
 @Composable
 private fun AdminUserHeader(name: String) {
     // Takes the first letter of up to two words in the name to make the initials.
@@ -216,8 +231,11 @@ private fun AdminUserHeader(name: String) {
     }
 }
 
-// Shows a temporary message for a section that has not been implemented yet.
-// sectionName is the name shown in the message.
+/**
+ * Shows a temporary message for an admin section that is not implemented yet.
+ *
+ * @param sectionName Section name displayed in the placeholder message.
+ */
 @Composable
 private fun PlaceholderScreen(sectionName: String) {
     // Centers the temporary message in the available screen area.
@@ -229,9 +247,12 @@ private fun PlaceholderScreen(sectionName: String) {
     }
 }
 
-// Gets the signed-in user's display name from Firebase Authentication.
-// If there is no display name, it uses the part of their email before the @.
-// If neither value is available, it returns "Admin".
+/**
+ * Gets a display name for the currently signed-in Firebase Authentication user.
+ * Falls back to the email username, then to "Admin", when a name is unavailable.
+ *
+ * @return The best available name for the signed-in admin.
+ */
 private fun currentAdminName(): String {
     // Firebase auth may be unavailable in some preview or test situations.
     val user = try {
@@ -246,13 +267,18 @@ private fun currentAdminName(): String {
         ?: "Admin"
 }
 
-// Colors used by the admin browse screen.
+/** Dark green background and selected-icon color used by the admin browse screen. */
 private val DarkGreen = Color(0xFF1B3232)
+/** Gold accent color used for selected navigation labels and indicators. */
 private val Gold = Color(0xFFD6A266)
+/** Light text color used for the admin's name and initials. */
 private val Cream = Color(0xFFF5EADD)
+/** Muted text color used for supporting text and unselected navigation items. */
 private val MutedText = Color(0xFFB8C3BE)
 
-// Creates a sample admin browse screen in Android Studio's preview.
+/**
+ * Creates a sample admin browsing screen for Android Studio's preview.
+ */
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 private fun AdminBrowseScreenPreview() {

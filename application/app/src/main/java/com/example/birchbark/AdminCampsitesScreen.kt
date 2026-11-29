@@ -1,4 +1,9 @@
 package com.example.birchbark
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.util.Base64
+import androidx.compose.foundation.Image
 import androidx.compose.runtime.LaunchedEffect
 
 import com.google.firebase.Firebase
@@ -41,16 +46,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.birchbark.model.Campsite
 import com.example.birchbark.model.CampsiteRepository
+import com.example.birchbark.model.CampsiteImage
+import com.example.birchbark.model.ImageRepository
 import com.example.birchbark.ui.theme.BirchBarkTheme
 
 /**
  * Loads and displays campsites for an admin to browse, filter, inspect, and remove.
- * The screen reads campsite documents from Firestore and tracks loading, errors,
- * filter state, and the selected campsite locally.
+ * Campsite photos are loaded from the images collection and matched by campsiteId.
+ * The screen tracks loading, errors, filter state, and the selected campsite locally.
  *
  * See prompts #022, #024, #026, and #042 in LLM.md (admin campsite browsing, cards, location filtering, and confirmed removal).
  */
@@ -94,6 +103,23 @@ fun AdminCampsitesScreen() {
                         currentCapacity = ((document.get("currentCapacity") ?: document.get("maxOccupancy")) as? Number)?.toInt() ?: 0
                     )
                 }
+                // Loads uploaded images and attaches the first matching campsite photo.
+                ImageRepository().getAllImages(object : ImageRepository.ListCallback {
+                    override fun onLoaded(imagesFromFirestore: List<CampsiteImage>) {
+                        val imageDataByCampsite = imagesFromFirestore
+                            .filter { it.campsiteId.isNotBlank() && it.data.isNotBlank() }
+                            .groupBy { it.campsiteId }
+                            .mapValues { (_, images) -> images.first().data }
+
+                        campsites = campsites.map { campsite ->
+                            campsite.copy(imageData = imageDataByCampsite[campsite.campsiteId])
+                        }
+                    }
+
+                    override fun onError(error: Exception) {
+                        // Keep the campsite cards usable if the image query fails.
+                    }
+                })
                 isLoading = false
             }
             .addOnFailureListener { error ->
@@ -397,7 +423,7 @@ private fun AdminCampsiteDetailsFlow(
 }
 
 /**
- * Displays one campsite's image placeholder, rating, name, location, and details action.
+ * Displays a campsite photo when one is available, with its rating, name, location, and details action.
  *
  * See prompt #024 in LLM.md (campsite card content and details action).
  * @param campsite campsite values displayed in the card.
@@ -422,10 +448,23 @@ private fun CampsiteCard(
                         Color(0xFF547B75),
                         Color(0xFF294B47),
                         Color(0xFF172D2C))))) {
-        Text(
-            text = "Campsite photo",
-            color = Cream,
-            modifier = Modifier.align(Alignment.Center))
+        val campsiteBitmap = remember(campsite.imageData) {
+            campsite.imageData?.let(::decodeCampsiteImage)
+        }
+        if (campsiteBitmap != null) {
+            Image(
+                bitmap = campsiteBitmap.asImageBitmap(),
+                contentDescription = "Photo of ${campsite.name}",
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+        } else {
+            Text(
+                text = "No photo available",
+                color = Cream,
+                modifier = Modifier.align(Alignment.Center)
+            )
+        }
         Text(
             text = "★ ${campsite.rating}",
             color = DarkGreen,
@@ -474,6 +513,7 @@ private fun CampsiteCard(
  * @property ownerId campsite owner's profile document ID, used to look up the owner's name.
  * @property keywords searchable tags used by the keyword filter.
  * @property currentCapacity current capacity value used by capacity filters and details.
+ * @property imageData Base64 image data for this campsite, if an uploaded photo is available.
  */
 private data class CampsitePreview(
     val campsiteId: String,
@@ -482,8 +522,21 @@ private data class CampsitePreview(
     val rating: Double,
     val ownerId: String,
     val keywords: String = "",
-    val currentCapacity: Int = 0
+    val currentCapacity: Int = 0,
+    val imageData: String? = null
 )
+
+/**
+ * Decodes an uploaded Base64 image so Compose can render it in a campsite card.
+ * Returns null when the stored image data is missing or invalid.
+ */
+private fun decodeCampsiteImage(data: String): Bitmap? =
+    runCatching {
+        val encodedData = data.substringAfter(",", data)
+        val bytes = Base64.decode(encodedData, Base64.DEFAULT)
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+    }.getOrNull()
+
 /**
  * Draft or applied filter values entered by the admin.
  * Blank values do not restrict results. Numeric inputs remain strings while being edited.

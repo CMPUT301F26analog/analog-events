@@ -1,9 +1,14 @@
 package com.example.birchbark
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.util.Base64
+import androidx.compose.foundation.Image
 import androidx.compose.runtime.LaunchedEffect
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,8 +49,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.birchbark.model.CampsiteImage
+import com.example.birchbark.model.ImageRepository
 import com.example.birchbark.ui.theme.BirchBarkTheme
 
 //Displays user profiles loaded from the Firestore `users` collection.
@@ -54,6 +63,12 @@ import com.example.birchbark.ui.theme.BirchBarkTheme
 //filter and sort profiles, and opens a profile's details when its card is tapped.
 //This composable has no parameters because it loads its information from Firebase.
 //It also keeps the current filters, selected profile, and dialog state while it is shown.
+/**
+ * Displays profiles from Firestore and lets an admin filter, sort, inspect, and remove them.
+ * Profile photos are matched from uploaded image records by ownerId; profiles without a photo
+ * keep the initials fallback.
+ *
+ */
 @Composable
 fun AdminProfilesScreen() {
     // This holds the profile that the admin picked to delete.
@@ -122,7 +137,27 @@ fun AdminProfilesScreen() {
                                 role = roles.joinToString(", ").ifBlank { "Unknown" },
                                 campsite = ownedCampsite?.first ?: "",
                                 area = ownedCampsite?.second ?: "") }
-                        isLoading = false }
+
+                        // Profile photos have no campsiteId and use the profile ID as ownerId.
+                        ImageRepository().getAllImages(object : ImageRepository.ListCallback {
+                            override fun onLoaded(imagesFromFirestore: List<CampsiteImage>) {
+                                val imageDataByOwnerId = imagesFromFirestore
+                                    .filter { it.campsiteId.isBlank() && it.ownerId.isNotBlank() && it.data.isNotBlank() }
+                                    .groupBy { it.ownerId }
+                                    .mapValues { (_, profileImages) -> profileImages.last().data }
+
+                                profiles = profiles.map { profile ->
+                                    profile.copy(imageData = imageDataByOwnerId[profile.userId])
+                                }
+                                isLoading = false
+                            }
+
+                            override fun onError(error: Exception) {
+                                // Keep the profile list available with initials if photos cannot load.
+                                isLoading = false
+                            }
+                        })
+                    }
                     .addOnFailureListener { error ->
                         loadError = error.localizedMessage ?: "Could not load profiles."
                         isLoading = false } }
@@ -476,6 +511,14 @@ private fun ProfileFilterDropdown(
 // profile contains the information displayed on this card.
 // onDetailsClick is called when the details button is tapped.
 // The function returns the card UI; the selected profile is handled by its caller.
+/**
+ * Displays a profile photo on the admin card, falling back to the profile's initials when no
+ * valid uploaded photo is available.
+ *
+ * See prompt #079 in LLM.md for the photo loading and fallback behavior.
+ * @param profile profile information and optional Base64 photo data.
+ * @param onDetailsClick called when the admin opens the profile details.
+ */
 @Composable
 private fun ProfileCard(
     profile: ProfilePreview,
@@ -490,20 +533,35 @@ private fun ProfileCard(
         contentAlignment = Alignment.Center) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(
-                modifier = Modifier
-                    .size(110.dp)
-                    .background(ProfileCream, CircleShape),
-                contentAlignment = Alignment.Center)
-
-            {
-                Text(
-                    text = profile.name
-                        .split(" ")
-                        .mapNotNull { it.firstOrNull() }
-                        .joinToString(""),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = ProfileBackground) }
+            val profileBitmap = remember(profile.imageData) {
+                profile.imageData?.let(::decodeProfileImage)
+            }
+            if (profileBitmap != null) {
+                Image(
+                    bitmap = profileBitmap.asImageBitmap(),
+                    contentDescription = "Profile photo of ${profile.name}",
+                    modifier = Modifier
+                        .size(110.dp)
+                        .clip(CircleShape),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(110.dp)
+                        .background(ProfileCream, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = profile.name
+                            .split(" ")
+                            .mapNotNull { it.firstOrNull() }
+                            .joinToString(""),
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = ProfileBackground
+                    )
+                }
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -523,6 +581,11 @@ private fun ProfileCard(
 // userId is the Firestore document ID used to identify this user.
 // name, email, and phone are the user's contact details shown to the admin.
 // role is the user's role or roles; campsite and area describe an owned campsite.
+/**
+ * Contains the profile data shown in the admin browse screen.
+ *
+ * @property imageData Base64 profile photo from the images collection, when one exists.
+ */
 private data class ProfilePreview(
     val userId: String,
     val authUid: String,
@@ -531,8 +594,23 @@ private data class ProfilePreview(
     val phone: String,
     val role: String,
     val campsite: String,
-    val area: String
+    val area: String,
+    val imageData: String? = null
 )
+
+/**
+ * Decodes the Base64 image data stored for a profile photo.
+ *
+ * @param data Base64 image data from Firestore.
+ * @return the decoded photo, or null if the data is absent or invalid.
+ */
+private fun decodeProfileImage(data: String): Bitmap? =
+    runCatching {
+        val encodedData = data.substringAfter(",", data)
+        val bytes = Base64.decode(encodedData, Base64.DEFAULT)
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+    }.getOrNull()
+
 //Holds the current campsite, area, and sorting choices for the profiles list.
 // The default values mean no campsite or area filter is applied.
 private data class ProfileFilters(
