@@ -82,7 +82,7 @@ class SearchCampsitesTest {
             SearchCampsitesContent(campsites = campsites, onCampsiteClick = {})
         }
         composeRule.onNodeWithTag("searchField").performTextInput("Banff")
-        composeRule.onNodeWithText("Clear").performClick()
+        composeRule.onNodeWithText("✕").performClick()
         composeRule.onAllNodesWithTag("searchResult").assertCountEquals(3)
     }
 

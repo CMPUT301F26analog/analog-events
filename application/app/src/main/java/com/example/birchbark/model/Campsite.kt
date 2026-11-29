@@ -8,10 +8,6 @@ package com.example.birchbark.model
  * Every field has a default so Firestore can create an empty Campsite before
  * filling it in.
  *
- * Outstanding issues. Image upload isn't done yet so imageUrl is always null
- * for now. Ratings are Part 4 (US 01.13.01) so nothing updates the rating
- * fields yet.
- *
  * @property id Firestore document ID. Empty until the campsite is first saved.
  * @property ownerId FID of the owner, i.e. their document ID in the "users" collection.
  * @property name Campsite name. Required. US 02.01.02.
@@ -27,6 +23,7 @@ package com.example.birchbark.model
  * @property cancellationPolicy Cancellation policy shown to entrants. US 01.01.05, US 02.11.01.
  * @property ratingTotal All the ratings added together. US 01.13.01.
  * @property ratingCount How many ratings it has. US 01.13.01.
+ * @property galleryUrls List of additional photo URLs for the campsite gallery
  */
 data class Campsite(
     val id: String = "",
@@ -38,6 +35,7 @@ data class Campsite(
     val latitude: Double? = null,
     val longitude: Double? = null,
     val imageUrl: String? = null,
+    val galleryUrls: List<String> = listOf(),
     val tags: List<String> = listOf(),
     val price: Double? = null,
     val rules: String = "",
@@ -71,4 +69,13 @@ data class Campsite(
         return name.contains(search, ignoreCase = true) ||
                 location.contains(search, ignoreCase = true)
     }
+
+    /**
+     * Returns a deduplicated list of all non-blank image URLs associated with this item,
+     * combining the primary [imageUrl] (if present) with [galleryUrls].
+     *
+     * @return A list of unique, non-blank image URLs, ordered with [imageUrl] first.
+     */
+    fun allImages(): List<String> =
+        (listOfNotNull(imageUrl) + galleryUrls).filter { it.isNotBlank() }.distinct()
 }
