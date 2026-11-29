@@ -57,17 +57,14 @@ import com.example.birchbark.model.CampsiteImage
 import com.example.birchbark.model.ImageRepository
 import com.example.birchbark.ui.theme.BirchBarkTheme
 
-//Displays user profiles loaded from the Firestore `users` collection.
-//Loads campsites from `campsites` and matches each campsite's `ownerId`
-//to a user document ID. Shows loading and error messages, lets the admin
-//filter and sort profiles, and opens a profile's details when its card is tapped.
-//This composable has no parameters because it loads its information from Firebase.
-//It also keeps the current filters, selected profile, and dialog state while it is shown.
 /**
- * Displays profiles from Firestore and lets an admin filter, sort, inspect, and remove them.
- * Profile photos are matched from uploaded image records by ownerId; profiles without a photo
- * keep the initials fallback.
+ * Displays user profiles from the Firestore `users` collection and lets an admin
+ * browse, filter, sort, inspect, remove profiles, and block policy-violating owners
+ * (US 03.02.01, US 03.05.01, US 03.07.01).
  *
+ * Loads campsites from `campsites` to match each campsite's `ownerId` to a user
+ * document ID, and matches profile photos from uploaded image records by `ownerId`
+ * (falling back to initials when no photo is available).
  */
 @Composable
 fun AdminProfilesScreen() {
@@ -453,12 +450,14 @@ fun AdminProfilesScreen() {
 
 }
 
-//Displays a read-only dropdown field for choosing a profile filter.
-// label is the text shown above the field.
-// value is the option currently selected and displayed in the field.
-// options is the list of choices that appears when the field is tapped.
-// onSelect is called with the chosen option so the caller can update its filter.
-// The function returns a dropdown field and menu as part of the Compose UI.
+/**
+ * Displays a read-only dropdown field for choosing a profile filter or sort option.
+ *
+ * @param label Text shown above the field.
+ * @param value Option currently selected and displayed in the field.
+ * @param options List of choices shown when the field is tapped.
+ * @param onSelect Callback invoked with the chosen option so the caller can update its filter.
+ */
 @Composable
 private fun ProfileFilterDropdown(
     label: String,
@@ -507,17 +506,14 @@ private fun ProfileFilterDropdown(
                     onSelect(option)
                     expanded = false }) } } } }
 
-//Displays a profile's initials and name on a card.
-// profile contains the information displayed on this card.
-// onDetailsClick is called when the details button is tapped.
-// The function returns the card UI; the selected profile is handled by its caller.
 /**
- * Displays a profile photo on the admin card, falling back to the profile's initials when no
- * valid uploaded photo is available.
+ * Displays a profile card with the user's uploaded photo (or initials fallback),
+ * display name, and an action button to inspect profile details (US 03.05.01).
  *
  * See prompt #079 in LLM.md for the photo loading and fallback behavior.
- * @param profile profile information and optional Base64 photo data.
- * @param onDetailsClick called when the admin opens the profile details.
+ *
+ * @param profile Profile information and optional Base64 photo data.
+ * @param onDetailsClick Callback invoked when the admin opens the profile details dialog.
  */
 @Composable
 private fun ProfileCard(
@@ -577,14 +573,19 @@ private fun ProfileCard(
                     containerColor = ProfileGold,
                     contentColor = ProfileBackground))
             { Text("→") } } } } }
-//Holds the profile details used by the admin profiles screen.
-// userId is the Firestore document ID used to identify this user.
-// name, email, and phone are the user's contact details shown to the admin.
-// role is the user's role or roles; campsite and area describe an owned campsite.
+
 /**
- * Contains the profile data shown in the admin browse screen.
+ * Holds UI-ready profile details displayed on the admin profiles screen.
  *
- * @property imageData Base64 profile photo from the images collection, when one exists.
+ * @property userId Firestore document ID used to identify this user.
+ * @property authUid Firebase Authentication UID associated with the user.
+ * @property name Full display name shown on the card and details dialog.
+ * @property email Contact email address shown in the details dialog.
+ * @property phone Contact phone number shown in the details dialog.
+ * @property role Comma-separated role(s) assigned to the user.
+ * @property campsite Name of the campsite owned by this user, if any.
+ * @property area Location/area of the owned campsite, if any.
+ * @property imageData Base64 profile photo from the `images` collection, when one exists.
  */
 private data class ProfilePreview(
     val userId: String,
@@ -611,8 +612,14 @@ private fun decodeProfileImage(data: String): Bitmap? =
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
     }.getOrNull()
 
-//Holds the current campsite, area, and sorting choices for the profiles list.
-// The default values mean no campsite or area filter is applied.
+/**
+ * Holds the active or draft campsite, area, and sorting choices for the profiles list.
+ *
+ * @property campsite Selected campsite filter, or `"All campsites"` for no restriction.
+ * @property area Selected area filter, or `"All areas"` for no restriction.
+ * @property sortBy Field used to sort profiles (`"First name"` or `"Last name"`).
+ * @property sortOrder Sort direction (`"A–Z"` or `"Z–A"`).
+ */
 private data class ProfileFilters(
     val campsite: String = "All campsites",
     val area: String = "All areas",

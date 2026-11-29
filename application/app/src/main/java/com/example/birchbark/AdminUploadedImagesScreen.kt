@@ -40,24 +40,21 @@ import com.example.birchbark.model.ImageRepository
 import com.google.firebase.firestore.FirebaseFirestore
 
 /**
- * US 03.06.01
- * References.md 67 to 78
- * Displays uploaded images for an administrator, with date sorting, rounded corners, and spacing.
+ * Displays uploaded images for an administrator to browse, search, sort, inspect,
+ * and delete (US 03.03.01, US 03.06.01).
+ *
+ * See 67 through 78 in References.md
  *
  * Images are loaded from Firestore through [ImageRepository]. Tapping an image
- * looks up and displays the name of its campsite or profile in a dialog.
- *
- * Campsite images use the image's `campsiteId` to look up a document in the
- * `campsites` collection. Images without a `campsiteId` use `ownerId` to look
- * up a profile in the `users` collection.
- *
+ * looks up and displays the name of its associated campsite or profile in a dialog
+ * with an option to permanently delete the image.
  */
 @Composable
 fun AdminUploadedImagesScreen() {
-    // See #072 in LLM.md
-    // See #074 in LLM.md
-    // See #075 in LLM.md
-    // See #078 in LLM.md
+    // See #72 in LLM.md
+    // See #74 in LLM.md
+    // See #75 in LLM.md
+    // See #78 in LLM.md
     var images by remember {
         mutableStateOf<List<CampsiteImage>>(emptyList()) }
     var associationNames by remember {

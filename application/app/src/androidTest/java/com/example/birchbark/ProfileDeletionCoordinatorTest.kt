@@ -8,7 +8,7 @@ import org.junit.Test
 
 /**
  * Unit tests for [ProfileDeletionCoordinator].
- * Covers US 01.02.04: as an entrant, I want to delete my profile.
+ * Covers US 01.08.01: as an entrant, I want to delete my profile.
  *
  * Verifies client-side guardrails before Firestore or Firebase Auth are touched—
  * ensuring incomplete profile identities are rejected and users cannot trigger
