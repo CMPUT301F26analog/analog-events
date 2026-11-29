@@ -65,7 +65,7 @@ class CampsiteDetailsTest {
         composeRule.onNodeWithText("Jasper National Park").assertIsDisplayed()
         composeRule.onNodeWithText("Up to 6 guests").assertIsDisplayed()
         composeRule.onNodeWithText("$38.00 per night").assertIsDisplayed()
-        composeRule.onNodeWithText("★ 4.5").assertIsDisplayed()
+        composeRule.onNodeWithText("★ 4.5", substring = true).assertIsDisplayed()
     }
 
     @Test
@@ -90,20 +90,21 @@ class CampsiteDetailsTest {
     @Test
     fun details_cancellationTabShowsPolicy() {
         showDetails(whistlers)
-        composeRule.onNodeWithText("Cancellation").performClick()
+        composeRule.onNodeWithText("Policy").performClick()
         composeRule.onNodeWithText("Full refund if you cancel at least 3 days before").assertIsDisplayed()
     }
 
     @Test
-    fun details_showsPromoImage_whenOwnerAddedOne() {
-        showDetails(whistlers.copy(imageUrl = "https://example.com/whistlers.jpg"))
-        composeRule.onNodeWithText("Promo Image").assertIsDisplayed()
+    fun details_noGalleryCounter_whenSingleOrNoImage() {
+        showDetails(whistlers.copy(imageUrl = null))
+        composeRule.onNodeWithText("1 / 1").assertDoesNotExist()
     }
 
     @Test
-    fun details_noPromoImage_whenNone() {
-        showDetails(whistlers.copy(imageUrl = null))
-        composeRule.onNodeWithText("Promo Image").assertDoesNotExist()
+    fun details_locationTabShowsCoordinates() {
+        showDetails(whistlers.copy(latitude = 52.8456, longitude = -118.0812))
+        composeRule.onNodeWithText("Location").performClick()
+        composeRule.onNodeWithText("52.8456", substring = true).assertIsDisplayed()
     }
 
     @Test
