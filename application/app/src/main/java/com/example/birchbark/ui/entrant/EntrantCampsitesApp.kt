@@ -21,6 +21,14 @@ import com.example.birchbark.waitlist.JoinWaitlistButton
 import com.example.birchbark.model.Review
 import com.example.birchbark.model.ReviewRepository
 
+/**
+ * Picks the most recent open lottery for a campsite, or null if none are currently
+ * open for registration at [now].
+ *
+ * @param lotteries all lotteries associated with the campsite.
+ * @param now current time in epoch ms.
+ * @return the open [Lottery] with the latest [Lottery.registrationStart], or null.
+ */
 fun selectOpenLottery(
     lotteries: List<Lottery>,
     now: Long
@@ -38,10 +46,11 @@ fun selectOpenLottery(
  *
  * Loads lotteries from Firestore so [CampsiteFilter.matches] can filter campsites
  * by available booking dates. Also supports opening directly into a preselected
- * campsite (e.g., from a bookmark or deep link) via [initialCampsite]. System back
- * closes the filter screen or campsite details before leaving the tab.
+ * campsite (e.g., from a bookmark or QR deep link) via [initialCampsite]. System
+ * back closes the filter screen or steps back through review sub-screens and
+ * campsite details before leaving the tab.
  *
- * @param entrantId the signed-in entrant's user ID, passed down for lottery entry and actions.
+ * @param entrantId the signed-in entrant's FID, passed down for lottery entry and reviews.
  * @param entrantName the signed-in entrant's display name, defaulting to `"Entrant"`.
  * @param initialCampsite optional campsite to open immediately in the details view.
  * @param onInitialCampsiteConsumed called when the user navigates back from [initialCampsite]
@@ -93,10 +102,6 @@ fun EntrantCampsitesApp(
         }
 
         else -> {
-            BackHandler {
-                selectedCampsite = null
-                onInitialCampsiteConsumed()
-            }
             EntrantCampsiteDetailsRoute(
                 campsite = campsite,
                 entrantId = entrantId,
@@ -111,9 +116,14 @@ fun EntrantCampsitesApp(
 }
 
 /**
- * US 01.01.05, US 01.12.01: shared entrant details route for Browse and QR results.
- * Loads the campsite's lottery and presents the existing waitlist-aware details.
+ * US 01.01.05, US 01.12.01, US 01.13.01, US 01.13.02: shared entrant details route
+ * for Browse and QR results. Loads the campsite's lotteries and written review
+ * count, presents [CampsiteDetailsScreen], and manages sub-screen navigation to
+ * [ReviewsRoute] and [ReviewRoute].
+ *
  * @param campsite the retrieved campsite.
+ * @param entrantId the signed-in entrant's FID, passed to [ReviewRoute] when writing/editing a review.
+ * @param entrantName the signed-in entrant's display name, saved with any posted review.
  * @param onBack returns to the previous entrant screen.
  */
 @Composable
@@ -139,6 +149,7 @@ internal fun EntrantCampsiteDetailsRoute(
     // Track which sub-screen is active: "details", "all_reviews", or "write_review"
     var activeSubScreen by remember(campsite.id) { mutableStateOf("details") }
 
+    // Track written review count so the details chip reflects text-only reviews as well
     var writtenReviewCount by remember(campsite.id) { mutableStateOf(0) }
 
     LaunchedEffect(currentCampsite) {
@@ -245,6 +256,14 @@ internal fun EntrantCampsiteDetailsRoute(
     }
 }
 
+/**
+ * US 01.01.06: displays the waitlist join button when [lottery] is open, or an
+ * explanatory status message via [lotteryMessage] when registration is unavailable.
+ *
+ * @param lottery the campsite's open or latest lottery, or null if none exists.
+ * @param now current time in epoch ms.
+ * @param buttonContent composable slot rendering the join button for an open lottery ID.
+ */
 @Composable
 fun EntrantWaitlistSection(
     lottery: Lottery?,
