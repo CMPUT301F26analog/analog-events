@@ -14,6 +14,16 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
+/**
+ * Displays an interactive button allowing an entrant to join or leave a campsite lottery
+ * waiting list (US 01.02.01, US 01.02.02).
+ *
+ * Resolves the signed-in device's Firebase Installation ID, checks current membership in
+ * Firestore via [WaitlistRepository], and updates the button label ("Join Lottery" vs.
+ * "Leave Lottery") along with status feedback after each operation.
+ *
+ * @param lotteryId The Firestore document ID of the lottery whose waitlist is being managed.
+ */
 @RunWith(AndroidJUnit4::class)
 class EntrantWaitlistSectionTest {
 

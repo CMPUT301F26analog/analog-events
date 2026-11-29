@@ -33,20 +33,14 @@ import com.example.birchbark.model.NotificationRepository
 import com.example.birchbark.util.Time
 
 /**
- * US 03.08.01 Review notification logs. The admin's Logs tab. Shows every
- * notification sent in the app, newest first, with who sent it, who got it,
- * the message and the date.
+ * Loads every notification and user display name from Firestore and displays the
+ * admin notification logs screen (US 03.08.01).
  *
- * AdminNotificationLogsScreen loads from Firestore, and
- * AdminNotificationLogsContent just draws so the intent tests can use fake
- * notifications.
+ * Shows every notification sent in the app, newest first, with sender, recipient,
+ * title, message body, and date via [AdminNotificationLogsContent].
  *
  * Outstanding issues. It loads every notification at once, which is fine for
  * now but would be slow with a lot of them.
- */
-
-/**
- * Loads every notification and every user's name, then shows the log.
  */
 @Composable
 fun AdminNotificationLogsScreen() {

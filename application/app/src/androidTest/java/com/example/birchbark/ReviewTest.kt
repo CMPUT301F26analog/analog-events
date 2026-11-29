@@ -15,7 +15,7 @@ import org.junit.Test
 /**
  * Unit tests for reviews: the validator, the rating maths, and that an invalid
  * review is refused before Firestore is touched.
- * Covers US 01.13.01: an entrant can give a rating, a review, or both, and the
+ * Covers US 01.13.01 and US 01.13.02: an entrant can give a rating, a review, or both, and the
  * campsite's overall rating includes it.
  */
 class ReviewTest {

@@ -57,8 +57,10 @@ import com.example.birchbark.model.ImageRepository
 import com.example.birchbark.ui.theme.BirchBarkTheme
 
 /**
- * Loads and displays campsites for an admin to browse, filter, inspect, and remove.
- * Campsite photos are loaded from the images collection and matched by campsiteId.
+ * Loads and displays campsites for an admin to browse, filter, inspect, and remove
+ * (US 03.01.01, US 03.04.01).
+ *
+ * Campsite photos are loaded from the `images` collection and matched by `campsiteId`.
  * The screen tracks loading, errors, filter state, and the selected campsite locally.
  *
  * See prompts #022, #024, #026, and #042 in LLM.md (admin campsite browsing, cards, location filtering, and confirmed removal).

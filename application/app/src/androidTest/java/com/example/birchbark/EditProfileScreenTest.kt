@@ -24,6 +24,13 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
+/**
+ * Intent and validation tests for the entrant profile editing screen (US 01.07.03).
+ *
+ * Verifies that [EditProfileForm] pre-fills existing profile fields, updates first name,
+ * last name, email, and phone number while preserving identity and role metadata,
+ * disables inputs while saving, and enforces email validation in [UserRepository].
+ */
 @RunWith(AndroidJUnit4::class)
 class EditProfileScreenTest {
 
