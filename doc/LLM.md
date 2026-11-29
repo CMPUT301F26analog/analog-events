@@ -4239,3 +4239,22 @@ When the owner has no related campsites, lotteries, reservations, bookings, or w
 > Claude rewrote CampsiteDetailsContent with a PhotoCard header, details grouped in TealCard sections with gold headings (About, Policies, Location, Lottery and bookings), and styled gold and outlined action buttons, keeping every test tag and tested text.
 
 ---
+
+## Prompt #115 (Akshat)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Akshat Singh Chana |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-29-2026 |
+
+### Prompt
+
+> Restyle the owner reservations screen to match the admin side without changing the reject or messaging behaviour.
+
+### Answer
+
+> Claude restyled OwnerReservationsList with a ScreenTitle, gold pill tabs, TealCard reservation cards with a StatusChip per status, styled Reject and Message entrant actions and a centered empty state, keeping all test tags and dialog texts.
+
+---
