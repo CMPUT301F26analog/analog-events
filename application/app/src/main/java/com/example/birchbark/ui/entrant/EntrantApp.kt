@@ -85,6 +85,8 @@ import com.google.firebase.firestore.FirebaseFirestore
 private data class EntrantLotteryItem(
     val lottery: Lottery,
     val campsite: Campsite?,
+    val allCampsites: List<Campsite> = emptyList(),
+    val extraCampsiteCount: Int = 0,
     val reservation: Reservation?,
     val statusLabel: String,
     val statusKind: ChipKind,
@@ -189,9 +191,14 @@ fun EntrantApp(
         allLotteryIds.mapNotNull { lotteryId ->
             val lottery = lotteriesById[lotteryId] ?: return@mapNotNull null
             val res = resByLottery[lotteryId]
-            val campId = res?.campsiteId ?: lottery.campsiteIds.firstOrNull()
-            val camp = campId?.let { campsitesById[it] }
-
+            val distinctIds = lottery.campsiteIds.distinct()
+            val allCamps = if (!res?.campsiteId.isNullOrBlank()) {
+                listOfNotNull(campsitesById[res!!.campsiteId!!])
+            } else {
+                distinctIds.mapNotNull { campsitesById[it] }
+            }
+            val camp = allCamps.firstOrNull()
+            val extraCount = (allCamps.size - 1).coerceAtLeast(0)
             val (label, kind, msg, action) = when {
                 res?.status == ReservationStatus.PENDING -> Quad(
                     "Won", ChipKind.ACTIVE, "You won! Pick your dates", "Pick your dates"
@@ -200,16 +207,14 @@ fun EntrantApp(
                 res?.status == ReservationStatus.CONFIRMED -> {
                     val range = if (res.startDate != null && res.endDate != null) {
                         "Reserved ${Time.format(Time.toLocalDate(res.startDate))} to ${
-                            Time.format(
-                                Time.toLocalDate(res.endDate)
-                            )
+                            Time.format(Time.toLocalDate(res.endDate))
                         }"
                     } else "Reservation confirmed"
                     Quad("Reserved", ChipKind.ACTIVE, range, "View Reservation")
                 }
 
                 res?.status == ReservationStatus.DECLINED -> Quad(
-                    "Declined", ChipKind.NEUTRAL, "You declined this offer.", null
+                    "Declined", ChipKind.NEUTRAL, "You declined this offer.", "View Reservation"
                 )
 
                 res?.status == ReservationStatus.CANCELLED || res?.status == ReservationStatus.REJECTED -> Quad(
@@ -220,7 +225,10 @@ fun EntrantApp(
                 )
 
                 lottery.drawn -> Quad(
-                    "Lost", ChipKind.CANCELLED, "You weren't selected this time.", null
+                    "Lost",
+                    ChipKind.CANCELLED,
+                    "You weren't selected this time.",
+                    "View Reservation"
                 )
 
                 LotteryStatusCalculator.status(lottery, now) == LotteryStatus.SCHEDULED -> Quad(
@@ -234,10 +242,10 @@ fun EntrantApp(
                 )
             }
 
-            EntrantLotteryItem(lottery, camp, res, label, kind, msg, action)
+            EntrantLotteryItem(lottery, camp, allCamps, extraCount, res, label, kind, msg, action)
         }
     }
-    // END TBD
+        // END TBD
 
     val name = listOf(currentProfile.firstName, currentProfile.lastName) // changed to var TBD
         .filter { it.isNotBlank() }
@@ -352,6 +360,39 @@ private fun YourLotteries(
     onOpenCampsite: (Campsite) -> Unit,
     onOpenReservations: () -> Unit
 ) {
+    // 1. Add state and dialog right here at the top of YourLotteries
+    var pickCampsiteFor by remember { mutableStateOf<EntrantLotteryItem?>(null) }
+
+    val choosingItem = pickCampsiteFor
+    if (choosingItem != null) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { pickCampsiteFor = null },
+            title = { Text("Choose a campsite") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("This lottery includes multiple campsites. Which one would you like to view?")
+                    for (choice in choosingItem.allCampsites) {
+                        Button(
+                            onClick = {
+                                pickCampsiteFor = null
+                                onOpenCampsite(choice)
+                            },
+                            colors = birchBarkButtonColors(),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(choice.name)
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { pickCampsiteFor = null }) {
+                    Text("Cancel", color = BirchBarkColors.Gold)
+                }
+            }
+        )
+    }
     Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         ScreenTitle("Your Lotteries")
         Spacer(modifier = Modifier.height(10.dp))
@@ -376,12 +417,16 @@ private fun YourLotteries(
             ) {
                 items(items, key = { it.lottery.id }) { item ->
                     val camp = item.campsite
+                    val openReservations = item.actionLabel == "View Reservation" ||
+                            item.actionLabel == "Pick your dates"
                     PhotoCard(
                         height = 220.dp,
                         imageUrl = camp?.allImages()?.firstOrNull(),
                         campsiteId = camp?.id,
+                        // 2. Update PhotoCard's onClick right here
                         onClick = {
-                            if (item.actionLabel == "View Reservation") onOpenReservations()
+                            if (openReservations) onOpenReservations()
+                            else if (item.allCampsites.size > 1) pickCampsiteFor = item
                             else if (camp != null) onOpenCampsite(camp)
                         },
                         topRow = {
@@ -395,8 +440,13 @@ private fun YourLotteries(
                                 fontWeight = FontWeight.Bold,
                                 color = BirchBarkColors.Gold
                             )
+                            val title = when {
+                                camp == null -> "Campsite Lottery"
+                                item.extraCampsiteCount > 0 -> "${camp.name} + ${item.extraCampsiteCount} more"
+                                else -> camp.name
+                            }
                             Text(
-                                text = camp?.name ?: "Campsite Lottery",
+                                text = title,
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = BirchBarkColors.Cream
@@ -407,8 +457,10 @@ private fun YourLotteries(
                             val label = item.actionLabel
                             if (label != null) {
                                 Button(
+                                    // 3. Update Button's onClick right here
                                     onClick = {
-                                        if (label == "View Reservation") onOpenReservations()
+                                        if (openReservations) onOpenReservations()
+                                        else if (item.allCampsites.size > 1) pickCampsiteFor = item
                                         else if (camp != null) onOpenCampsite(camp)
                                     },
                                     colors = birchBarkButtonColors()
@@ -534,7 +586,7 @@ private fun CurrentWaitlistsScreen(
             )
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(items, key = { it.lottery.id }) { item ->
+                items(items, key = { "${it.lottery.id}_${it.campsite?.id.orEmpty()}" }) { item ->
                     val camp = item.campsite
                     PhotoCard(
                         imageUrl = camp?.allImages()?.firstOrNull(),
@@ -542,8 +594,13 @@ private fun CurrentWaitlistsScreen(
                         onClick = { if (camp != null) onCampsiteClick(camp) },
                         topRow = { StatusChip(item.statusLabel, item.statusKind) },
                         bottomStart = {
+                            val title = when {
+                                camp == null -> "Campsite Lottery"
+                                item.extraCampsiteCount > 0 -> "${camp.name} + ${item.extraCampsiteCount} more"
+                                else -> camp.name
+                            }
                             Text(
-                                text = camp?.name ?: "Campsite Waitlist",
+                                text = title,
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = BirchBarkColors.Cream
