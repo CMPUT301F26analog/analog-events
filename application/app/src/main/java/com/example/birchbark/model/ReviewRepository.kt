@@ -72,6 +72,64 @@ class ReviewRepository {
         fun onLoaded(reviews: List<Review>)
         fun onError(error: Exception)
     }
+    interface RemoveCallback {
+        fun onRemoved()
+        fun onError(error: Exception)
+    }
+    /**
+     * US 03.10.01: Removes a written review while preserving its rating.
+     */
+    fun removeComment(review: Review, callback: RemoveCallback) {
+        if (review.campsiteId.isBlank() ||
+            review.entrantId.isBlank() ||
+            review.comment.isBlank()
+        ) {
+            callback.onError(
+                IllegalArgumentException("A written review is required.")
+            )
+            return
+        }
+
+        val reviewRef = db.collection(CAMPSITES)
+            .document(review.campsiteId)
+            .collection(REVIEWS)
+            .document(review.entrantId)
+
+        db.runTransaction { transaction ->
+
+            val current = transaction.get(reviewRef)
+                .toObject(Review::class.java)
+
+            if (current != null && current.comment.isNotBlank()) {
+
+                // Prevent removing a comment that changed after confirmation.
+                if (current.comment != review.comment) {
+                    throw FirebaseFirestoreException(
+                        "The review has changed. Reopen the reviews and try again.",
+                        FirebaseFirestoreException.Code.ABORTED
+                    )
+                }
+
+                val remaining = ReviewModeration.removeComment(current)
+
+                if (remaining == null) {
+                    transaction.delete(reviewRef)
+                } else {
+                    transaction.update(
+                        reviewRef,
+                        "comment",
+                        remaining.comment
+                    )
+                }
+            }
+
+            Unit
+        }.addOnSuccessListener {
+            callback.onRemoved()
+        }.addOnFailureListener { error ->
+            callback.onError(error)
+        }
+    }
 
     /**
      * Loads all reviews for a campsite, ordered newest first.

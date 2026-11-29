@@ -329,8 +329,19 @@ private fun AdminCampsiteDetailsFlow(
 ) {
     val finishDeletion = onDeleted
     var confirming by remember(campsite.campsiteId) { mutableStateOf(false) }
+    var showingReviews by remember(campsite.campsiteId) { mutableStateOf(false) }
     var deleting by remember(campsite.campsiteId) { mutableStateOf(false) }
     var deleteError by remember(campsite.campsiteId) { mutableStateOf<String?>(null) }
+    if (showingReviews) {
+        AdminReviewsRoute(
+            campsiteId = campsite.campsiteId,
+            campsiteName = campsite.name,
+            onClose = {
+                showingReviews = false
+            }
+        )
+        return
+    }
     if (!confirming) {
         AlertDialog(
             onDismissRequest = onClose,
@@ -344,6 +355,14 @@ private fun AdminCampsiteDetailsFlow(
                     Text("Site type: ${campsite.siteType}", color = Cream)
                     Text("Capacity: ${campsite.capacity}", color = Cream)
                     Text("Status: ${campsite.status}", color = Cream)
+                    TextButton(
+                        modifier = Modifier.testTag("admin-view-reviews"),
+                        onClick = {
+                            showingReviews = true
+                        }
+                    ) {
+                        Text("View reviews", color = Gold)
+                    }
                 }
             },
             dismissButton = {
