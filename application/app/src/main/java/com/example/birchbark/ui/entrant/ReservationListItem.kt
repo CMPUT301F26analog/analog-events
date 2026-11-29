@@ -73,3 +73,15 @@ fun cancelledReservations(
         .filter { it.cancelled }
         .sortedByDescending { it.startDate }
 }
+
+/**
+ * US 01.07.01: whether the entrant can still cancel a reservation. It can't
+ * already be cancelled, and the stay can't be over.
+ *
+ * @param item the reservation.
+ * @param today the date to compare with.
+ * @return true if the Cancel Reservation button should show.
+ */
+fun canCancel(item: ReservationListItem, today: LocalDate): Boolean {
+    return !item.cancelled && !item.endDate.isBefore(today)
+}
