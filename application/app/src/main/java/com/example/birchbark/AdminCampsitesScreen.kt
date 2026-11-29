@@ -47,12 +47,14 @@ import com.example.birchbark.model.Campsite
 import com.example.birchbark.model.CampsiteRepository
 import com.example.birchbark.ui.theme.BirchBarkTheme
 
-//Shows the campsite cards from Firebase.
-//The admin can filter the campsites, open the details, and remove a campsite.
-//This composable has no parameters because it loads its campsite data from Firebase.
-//It keeps track of the campsite list, loading state, filters, and open dialogs.
+/**
+ * Loads and displays campsites for an admin to browse, filter, inspect, and remove.
+ * The screen reads campsite documents from Firestore and tracks loading, errors,
+ * filter state, and the selected campsite locally.
+ *
+ * See prompts #022, #024, #026, and #042 in LLM.md (admin campsite browsing, cards, location filtering, and confirmed removal).
+ */
 @Composable
-
 fun AdminCampsitesScreen() {
 
 
@@ -85,11 +87,11 @@ fun AdminCampsitesScreen() {
                         name = name,
                         location = document.getString("location") ?: "",
                         rating = if (ratingCount > 0) ratingTotal / ratingCount else 0.0,
-                        owner = document.getString("ownerId") ?: "",
+                        ownerId = document.getString("ownerId") ?: "",
                         keywords = (document.get("tags") as? List<*>)
                             ?.filterIsInstance<String>()
                             ?.joinToString(" ") ?: "",
-                        capacity = (document.get("maxOccupancy") as? Number)?.toInt() ?: 0
+                        currentCapacity = ((document.get("currentCapacity") ?: document.get("maxOccupancy")) as? Number)?.toInt() ?: 0
                     )
                 }
                 isLoading = false
@@ -109,8 +111,8 @@ fun AdminCampsitesScreen() {
 
     // Keeps only campsites that match every filter the admin has applied.
     val visibleCampsites = campsites.filter { campsite ->
-        val minCapacity = appliedFilters.minCapacity.toIntOrNull()
-        val maxCapacity = appliedFilters.maxCapacity.toIntOrNull()
+        val minCurrentCapacity = appliedFilters.minCurrentCapacity.toIntOrNull()
+        val maxCurrentCapacity = appliedFilters.maxCurrentCapacity.toIntOrNull()
         val minRating = appliedFilters.minRating.toDoubleOrNull()
 
         (appliedFilters.location.isBlank() ||
@@ -119,12 +121,8 @@ fun AdminCampsitesScreen() {
                         campsite.name.contains(appliedFilters.keywords, true) ||
                         campsite.location.contains(appliedFilters.keywords, true) ||
                         campsite.keywords.contains(appliedFilters.keywords, true)) &&
-                (appliedFilters.siteType.isBlank() ||
-                        campsite.siteType.contains(appliedFilters.siteType, true)) &&
-                (minCapacity == null || campsite.capacity >= minCapacity) &&
-                (maxCapacity == null || campsite.capacity <= maxCapacity) &&
-                (appliedFilters.status.isBlank() ||
-                        campsite.status.contains(appliedFilters.status, true)) &&
+                (minCurrentCapacity == null || campsite.currentCapacity >= minCurrentCapacity) &&
+                (maxCurrentCapacity == null || campsite.currentCapacity <= maxCurrentCapacity) &&
                 (minRating == null || campsite.rating >= minRating) }
 
     // Applies the same text, cursor, and border colors to the filter fields.
@@ -225,36 +223,22 @@ fun AdminCampsitesScreen() {
                         label = { Text("Keywords") },
                         singleLine = true,colors = filterFieldColors)
 
-                    OutlinedTextField(
-                        value = draftFilters.siteType,
-                        onValueChange = {
-                            draftFilters = draftFilters.copy(siteType = it) },
-                        label = { Text("Site type") },
-                        singleLine = true,colors = filterFieldColors)
-
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
                             modifier = Modifier.weight(1f),
-                            value = draftFilters.minCapacity,
+                            value = draftFilters.minCurrentCapacity,
                             onValueChange = {
-                                draftFilters = draftFilters.copy(minCapacity = it) },
-                            label = { Text("Min capacity") },
+                                draftFilters = draftFilters.copy(minCurrentCapacity = it) },
+                            label = { Text("Min current capacity") },
                             singleLine = true,colors = filterFieldColors)
 
                         OutlinedTextField(
                             modifier = Modifier.weight(1f),
-                            value = draftFilters.maxCapacity,
+                            value = draftFilters.maxCurrentCapacity,
                             onValueChange = {
-                                draftFilters = draftFilters.copy(maxCapacity = it) },
-                            label = { Text("Max capacity") },
+                                draftFilters = draftFilters.copy(maxCurrentCapacity = it) },
+                            label = { Text("Max current capacity") },
                             singleLine = true,colors = filterFieldColors) }
-
-                    OutlinedTextField(
-                        value = draftFilters.status,
-                        onValueChange = {
-                            draftFilters = draftFilters.copy(status = it) },
-                        label = { Text("Status (Open or Closed)") },
-                        singleLine = true,colors = filterFieldColors)
 
                     OutlinedTextField(
                         value = draftFilters.minRating,
@@ -290,6 +274,7 @@ fun AdminCampsitesScreen() {
 /**
  * US 01.12.01, US 03.01.01, US 03.04.01: adapts a QR-resolved campsite to the
  * existing admin details and delete-confirmation UI. No entrant actions are exposed.
+ * See prompt #042 in LLM.md (confirmed campsite removal).
  * @param campsite current campsite returned from the server.
  * @param onClose returns to the admin's previous screen.
  * @param onDeleted closes the QR dialog and refreshes admin data after deletion.
@@ -306,9 +291,9 @@ fun AdminScannedCampsiteDetails(
             name = campsite.name,
             location = campsite.location,
             rating = campsite.averageRating() ?: 0.0,
-            owner = campsite.ownerId,
+            ownerId = campsite.ownerId,
             keywords = campsite.tags.joinToString(" "),
-            capacity = campsite.maxOccupancy
+            currentCapacity = campsite.maxOccupancy
         ),
         onClose = onClose,
         onDeleted = onDeleted
@@ -317,6 +302,7 @@ fun AdminScannedCampsiteDetails(
 
 /**
  * Shared existing admin details and confirmed deletion flow.
+ * See prompts #034 and #042 in LLM.md (owner profile lookup and confirmed campsite removal).
  * @param campsite preview of the selected campsite.
  * @param onClose closes the details without deletion.
  * @param onDeleted called after the server confirms deletion.
@@ -331,6 +317,35 @@ private fun AdminCampsiteDetailsFlow(
     var confirming by remember(campsite.campsiteId) { mutableStateOf(false) }
     var deleting by remember(campsite.campsiteId) { mutableStateOf(false) }
     var deleteError by remember(campsite.campsiteId) { mutableStateOf<String?>(null) }
+    var ownerName by remember(campsite.campsiteId) {
+        mutableStateOf(if (campsite.ownerId.isBlank()) "Owner unavailable" else "Loading owner…")
+    }
+
+    // The campsite stores an owner profile ID. Resolve it to a readable name for the dialog.
+    LaunchedEffect(campsite.ownerId) {
+        if (campsite.ownerId.isBlank()) {
+            ownerName = "Owner unavailable"
+        } else {
+            Firebase.firestore.collection("users").document(campsite.ownerId).get()
+                .addOnSuccessListener { ownerDocument ->
+                    val firstName = ownerDocument.getString("firstName").orEmpty()
+                    val lastName = ownerDocument.getString("lastName").orEmpty()
+                    val fullName = listOf(firstName, lastName)
+                        .filter { it.isNotBlank() }
+                        .joinToString(" ")
+                    ownerName = ownerDocument.getString("userName")
+                        ?.takeIf { it.isNotBlank() }
+                        ?: fullName.takeIf { it.isNotBlank() }
+                                ?: ownerDocument.getString("displayName")
+                            ?.takeIf { it.isNotBlank() }
+                                ?: "Owner name unavailable"
+                }
+                .addOnFailureListener {
+                    ownerName = "Owner name unavailable"
+                }
+        }
+    }
+
     if (!confirming) {
         AlertDialog(
             onDismissRequest = onClose,
@@ -339,11 +354,9 @@ private fun AdminCampsiteDetailsFlow(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Location: ${campsite.location}", color = Cream)
-                    Text("Owner: ${campsite.owner}", color = Cream)
+                    Text("Owner: $ownerName", color = Cream)
                     Text("Rating: ★ ${campsite.rating}", color = Gold)
-                    Text("Site type: ${campsite.siteType}", color = Cream)
-                    Text("Capacity: ${campsite.capacity}", color = Cream)
-                    Text("Status: ${campsite.status}", color = Cream)
+                    Text("Current capacity: ${campsite.currentCapacity}", color = Cream)
                 }
             },
             dismissButton = {
@@ -383,10 +396,13 @@ private fun AdminCampsiteDetailsFlow(
     }
 }
 
-//Shows one campsite card with its rating, name, location, and details button.
-// campsite contains the values displayed on the card.
-// onDetailsClick is called when the details button is tapped.
-// This composable displays the card UI; the parent screen handles the click result.
+/**
+ * Displays one campsite's image placeholder, rating, name, location, and details action.
+ *
+ * See prompt #024 in LLM.md (campsite card content and details action).
+ * @param campsite campsite values displayed in the card.
+ * @param onDetailsClick called when the admin opens the campsite details.
+ */
 @Composable
 private fun CampsiteCard(
     campsite: CampsitePreview,
@@ -448,41 +464,52 @@ private fun CampsiteCard(
             { Text("→") } } } } }
 
 
-//Keeps the campsite information used by the screen.
-// campsiteId is the Firestore document ID used when deleting this campsite.
-// name and location are shown on the card and details dialog.
-// rating is the average rating, and owner is the campsite owner's ID.
-// keywords, siteType, capacity, and status are also used by the filters or details.
+/**
+ * UI-ready campsite information loaded from Firestore or adapted from a [Campsite].
+ *
+ * @property campsiteId Firestore document ID used to remove the campsite.
+ * @property name campsite name shown in the card and details dialog.
+ * @property location campsite location shown and used by location filtering.
+ * @property rating average rating shown in the card and details dialog.
+ * @property ownerId campsite owner's profile document ID, used to look up the owner's name.
+ * @property keywords searchable tags used by the keyword filter.
+ * @property currentCapacity current capacity value used by capacity filters and details.
+ */
 private data class CampsitePreview(
     val campsiteId: String,
     val name: String,
     val location: String,
     val rating: Double,
-    val owner: String,
+    val ownerId: String,
     val keywords: String = "",
-    val siteType: String = "",
-    val capacity: Int = 0,
-    val status: String = ""
+    val currentCapacity: Int = 0
 )
-//Stores the filter values that the admin enters.
-// location, keywords, siteType, and status are matched against campsite details.
-// minCapacity, maxCapacity, and minRating are Strings because they come from text fields.
-// Empty filter values mean that the filter should not restrict the results.
+/**
+ * Draft or applied filter values entered by the admin.
+ * Blank values do not restrict results. Numeric inputs remain strings while being edited.
+ *
+ * See prompt #026 in LLM.md (location filtering).
+ * @property location case-insensitive location text to match.
+ * @property keywords text matched against campsite name, location, and tags.
+ * @property minCurrentCapacity lower bound for current capacity, when entered.
+ * @property maxCurrentCapacity upper bound for current capacity, when entered.
+ * @property minRating minimum average rating, when entered.
+ */
 private data class CampsiteFilters(
     val location: String = "",
     val keywords: String = "",
-    val siteType: String = "",
-    val minCapacity: String = "",
-    val maxCapacity: String = "",
-    val status: String = "",
+    val minCurrentCapacity: String = "",
+    val maxCurrentCapacity: String = "",
     val minRating: String = ""
 )
 private val DarkGreen = Color(0xFF1B3232)
 private val TealCard = Color(0xFF244746)
 private val Gold = Color(0xFFD6A266)
 private val Cream = Color(0xFFFFFBF5)
-//Shows the campsite screen preview in Android Studio.
-// The preview calls the screen with its default state and does not need parameters.
+/**
+ * Renders the admin campsite screen in Android Studio's preview.
+ * The screen uses Firestore for its data, so a successful preview requires Firebase setup.
+ */
 @Preview(showBackground = true)
 @Composable
 private fun AdminCampsitesScreenPreview() {
