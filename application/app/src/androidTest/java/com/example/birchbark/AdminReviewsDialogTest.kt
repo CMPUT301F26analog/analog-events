@@ -14,7 +14,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-
+/**
+ * Compose UI tests for US 03.09.01 and US 03.10.01.
+ *
+ * Verifies review filtering, removal confirmation, cancellation,
+ * error handling and updates to the displayed list.
+ * Uses in-memory reviews and a simulated removal callback
+ * instead of Firestore.
+ */
 @RunWith(AndroidJUnit4::class)
 class AdminReviewsDialogTest {
 
@@ -37,7 +44,14 @@ class AdminReviewsDialogTest {
     )
 
     private var removalCalls = 0
-
+    /**
+ * Displays the moderation dialog with test data and simulates
+ * successful or failed removal operations.
+ *
+ * @param fail true to simulate a removal error.
+ * @param initialReviews the reviews supplied to the dialog.
+ * @param ratingsMode true to test ratings, false to test reviews.
+ */
     private fun show(
         fail: Boolean = false,
         initialReviews: List<Review> = listOf(violating, other),
@@ -85,7 +99,7 @@ class AdminReviewsDialogTest {
             }
         }
     }
-
+    /** US 03.10.01: Displays written reviews but excludes rating-only entries. */
     @Test
     fun writtenReviewsAreVisibleButRatingOnlyIsNot() {
         show(
@@ -101,7 +115,7 @@ class AdminReviewsDialogTest {
         composeRule.onNodeWithTag("remove-review-u2")
             .assertDoesNotExist()
     }
-
+    /** US 03.10.01: Cancelling confirmation does not remove the review. */
     @Test
     fun cancellingDoesNotRemoveReview() {
         show()
@@ -126,7 +140,7 @@ class AdminReviewsDialogTest {
             assertEquals(0, removalCalls)
         }
     }
-
+    /** US 03.10.01: Confirmation removes only the selected review. */
     @Test
     fun confirmationRemovesOnlySelectedReview() {
         show()
@@ -147,7 +161,7 @@ class AdminReviewsDialogTest {
             assertEquals(1, removalCalls)
         }
     }
-
+    /** US 03.10.01: Failed removal displays an error and preserves the review. */
     @Test
     fun failedRemovalKeepsReview() {
         show(fail = true)
@@ -167,7 +181,7 @@ class AdminReviewsDialogTest {
         composeRule.onNodeWithText("Violating comment")
             .assertIsDisplayed()
     }
-
+    /** US 03.10.01: Removing the last review displays the empty state. */
     @Test
     fun emptyStateAfterRemovingLastReview() {
         show(
@@ -185,6 +199,7 @@ class AdminReviewsDialogTest {
         composeRule.onNodeWithText("No written reviews.")
             .assertIsDisplayed()
     }
+    /** US 03.09.01: Ratings mode excludes reviews without star ratings. */
     @Test
     fun ratingsModeDisplaysOnlyRatings() {
         show(ratingsMode = true)
@@ -195,7 +210,7 @@ class AdminReviewsDialogTest {
         composeRule.onNodeWithTag("remove-rating-u2")
             .assertDoesNotExist()
     }
-
+    /** US 03.09.01: Cancelling confirmation preserves the rating. */
     @Test
     fun cancellingRatingRemovalKeepsRating() {
         show(ratingsMode = true)
@@ -215,8 +230,8 @@ class AdminReviewsDialogTest {
         composeRule.runOnIdle {
             assertEquals(0, removalCalls)
         }
-    }
-
+    }    
+    /** US 03.09.01: Confirmed removal hides the selected rating. */
     @Test
     fun confirmingRatingRemovalRemovesSelectedRating() {
         show(ratingsMode = true)
