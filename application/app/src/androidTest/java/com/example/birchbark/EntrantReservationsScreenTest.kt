@@ -13,6 +13,13 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
 
+/**
+ * Intent tests for the entrant reservations screen (US 01.06.01, US 01.06.02).
+ *
+ * Verifies that active, past, and cancelled reservations are filtered into their
+ * respective tabs, empty states display when a tab has no reservations, and tapping
+ * a reservation card opens its details view with working back navigation.
+ */
 @RunWith(AndroidJUnit4::class)
 class EntrantReservationsScreenTest {
 
@@ -76,6 +83,7 @@ class EntrantReservationsScreenTest {
             .assertDoesNotExist()
     }
 
+    // US 01.06.02
     @Test
     fun pastTabShowsOnlyPastReservations() {
         showScreen()

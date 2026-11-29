@@ -1,4 +1,6 @@
 package com.example.birchbark.ui.entrant
+import com.example.birchbark.ui.notifications.NotificationInboxScreen
+import com.example.birchbark.ui.notifications.EntrantNotificationAlerts
 
 import com.example.birchbark.ui.messaging.MessageCenter
 import com.example.birchbark.model.MessageSide
@@ -136,9 +138,13 @@ fun EntrantApp(
         { callback -> rememberZXingQrCodeScanner(callback) }
 ) {
     var currentProfile by remember { mutableStateOf(profile) } // TBD
+    EntrantNotificationAlerts(fid = currentProfile.fid)
     var messageBookingId by rememberSaveable { mutableStateOf<String?>(null) }
     var tab by rememberSaveable { mutableStateOf(EntrantTab.HOME) }
     var profilePage by rememberSaveable { mutableStateOf(ProfilePage.MENU) }
+    var viewingNotifications by rememberSaveable(profile.fid) {
+        mutableStateOf(false)
+    }
 
     // See [TBD 5] in LLM.md (end marker is // END TBD)
     var browseInitialCampsite by remember { mutableStateOf<Campsite?>(null) }
@@ -202,11 +208,12 @@ fun EntrantApp(
             }
             val camp = allCamps.firstOrNull()
             val extraCount = (allCamps.size - 1).coerceAtLeast(0)
+            val isMultiCampsite = allCamps.size > 1
+            val viewCampsiteAction = if (isMultiCampsite) "View Campsites" else "View Campsite"
             val (label, kind, msg, action) = when {
                 res?.status == ReservationStatus.PENDING -> Quad(
                     "Won", ChipKind.ACTIVE, "You won! Pick your dates", "Pick your dates"
                 )
-
                 res?.status == ReservationStatus.CONFIRMED -> {
                     val range = if (res.startDate != null && res.endDate != null) {
                         "Reserved ${Time.format(Time.toLocalDate(res.startDate))} to ${
@@ -215,33 +222,28 @@ fun EntrantApp(
                     } else "Reservation confirmed"
                     Quad("Reserved", ChipKind.ACTIVE, range, "View Reservation")
                 }
-
                 res?.status == ReservationStatus.DECLINED -> Quad(
                     "Declined", ChipKind.NEUTRAL, "You declined this offer.", "View Reservation"
                 )
-
                 res?.status == ReservationStatus.CANCELLED || res?.status == ReservationStatus.REJECTED -> Quad(
                     "Cancelled",
                     ChipKind.CANCELLED,
                     "This reservation was cancelled.",
                     "View Reservation"
                 )
-
                 lottery.drawn -> Quad(
                     "Lost",
                     ChipKind.CANCELLED,
                     "You weren't selected this time.",
                     "View Reservation"
                 )
-
                 LotteryStatusCalculator.status(lottery, now) == LotteryStatus.SCHEDULED -> Quad(
-                    "Waitlist", ChipKind.NEUTRAL, "You're on the waitlist.", "View Campsite"
+                    "Waitlist", ChipKind.NEUTRAL, "You're on the waitlist.", viewCampsiteAction
                 )
-
                 else -> Quad(
                     "Waiting", ChipKind.ACTIVE,
                     "You're in the lottery. Draw after ${Time.format(Time.toLocalDate(lottery.registrationEnd))}",
-                    "View Campsite"
+                    viewCampsiteAction
                 )
             }
 
@@ -257,7 +259,16 @@ fun EntrantApp(
 
     // See [TBD 2] in LLM.md
     val photo = remember(currentProfile.profileImage) { currentProfile.profileImage?.toBytes() }
+    // US 01.03.01, 01.03.02: displays the entrant's inbox.
+    if (viewingNotifications) {
+        BackHandler { viewingNotifications = false }
 
+        NotificationInboxScreen(
+            fid = currentProfile.fid,
+            onBack = { viewingNotifications = false }
+        )
+        return
+    }
     // See [TBD 1] in LLM.md
     Scaffold(
         containerColor = BirchBarkColors.DarkGreen,
@@ -278,7 +289,13 @@ fun EntrantApp(
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             //the profile tab shows who you are in its own page
             if (tab != EntrantTab.PROFILE) {
-                UserHeader(name, imageBytes = photo)
+                UserHeader(
+                    name = name,
+                    imageBytes = photo,
+                    onNotificationsClick = {
+                        viewingNotifications = true
+                    }
+                )
             }
 
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
@@ -423,20 +440,22 @@ private fun YourLotteries(
             ) {
                 items(items, key = { it.lottery.id }) { item ->
                     val camp = item.campsite
+                    val isMultiCampsite = item.allCampsites.size > 1
                     val openReservations = item.actionLabel == "View Reservation" ||
                             item.actionLabel == "Pick your dates"
                     PhotoCard(
                         height = 220.dp,
                         imageUrl = camp?.allImages()?.firstOrNull(),
                         campsiteId = camp?.id,
-                        // 2. Update PhotoCard's onClick right here
                         onClick = {
                             if (openReservations) onOpenReservations()
-                            else if (item.allCampsites.size > 1) pickCampsiteFor = item
+                            else if (isMultiCampsite) pickCampsiteFor = item
                             else if (camp != null) onOpenCampsite(camp)
                         },
                         topRow = {
-                            if (camp != null) StatusChip(camp.ratingLabel())
+                            if (camp != null && !isMultiCampsite) {
+                                StatusChip(camp.ratingLabel())
+                            }
                             StatusChip(item.statusLabel, item.statusKind)
                         },
                         bottomStart = {
@@ -447,9 +466,9 @@ private fun YourLotteries(
                                 color = BirchBarkColors.Gold
                             )
                             val title = when {
-                                camp == null -> "Campsite Lottery"
-                                item.extraCampsiteCount > 0 -> "${camp.name} + ${item.extraCampsiteCount} more"
-                                else -> camp.name
+                                isMultiCampsite -> "Multi-Campsite Lottery"
+                                camp != null -> camp.name
+                                else -> "Campsite Lottery"
                             }
                             Text(
                                 text = title,
@@ -457,7 +476,14 @@ private fun YourLotteries(
                                 fontWeight = FontWeight.ExtraBold,
                                 color = BirchBarkColors.Cream
                             )
-                            if (camp != null) Text(camp.location, color = BirchBarkColors.Cream)
+                            if (isMultiCampsite) {
+                                Text(
+                                    text = item.allCampsites.joinToString(", ") { it.name },
+                                    color = BirchBarkColors.Cream
+                                )
+                            } else if (camp != null) {
+                                Text(camp.location, color = BirchBarkColors.Cream)
+                            }
                         },
                         bottomEnd = {
                             val label = item.actionLabel
@@ -528,7 +554,7 @@ private fun ProfileTab(
             TextButton(onClick = { onPage(ProfilePage.MENU) }) {
                 Text("Back", color = BirchBarkColors.Gold)
             }
-            NotificationSettingsScreen()
+            NotificationSettingsScreen(fid = profile.fid)
         }
         ProfilePage.REVIEWS -> {
             val selectedItem = editingReviewItem

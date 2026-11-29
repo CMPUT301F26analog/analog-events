@@ -4185,3 +4185,94 @@ When the owner has no related campsites, lotteries, reservations, bookings, or w
     }
 }
 
+## Prompt #112 (Akshat)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Akshat Singh Chana |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-29-2026 |
+
+### Prompt
+
+> Restyle the owner home to match the admin side: bottom navigation bar, header, and campsite cards, without changing any logic.
+
+### Answer
+
+> Claude rewrote OwnerCampsitesApp to put the owner's main screens under a Scaffold with an admin-style NavigationBar and UserHeader, restyled MyCampsitesList to use ScreenTitle, CampsiteCard and EmptyState, kept the existing test tags, and passed the owner's name from MainActivity.
+
+---
+## Prompt #113 (Akshat)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Akshat Singh Chana |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-29-2026 |
+
+### Prompt
+
+> Replace typed lottery dates with a pop-up calendar date picker like the entrant filter screen, without changing how the form reads the dates.
+
+### Answer
+
+> Claude wrote a reusable DatePickerField (an OutlinedTextField with a button that opens a Material3 DatePickerDialog and fills the field as YYYY-MM-DD), a PickerDates helper converting between the text and the picker's UTC millis, used it for the four Create Lottery date fields, and added unit tests.
+
+---
+## Prompt #114 (Akshat)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Akshat Singh Chana |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-29-2026 |
+
+### Prompt
+
+> Restyle the owner campsite details screen to look like the admin side, keeping all the existing behaviour and test tags.
+
+### Answer
+
+> Claude rewrote CampsiteDetailsContent with a PhotoCard header, details grouped in TealCard sections with gold headings (About, Policies, Location, Lottery and bookings), and styled gold and outlined action buttons, keeping every test tag and tested text.
+
+---
+
+## Prompt #115 (Akshat)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Akshat Singh Chana |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-29-2026 |
+
+### Prompt
+
+> Restyle the owner reservations screen to match the admin side without changing the reject or messaging behaviour.
+
+### Answer
+
+> Claude restyled OwnerReservationsList with a ScreenTitle, gold pill tabs, TealCard reservation cards with a StatusChip per status, styled Reject and Message entrant actions and a centered empty state, keeping all test tags and dialog texts.
+
+---
+## Prompt #116 (Akshat)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Akshat Singh Chana |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-29-2026 |
+
+### Prompt
+
+> UserRepositoryTest fails with PERMISSION_DENIED when saving the profile. Find out why and fix the test.
+
+### Answer
+
+> Claude found the test used the old addProfile, which the current users rule rejects, and rewrote it to sign in anonymously, register through registerProfile (profile and authLinks in one batch), verify with getProfile, and clean up with removeProfile.
+
+---

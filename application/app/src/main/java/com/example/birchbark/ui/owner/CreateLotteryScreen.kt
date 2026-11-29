@@ -34,6 +34,7 @@ import com.example.birchbark.model.CampsiteRepository
 import com.example.birchbark.model.CurrentLottery
 import com.example.birchbark.model.Lottery
 import com.example.birchbark.model.LotteryRepository
+import com.example.birchbark.ui.theme.DatePickerField
 import com.example.birchbark.util.Time
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
@@ -212,38 +213,38 @@ fun CreateLotteryForm(
             }
         }
         Text(
-            "Type dates like 2026-11-20. Booking has to start at least a day after " +
+            "Tap 📅 to pick a date, or type it like 2026-11-20. Booking has to start at least a day after " +
                     "registration's last day, that's when the winners get drawn.",
             style = MaterialTheme.typography.bodySmall
         )
 
-        OutlinedTextField(
+        DatePickerField(
             value = registrationStart,
             onValueChange = { registrationStart = it },
-            label = { Text("Registration start") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth().testTag("registrationStartField")
+            label = "Registration start",
+            modifier = Modifier.fillMaxWidth().testTag("registrationStartField"),
+            pickerTag = "registrationStartFieldPicker"
         )
-        OutlinedTextField(
+        DatePickerField(
             value = registrationEnd,
             onValueChange = { registrationEnd = it },
-            label = { Text("Registration last day") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth().testTag("registrationEndField")
+            label = "Registration last day",
+            modifier = Modifier.fillMaxWidth().testTag("registrationEndField"),
+            pickerTag = "registrationEndFieldPicker"
         )
-        OutlinedTextField(
+        DatePickerField(
             value = bookingStart,
             onValueChange = { bookingStart = it },
-            label = { Text("Booking start") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth().testTag("bookingStartField")
+            label = "Booking start",
+            modifier = Modifier.fillMaxWidth().testTag("bookingStartField"),
+            pickerTag = "bookingStartFieldPicker"
         )
-        OutlinedTextField(
+        DatePickerField(
             value = bookingEnd,
             onValueChange = { bookingEnd = it },
-            label = { Text("Booking last day") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth().testTag("bookingEndField")
+            label = "Booking last day",
+            modifier = Modifier.fillMaxWidth().testTag("bookingEndField"),
+            pickerTag = "bookingEndFieldPicker"
         )
         OutlinedTextField(
             value = numWinners,
