@@ -32,6 +32,8 @@ import com.example.birchbark.ui.theme.EmptyState
 import com.example.birchbark.ui.theme.ScreenTitle
 import com.example.birchbark.ui.theme.birchBarkButtonColors
 
+// See #112 in LLM.md
+
 /**
  * US 02.03.01 View my campsites. The owner's "Your Campsites" page from the
  * Owner Home mockup. Shows the campsites they registered as cards they can

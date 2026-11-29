@@ -22,6 +22,8 @@ import com.example.birchbark.model.Lottery
 import com.example.birchbark.ui.screens.EditLotteryRoute
 import com.example.birchbark.waitlist.OwnerWaitlistScreen
 
+// See #112 in LLM.md
+
 /**
  * Switches between the owner campsite screens. Starts on the list of the
  * owner's campsites (US 02.03.01). Tapping one opens its details (US 02.01.04),
