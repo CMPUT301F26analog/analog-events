@@ -50,6 +50,9 @@ private enum class AdminSection {
  * Shows the admin browsing screen with an admin header and bottom navigation tabs.
  *
  * @param adminName Name displayed in the header; defaults to the signed-in user's name.
+ * Hosts the admin browsing tabs. US 03.12.01 adds owner-message moderation under Logs.
+ *
+ * @param adminName name shown in the header, defaulting to the current admin.
  */
 @Composable
 fun AdminBrowseScreen(adminName: String = currentAdminName()) {
@@ -161,7 +164,7 @@ fun AdminBrowseScreen(adminName: String = currentAdminName()) {
                     AdminSection.CAMPSITES -> AdminCampsitesScreen()
                     AdminSection.PROFILES -> AdminProfilesScreen()
                     AdminSection.IMAGES -> AdminUploadedImagesScreen()
-                    AdminSection.LOGS -> PlaceholderScreen("Logs")
+                    AdminSection.LOGS -> com.example.birchbark.ui.messaging.AdminLogsRoute()
                 }
             }
         }

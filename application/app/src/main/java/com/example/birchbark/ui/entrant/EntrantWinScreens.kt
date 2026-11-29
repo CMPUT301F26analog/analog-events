@@ -47,8 +47,23 @@ import com.example.birchbark.ui.theme.birchBarkFieldColors
 import com.example.birchbark.util.Time
 import com.example.birchbark.util.datesLabel
 import java.time.LocalDate
+import com.example.birchbark.ui.notifications.CancellationConfirmationDialog
+
 
 // See #056 in LLM.md
+
+/** Preserves the existing navigation callbacks for callers outside the Message Center. */
+@Composable
+fun EntrantReservationsRoute(
+    profile: UserProfile,
+    onBack: () -> Unit
+) {
+    EntrantReservationsRoute(
+        profile = profile,
+        onBack = onBack,
+        onOpenMessage = null
+    )
+}
 
 /**
  * US 01.04.01, 01.04.03, 01.06.01, 01.06.02: the entrant's reservations with
@@ -60,9 +75,11 @@ import java.time.LocalDate
  * @param profile the signed-in entrant. Their FID loads the reservations, and
  *   their contact details are shared with the owner when they confirm.
  * @param onBack called when the entrant taps Back.
+ * @param onOpenMessage opens the selected booking in the entrant Message Center (US 01.14.01).
  */
 @Composable
 fun EntrantReservationsRoute(
+    onOpenMessage: ((String) -> Unit)?,
     profile: UserProfile,
     onBack: () -> Unit
 ) {
@@ -73,6 +90,10 @@ fun EntrantReservationsRoute(
     var errorMessage by remember { mutableStateOf<String?>(null) }
     //US 01.07.01: tells the entrant if cancelling worked
     var notice by remember { mutableStateOf<String?>(null) }
+    // US 01.07.02: stores the cancelled reservation and its campsite name.
+    var cancelledConfirmation by remember {
+        mutableStateOf<Pair<Reservation, String>?>(null)
+    }
     var answering by remember { mutableStateOf<Reservation?>(null) }
     //bumped after accepting or declining so the list reloads
     var reloadKey by remember { mutableIntStateOf(0) }
@@ -114,7 +135,17 @@ fun EntrantReservationsRoute(
         )
         return
     }
+    // US 01.07.02: offers notification or CSV after cancellation.
+    cancelledConfirmation?.let { (reservation, campsiteName) ->
 
+        CancellationConfirmationDialog(
+            reservation = reservation,
+            campsiteName = campsiteName,
+            onDismiss = {
+                cancelledConfirmation = null
+            }
+        )
+    }
     val list = reservations
     val error = errorMessage
     Column(modifier = Modifier.fillMaxSize()) {
@@ -142,6 +173,7 @@ fun EntrantReservationsRoute(
                 Box(modifier = Modifier.weight(1f)) {
                     EntrantReservationsScreen(
                         reservations = toListItems(list, campsites),
+                        onMessage = onOpenMessage,
                         onCancel = { item ->
                             //US 01.07.01: cancel the real reservation, then reload so it leaves the Active list
                             list.firstOrNull { it.id == item.id }?.let { reservation ->
@@ -149,9 +181,17 @@ fun EntrantReservationsRoute(
                                     reservation,
                                     onSuccess = {
                                         notice = "Reservation cancelled"
+
+                                        cancelledConfirmation = Pair(
+                                            reservation.copy(status = ReservationStatus.CANCELLED),
+                                            item.campsiteName
+                                        )
+
                                         reloadKey++
                                     },
-                                    onFailure = { notice = "Couldn't cancel, check your connection and try again" }
+                                    onFailure = {
+                                        notice = "Couldn't cancel, check your connection and try again"
+                                    }
                                 )
                             }
                         }
@@ -215,12 +255,15 @@ fun toListItems(reservations: List<Reservation>, campsites: Map<String, Campsite
         .mapNotNull { reservation ->
             val start = reservation.startDate ?: return@mapNotNull null
             val end = reservation.endDate ?: return@mapNotNull null
+            val camp = reservation.campsiteId?.let { campsites[it] }
             ReservationListItem(
                 id = reservation.id,
-                campsiteName = reservation.campsiteId?.let { campsites[it]?.name } ?: "Campsite",
+                campsiteName = camp?.name ?: "Campsite",
                 startDate = Time.toLocalDate(start),
                 endDate = Time.lastDayOf(end),
-                cancelled = reservation.status != ReservationStatus.CONFIRMED
+                cancelled = reservation.status != ReservationStatus.CONFIRMED,
+                campsiteId = reservation.campsiteId,
+                imageUrl = camp?.allImages()?.firstOrNull()
             )
         }
 }

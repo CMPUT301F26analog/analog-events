@@ -64,16 +64,6 @@ class CampsiteSummaryTest {
     }
 
     @Test
-    fun summary_viewButtonOpensIt() {
-        var clicks = 0
-        composeRule.setContent {
-            CampsiteSummary(campsite = whistlers, onClick = { clicks++ })
-        }
-        composeRule.onNodeWithText("View").performClick()
-        assertEquals(1, clicks)
-    }
-
-    @Test
     fun summary_tappingCardOpensIt() {
         var clicks = 0
         composeRule.setContent {

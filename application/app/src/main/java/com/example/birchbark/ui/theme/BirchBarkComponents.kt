@@ -31,13 +31,21 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.birchbark.model.Campsite
-import com.example.birchbark.ui.theme.BirchBarkColors
 import com.example.birchbark.util.ratingLabel
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.ImageBitmap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.net.URL
+
 
 // See [TBD 6] in LLM.md
 
@@ -68,12 +76,12 @@ fun ScreenTitle(text: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * A round circle with the person's initials. Swap for their profile photo
- * once image upload exists.
+ * A round circle with the person's initials.
  *
  * @param name the person's name, used for the initials.
  * @param modifier modifier from the parent layout.
  * @param size the diameter of the circle.
+ * @param imageBytes optional raw photo bytes to display instead of initials
  */
 @Composable
 fun Avatar(
@@ -115,6 +123,7 @@ fun Avatar(
  * @param modifier modifier from the parent layout.
  * @param onNotificationsClick called when the bell is tapped, or null to hide the bell
  *   (until the notifications screen exists).
+ * @param imageBytes optional raw photo bytes passed to [Avatar]
  */
 @Composable
 fun UserHeader(
@@ -178,7 +187,6 @@ fun StatusChip(text: String, kind: ChipKind = ChipKind.NEUTRAL, modifier: Modifi
 
 /**
  * The campsite photo placeholder: the dark green gradient from the mockup.
- * Replace the gradient with the real promo image when image upload is done.
  *
  * @param modifier modifier from the parent layout, set the size here.
  */
@@ -193,6 +201,7 @@ fun PhotoPlaceholder(modifier: Modifier = Modifier) {
     )
 }
 
+// See [TBD 11] on LLM.md
 /**
  * A big rounded card with a photo behind it, chips along the top and text along
  * the bottom. Used for campsites and reservations, like the cards in the mockup.
@@ -203,16 +212,40 @@ fun PhotoPlaceholder(modifier: Modifier = Modifier) {
  * @param topRow chips shown in the top left corner.
  * @param bottomStart the text shown along the bottom, on a dark strip.
  * @param bottomEnd something shown at the bottom right, like a status marker or button.
+ * @param imageUrl
+ * @param campsiteId
+ * @param topEnd
  */
 @Composable
 fun PhotoCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     height: Dp = 190.dp,
+    imageUrl: String? = null,
+    campsiteId: String? = null,
     topRow: @Composable RowScope.() -> Unit = {},
+    topEnd: @Composable RowScope.() -> Unit = {},
     bottomStart: @Composable ColumnScope.() -> Unit,
     bottomEnd: @Composable () -> Unit = {}
 ) {
+    var fetchedImageData by remember(campsiteId, imageUrl) { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(campsiteId, imageUrl) {
+        if (imageUrl.isNullOrBlank() && !campsiteId.isNullOrBlank()) {
+            com.example.birchbark.model.ImageRepository().getImagesForCampsite(
+                campsiteId,
+                object : com.example.birchbark.model.ImageRepository.ListCallback {
+                    override fun onLoaded(images: List<com.example.birchbark.model.CampsiteImage>) {
+                        fetchedImageData = images.firstOrNull()?.data
+                    }
+                    override fun onError(error: Exception) {}
+                }
+            )
+        }
+    }
+
+    val resolvedImage = imageUrl?.takeIf { it.isNotBlank() } ?: fetchedImageData
+
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -220,7 +253,11 @@ fun PhotoCard(
             .clip(RoundedCornerShape(20.dp))
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
     ) {
-        PhotoPlaceholder(modifier = Modifier.fillMaxSize())
+        RemotePhoto(
+            imageUrl = resolvedImage,
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize()
+        )
 
         Row(
             modifier = Modifier
@@ -228,6 +265,14 @@ fun PhotoCard(
                 .padding(12.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             content = topRow
+        )
+
+        Row(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            content = topEnd
         )
 
         Row(
@@ -262,6 +307,8 @@ fun CampsiteCard(
     PhotoCard(
         modifier = modifier,
         onClick = onClick,
+        imageUrl = campsite.allImages().firstOrNull(),
+        campsiteId = campsite.id,
         topRow = { StatusChip(campsite.ratingLabel()) },
         bottomStart = {
             Text(
@@ -326,5 +373,53 @@ fun EmptyState(title: String, hint: String, modifier: Modifier = Modifier) {
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(hint, color = BirchBarkColors.MutedText, textAlign = TextAlign.Center)
+    }
+}
+
+// See [TBD 7] in LLM.md
+/**
+ * Loads and displays an image from either a Base64-encoded string or a remote URL.
+ *
+ * Decoding and network fetching run asynchronously on [Dispatchers.IO] whenever
+ * [imageUrl] changes. Falls back to [PhotoPlaceholder] while loading, if [imageUrl]
+ * is null or blank, or if decoding fails.
+ *
+ * @param imageUrl the Base64 image data or HTTP(S) URL to display, or null if none is set.
+ * @param contentDescription accessibility description for the loaded image.
+ * @param modifier modifier applied to the image or fallback placeholder.
+ */
+@Composable
+fun RemotePhoto(
+    imageUrl: String?,
+    contentDescription: String?,
+    modifier: Modifier = Modifier
+) {
+    var bitmap by remember(imageUrl) { mutableStateOf<ImageBitmap?>(null) }
+
+    LaunchedEffect(imageUrl) {
+        bitmap = if (imageUrl.isNullOrBlank()) {
+            null
+        } else {
+            withContext(Dispatchers.IO) {
+                com.example.birchbark.util.ImageUtils.base64ToImageBitmap(imageUrl)
+                    ?: runCatching {
+                        URL(imageUrl).openStream().use { stream ->
+                            BitmapFactory.decodeStream(stream)?.asImageBitmap()
+                        }
+                    }.getOrNull()
+            }
+        }
+    }
+
+    val loaded = bitmap
+    if (loaded != null) {
+        Image(
+            bitmap = loaded,
+            contentDescription = contentDescription,
+            contentScale = ContentScale.Crop,
+            modifier = modifier
+        )
+    } else {
+        PhotoPlaceholder(modifier = modifier)
     }
 }

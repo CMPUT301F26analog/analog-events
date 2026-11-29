@@ -37,8 +37,24 @@ import com.example.birchbark.ui.theme.ScreenTitle
 import com.example.birchbark.ui.theme.StatusChip
 import com.example.birchbark.ui.theme.BirchBarkColors
 
+/** Filter tabs shown at the top of the entrant's reservation list. */
 private enum class ReservationTab {
-    ACTIVE, PAST
+    ACTIVE, PAST, CANCELLED
+}
+
+/** Preserves the existing cancellation callbacks for callers outside the Message Center. */
+@Composable
+fun EntrantReservationsScreen(
+    reservations: List<ReservationListItem>,
+    today: LocalDate = LocalDate.now(),
+    onCancel: (ReservationListItem) -> Unit = {}
+) {
+    EntrantReservationsScreen(
+        reservations = reservations,
+        today = today,
+        onCancel = onCancel,
+        onMessage = null
+    )
 }
 
 /**
@@ -49,15 +65,17 @@ private enum class ReservationTab {
  * US 01.07.01 (added by Yash): the details view of a reservation that isn't
  * over has a Cancel Reservation button, which asks "are you sure" first.
  *
- * Outstanding issues. The photo is a placeholder. Downloading a CSV from the
+ * Outstanding issues. Downloading a CSV from the
  * details view (US 01.05.02) isn't here yet.
  *
  * @param reservations the entrant's reservations.
  * @param today the date used to decide what's active and what's past.
+ * @param onMessage opens the active confirmed booking’s conversation (US 01.14.01).
  * @param onCancel called with the reservation once the entrant confirms cancelling it.
  */
 @Composable
 fun EntrantReservationsScreen(
+    onMessage: ((String) -> Unit)?,
     reservations: List<ReservationListItem>,
     today: LocalDate = LocalDate.now(),
     onCancel: (ReservationListItem) -> Unit = {}
@@ -127,10 +145,15 @@ fun EntrantReservationsScreen(
             }
 
             ScreenTitle("Reservation Details")
+            if (onMessage != null && !details.cancelled && !details.endDate.isBefore(today)) {
+                TextButton(onClick = { onMessage(details.id) }) { Text("Message campsite owner") }
+            }
 
             val (statusText, statusKind) = statusOf(details, today)
             PhotoCard(
                 height = 220.dp,
+                imageUrl = details.imageUrl,
+                campsiteId = details.campsiteId,
                 topRow = { StatusChip(statusText, statusKind) },
                 bottomStart = {
                     Text(
@@ -186,22 +209,27 @@ fun EntrantReservationsScreen(
                     onClick = { selectedTab = ReservationTab.PAST },
                     modifier = Modifier.testTag("pastTab")
                 )
+                TabButton(
+                    text = "Cancelled",
+                    selected = selectedTab == ReservationTab.CANCELLED,
+                    onClick = { selectedTab = ReservationTab.CANCELLED },
+                    modifier = Modifier.testTag("cancelledTab")
+                )
+
             }
 
             val visibleReservations = when (selectedTab) {
-                ReservationTab.ACTIVE ->
-                    activeReservations(reservations, today)
-
-                ReservationTab.PAST ->
-                    pastReservations(reservations, today)
+                ReservationTab.ACTIVE -> activeReservations(reservations, today)
+                ReservationTab.PAST -> pastReservations(reservations, today)
+                ReservationTab.CANCELLED -> cancelledReservations(reservations)
             }
 
             if (visibleReservations.isEmpty()) {
                 Text(
-                    text = if (selectedTab == ReservationTab.ACTIVE) {
-                        "No active reservations"
-                    } else {
-                        "No past reservations"
+                    text = when (selectedTab) {
+                        ReservationTab.ACTIVE -> "No active reservations"
+                        ReservationTab.PAST -> "No past reservations"
+                        ReservationTab.CANCELLED -> "No cancelled reservations"
                     },
                     style = MaterialTheme.typography.titleLarge,
                     color = BirchBarkColors.Cream,
@@ -219,9 +247,11 @@ fun EntrantReservationsScreen(
                         PhotoCard(
                             modifier = Modifier.testTag("reservation-${reservation.id}"),
                             onClick = { selectedReservation = reservation },
+                            imageUrl = reservation.imageUrl,
+                            campsiteId = reservation.campsiteId,
                             topRow = { StatusChip(statusText, statusKind) },
                             bottomStart = {
-                                Text(
+                        Text(
                                     reservation.campsiteName,
                                     style = MaterialTheme.typography.titleLarge,
                                     fontWeight = FontWeight.ExtraBold,
