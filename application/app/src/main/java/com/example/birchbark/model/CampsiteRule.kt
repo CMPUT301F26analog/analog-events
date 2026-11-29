@@ -1,8 +1,15 @@
 package com.example.birchbark.model
 
 /**
- * One validation rule for a campsite's details. Each rule is its own object
- * (like [CampsiteNameRule]), and [CampsiteValidator] runs all of them before saving.
+ * US 02.01.01, 02.01.02: one validation rule for a campsite's details, checked
+ * before the campsite is registered or updated.
+ *
+ * Design pattern: Strategy. Each rule is its own small object that implements
+ * this interface (like [CampsiteNameRule]), and [CampsiteValidator] runs all
+ * of them and collects the messages of the ones that fail. A new check is
+ * added by writing a new rule, without changing the validator or the screens.
+ *
+ * Outstanding issues. None.
  */
 interface CampsiteRule {
     /** Error message shown to the owner when this rule fails. */
