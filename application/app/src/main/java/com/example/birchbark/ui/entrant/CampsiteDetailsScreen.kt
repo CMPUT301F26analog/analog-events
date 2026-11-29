@@ -93,6 +93,8 @@ fun CampsiteDetailsScreen(
     onLeave: () -> Unit,
     onReviewsClick: () -> Unit,
     writtenReviewCount: Int = 0,
+    otherLotteryCampsites: List<Campsite> = emptyList(),
+    onSelectCampsite: (Campsite) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     // See [TBD 10] in LLM.md
@@ -262,6 +264,40 @@ fun CampsiteDetailsScreen(
                     .background(BirchBarkColors.TealCard)
                     .padding(16.dp)
             )
+        }
+        if (otherLotteryCampsites.isNotEmpty()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(BirchBarkColors.TealCard)
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "Multi-Campsite Lottery",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = BirchBarkColors.Gold
+                )
+                Text(
+                    text = "Entering this lottery enters you for all participating campsites. Other campsites included:",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = BirchBarkColors.Cream
+                )
+                for (other in otherLotteryCampsites) {
+                    TextButton(
+                        onClick = { onSelectCampsite(other) },
+                        contentPadding = PaddingValues(0.dp)
+                    ) {
+                        Text(
+                            text = "• ${other.name} ›",
+                            color = BirchBarkColors.Gold,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            }
         }
 
         // Lottery: shows the join button while registration is open
