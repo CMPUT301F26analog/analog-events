@@ -1,5 +1,18 @@
 package com.example.birchbark.ui.owner
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import com.example.birchbark.ui.theme.BirchBarkColors
+import com.example.birchbark.ui.theme.PhotoCard
+import com.example.birchbark.ui.theme.StatusChip
+import com.example.birchbark.ui.theme.birchBarkButtonColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -228,8 +241,9 @@ fun CampsiteDetailsScreen(
 }
 
 /**
- * Draws every saved detail of a campsite, in the same order as the mockup.
- * Anything the owner left empty says "Not set" so it's clear it's missing.
+ * Draws every saved detail of a campsite: a photo header, then the details
+ * grouped in cards like the admin screens, then the actions. Anything the
+ * owner left empty says "Not set" so it's clear it's missing. See #114 in LLM.md.
  *
  * @param campsite the campsite to show.
  * @param onEditClick called when the owner taps update.
@@ -266,91 +280,104 @@ fun CampsiteDetailsContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .safeDrawingPadding()
+            .background(BirchBarkColors.DarkGreen)
             .verticalScroll(rememberScrollState())
-            .padding(16.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        //back button at the top, where the mockup has its back arrow
-        TextButton(onClick = onBack) { Text("Back") }
+        TextButton(onClick = onBack) { Text("‹ Back", color = BirchBarkColors.Gold) }
 
-        Text(
-            campsite.name,
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.testTag("detailsName")
-        )
-        Text(campsite.location, style = MaterialTheme.typography.titleMedium)
-        Spacer(modifier = Modifier.height(16.dp))
-
-        DetailRow("Description", campsite.description)
-        DetailRow("Max occupancy", campsite.maxOccupancy.toString())
-        DetailRow("Tags", campsite.tags.joinToString(", "))
-        DetailRow("Price per night", campsite.price?.let { "$" + String.format("%.2f", it) } ?: "")
-        DetailRow("Rules", campsite.rules)
-        DetailRow("Cancellation policy", campsite.cancellationPolicy)
-        //US 02.01.02: the camp pin on a map, or Not set if there isn't one
-        if (MapUtils.isValidLocation(campsite.latitude, campsite.longitude)) {
-            Column(modifier = Modifier.padding(vertical = 6.dp)) {
-                Text("Map location", style = MaterialTheme.typography.labelLarge)
+        //photo header with the name and location, like the admin and entrant cards
+        PhotoCard(
+            height = 220.dp,
+            imageUrl = campsite.allImages().firstOrNull(),
+            campsiteId = campsite.id,
+            topRow = {
+                StatusChip(if (campsite.maxOccupancy == 1) "Up to 1 party" else "Up to ${campsite.maxOccupancy} parties")
+            },
+            bottomStart = {
                 Text(
-                    MapUtils.locationText(campsite.latitude, campsite.longitude),
-                    modifier = Modifier.testTag("mapLocationText")
+                    campsite.name,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = BirchBarkColors.Cream,
+                    modifier = Modifier.testTag("detailsName")
                 )
-                Spacer(modifier = Modifier.height(4.dp))
-                CampsiteMap(
-                    latitude = campsite.latitude,
-                    longitude = campsite.longitude,
-                    modifier = Modifier.fillMaxWidth().height(200.dp).testTag("detailsMap")
-                )
+                Text(campsite.location, color = BirchBarkColors.Cream)
             }
-        } else {
-            DetailRow("Map location", "")
-        }
-        DetailRow(
-            "Rating",
-            campsite.averageRating()?.let { String.format("%.1f", it) } ?: "No ratings"
         )
-        DetailRow("Lottery", lotteryText)
-        DetailRow("Booked dates", bookedDatesText)
-        if (canViewWaitlist) {
 
-            Spacer(modifier = Modifier.height(8.dp))
+        DetailsSection("About") {
+            DetailRow("Description", campsite.description)
+            DetailRow("Max occupancy", campsite.maxOccupancy.toString())
+            DetailRow("Tags", campsite.tags.joinToString(", "))
+            DetailRow("Price per night", campsite.price?.let { "$" + String.format("%.2f", it) } ?: "")
+            DetailRow(
+                "Rating",
+                campsite.averageRating()?.let { String.format("%.1f", it) } ?: "No ratings"
+            )
+        }
 
-            OutlinedButton(
-                onClick = onViewWaitlist,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("viewWaitlistButton")
-            ) {
-                Text("View Waitlist")
+        DetailsSection("Policies") {
+            DetailRow("Rules", campsite.rules)
+            DetailRow("Cancellation policy", campsite.cancellationPolicy)
+        }
+
+        DetailsSection("Location") {
+            //US 02.01.02: the camp pin on a map, or Not set if there isn't one
+            if (MapUtils.isValidLocation(campsite.latitude, campsite.longitude)) {
+                Column(modifier = Modifier.padding(vertical = 4.dp)) {
+                    Text("Map location", style = MaterialTheme.typography.labelMedium, color = BirchBarkColors.MutedText)
+                    Text(
+                        MapUtils.locationText(campsite.latitude, campsite.longitude),
+                        color = BirchBarkColors.Cream,
+                        modifier = Modifier.testTag("mapLocationText")
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    CampsiteMap(
+                        latitude = campsite.latitude,
+                        longitude = campsite.longitude,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(200.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .testTag("detailsMap")
+                    )
+                }
+            } else {
+                DetailRow("Map location", "")
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
-        //US 02.01.02: the campsite's photos, same spot as the mockup
-        OutlinedButton(
-            onClick = onGalleryClick,
-            modifier = Modifier.fillMaxWidth().testTag("viewGalleryButton")
-        ) {
-            Text("View Gallery")
-        }
-        if (onQrClick != null) {
-            Spacer(modifier = Modifier.height(8.dp))
-            OutlinedButton(onClick = onQrClick,
-                modifier = Modifier.fillMaxWidth().testTag("viewQrButton")) {
-                Text("View QR Code")
+        DetailsSection("Lottery and bookings") {
+            DetailRow("Lottery", lotteryText)
+            DetailRow("Booked dates", bookedDatesText)
+            if (canViewWaitlist) {
+                OutlinedButton(
+                    onClick = onViewWaitlist,
+                    border = BorderStroke(1.dp, BirchBarkColors.Gold),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp)
+                        .testTag("viewWaitlistButton")
+                ) {
+                    Text("View Waitlist", color = BirchBarkColors.Gold)
+                }
             }
         }
-        Spacer(modifier = Modifier.height(8.dp))
+
+        //main actions in gold, the rest outlined, like the admin screens
         Button(
             onClick = onEditClick,
+            colors = birchBarkButtonColors(),
             modifier = Modifier.fillMaxWidth().testTag("editButton")
         ) {
             Text("Update Campsite Details")
         }
         if (canCreateLottery) {
-            Spacer(modifier = Modifier.height(8.dp))
             Button(
                 onClick = onLotteryClick,
+                colors = birchBarkButtonColors(),
                 modifier = Modifier.fillMaxWidth().testTag("lotteryButton")
             ) {
                 Text("Campsite Lottery")
@@ -358,23 +385,70 @@ fun CampsiteDetailsContent(
         }
         //US 02.04.06: edit the current lottery
         if (canEditLottery) {
-            Spacer(modifier = Modifier.height(8.dp))
             Button(
                 onClick = onEditLotteryClick,
+                colors = birchBarkButtonColors(),
                 modifier = Modifier.fillMaxWidth().testTag("editLotteryButton")
             ) {
                 Text("Edit Lottery")
             }
         }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            //US 02.01.02: the campsite's photos
+            OutlinedButton(
+                onClick = onGalleryClick,
+                border = BorderStroke(1.dp, BirchBarkColors.Gold),
+                modifier = Modifier.weight(1f).testTag("viewGalleryButton")
+            ) {
+                Text("View Gallery", color = BirchBarkColors.Gold)
+            }
+            if (onQrClick != null) {
+                OutlinedButton(
+                    onClick = onQrClick,
+                    border = BorderStroke(1.dp, BirchBarkColors.Gold),
+                    modifier = Modifier.weight(1f).testTag("viewQrButton")
+                ) {
+                    Text("View QR Code", color = BirchBarkColors.Gold)
+                }
+            }
+        }
         //US 02.04.08: invite other owners' campsites into this lottery
         if (canInvite) {
-            Spacer(modifier = Modifier.height(8.dp))
             OutlinedButton(
                 onClick = onInviteClick,
+                border = BorderStroke(1.dp, BirchBarkColors.Gold),
                 modifier = Modifier.fillMaxWidth().testTag("inviteOwnerButton")
             ) {
-                Text("Invite Another Owner")
+                Text("Invite Another Owner", color = BirchBarkColors.Gold)
             }
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+    }
+}
+
+/**
+ * A rounded card with a gold heading, grouping related details like the
+ * admin screens' cards.
+ *
+ * @param title the section heading, like "Policies".
+ * @param content the rows inside the card.
+ */
+@Composable
+private fun DetailsSection(title: String, content: @Composable ColumnScope.() -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = BirchBarkColors.TealCard)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = BirchBarkColors.Gold
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            content()
         }
     }
 }
@@ -387,8 +461,8 @@ fun CampsiteDetailsContent(
  */
 @Composable
 private fun DetailRow(label: String, value: String) {
-    Column(modifier = Modifier.padding(vertical = 6.dp)) {
-        Text(label, style = MaterialTheme.typography.labelLarge)
-        Text(if (value.isBlank()) "Not set" else value)
+    Column(modifier = Modifier.padding(vertical = 4.dp)) {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = BirchBarkColors.MutedText)
+        Text(if (value.isBlank()) "Not set" else value, color = BirchBarkColors.Cream)
     }
 }
