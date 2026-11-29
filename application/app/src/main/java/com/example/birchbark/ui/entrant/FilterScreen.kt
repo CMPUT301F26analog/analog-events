@@ -232,19 +232,6 @@ fun FilterScreen(
                         }
                     }
                 }
-                OutlinedTextField(
-                    value = rating,
-                    onValueChange = { rating = it },
-                    label = { Text("Minimum rating") },
-                    placeholder = { Text("1.0 to 5.0") },
-                    singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
-                    isError = ratingError,
-                    supportingText = { if (ratingError) Text("Enter a number from 1 to 5") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    colors = fieldColors,
-                    modifier = Modifier.fillMaxWidth()
-                )
             }
             Spacer(modifier = Modifier.height(4.dp))
             Button(
