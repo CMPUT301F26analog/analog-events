@@ -26,8 +26,25 @@ class ReviewRepository {
     //created on first use, so checking an invalid review never needs Firebase (and can be unit tested)
     private val db by lazy { FirebaseFirestore.getInstance() }
 
+    /**
+     * US 03.09.01: Receives the result of removing a campsite rating.
+     */
     interface RemoveRatingCallback {
+
+        /**
+         * The rating has been removed or was already absent.
+         *
+         * @param remainingReview the remaining review, or null
+         * if its document no longer exists.
+         * @param campsite the campsite with its current rating totals.
+         */
         fun onRemoved(remainingReview: Review?, campsite: Campsite)
+
+        /**
+         * Called when rating removal cannot be completed.
+         *
+         * @param error the validation or Firestore error.
+         */
         fun onError(error: Exception)
     }
     /** Receives the result of [saveReview]. Exactly one function is called. */
@@ -76,12 +93,30 @@ class ReviewRepository {
         fun onLoaded(reviews: List<Review>)
         fun onError(error: Exception)
     }
+    /**
+     * US 03.10.01: Receives the result of removing a written review.
+     */
     interface RemoveCallback {
+
+        /** The written comment has been removed or was already absent. */
         fun onRemoved()
+
+        /**
+         * Called when comment removal cannot be completed.
+         *
+         * @param error the validation or Firestore error.
+         */
         fun onError(error: Exception)
     }
     /**
      * US 03.10.01: Removes a written review while preserving its rating.
+     * Deletes the review document only if no rating remains.
+     * The transaction checks that the stored comment has not changed
+     * since the admin selected it.
+     *
+     * @param review the selected review, including its campsite ID,
+     * entrant ID and comment.
+     * @param callback receives a successful removal or an error.
      */
     fun removeComment(review: Review, callback: RemoveCallback) {
         if (review.campsiteId.isBlank() ||
@@ -137,6 +172,16 @@ class ReviewRepository {
 
     /**
      * US 03.09.01: Removes a rating and updates the campsite's overall rating.
+     * Preserves any written comment and deletes the document only
+     * if no comment remains.
+     *
+     * Updates the review and campsite rating totals in one transaction
+     * so an already removed rating is not subtracted again.
+     *
+     * @param review the selected review, including its campsite ID,
+     * entrant ID and rating.
+     * @param callback receives the remaining review and updated campsite,
+     * or an error.
      */
     fun removeRating(review: Review, callback: RemoveRatingCallback) {
         if (review.campsiteId.isBlank() ||
