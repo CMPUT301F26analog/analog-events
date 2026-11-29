@@ -27,9 +27,10 @@ object CampsiteFilter {
     fun apply(
         campsites: List<Campsite>,
         filters: EntrantFilters,
-        lotteries: List<Lottery> = listOf()
+        lotteries: List<Lottery> = listOf(),
+        now: Long = System.currentTimeMillis()
     ): List<Campsite> {
-        return campsites.filter { matches(it, filters, lotteries) }
+        return campsites.filter { matches(it, filters, lotteries, now) }
     }
 
     /**
@@ -43,12 +44,14 @@ object CampsiteFilter {
     fun matches(
         campsite: Campsite,
         filters: EntrantFilters,
-        lotteries: List<Lottery> = listOf()
+        lotteries: List<Lottery> = listOf(),
+        now: Long = System.currentTimeMillis()
     ): Boolean {
         return matchesLocation(campsite, filters.location) &&
                 matchesGuests(campsite, filters.minOccupancy) &&
                 matchesRating(campsite, filters.minRating) &&
-                matchesDates(campsite, filters.startDate, filters.endDate, lotteries)
+                matchesDates(campsite, filters.startDate, filters.endDate, lotteries) &&
+                matchesActiveLottery(campsite, filters.activeLotteryOnly, lotteries, now)
     }
 
     /**
@@ -127,5 +130,29 @@ object CampsiteFilter {
             }
         }
         return false
+    }
+
+    /**
+     * Checks the active lottery filter.
+     *
+     * @param campsite the campsite to check.
+     * @param activeLotteryOnly whether the entrant wants only campsites with an open lottery.
+     * @param lotteries every lottery, to check registration status.
+     * @param now current time in epoch ms.
+     * @return true if [activeLotteryOnly] is false, or [campsite] has at least one open lottery.
+     */
+    fun matchesActiveLottery(
+        campsite: Campsite,
+        activeLotteryOnly: Boolean,
+        lotteries: List<Lottery>,
+        now: Long = System.currentTimeMillis()
+    ): Boolean {
+        if (!activeLotteryOnly) {
+            return true
+        }
+        return lotteries.any { lottery ->
+            campsite.id in lottery.campsiteIds &&
+                    RegistrationChecker.isOpen(lottery, now)
+        }
     }
 }
