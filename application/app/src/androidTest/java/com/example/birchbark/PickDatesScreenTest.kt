@@ -21,7 +21,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
-
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.performScrollTo
 // See #056 in LLM.md
 
 /**
@@ -61,6 +63,9 @@ class PickDatesScreenTest {
                 onBack = {},
                 onFirstDayChange = {},
                 onLastDayChange = {},
+                onGuestCountChange = {
+                    current = current.copy(guestCountText = it)
+                },
                 onNext = onNext,
                 onChangeDates = {},
                 onConfirm = {},
@@ -84,14 +89,18 @@ class PickDatesScreenTest {
     fun nextButton_callsOnNext() {
         var tapped = false
         show(loaded, onNext = { tapped = true })
-        composeRule.onNodeWithTag("nextButton").performClick()
+        composeRule.onNodeWithTag("nextButton")
+            .performScrollTo()
+            .performClick()
         assertTrue(tapped)
     }
 
     @Test
     fun showsFormError() {
         show(loaded.copy(formError = "Some of those days are already booked"))
-        composeRule.onNodeWithText("Some of those days are already booked").assertIsDisplayed()
+        composeRule.onNodeWithText("Some of those days are already booked")
+            .performScrollTo()
+            .assertIsDisplayed()
     }
 
     // US 02.11.01: rules are shown once days are picked
@@ -109,7 +118,9 @@ class PickDatesScreenTest {
     fun decline_asksBeforeDeclining() {
         var declined = false
         show(loaded, onDeclineConfirm = { declined = true })
-        composeRule.onNodeWithTag("declineButton").performClick()
+        composeRule.onNodeWithTag("declineButton")
+            .performScrollTo()
+            .performClick()
         //the dialog is open, nothing declined yet
         composeRule.onNodeWithText("Decline this reservation?").assertIsDisplayed()
         assertFalse(declined)
@@ -122,9 +133,23 @@ class PickDatesScreenTest {
     fun keepIt_closesDialogWithoutDeclining() {
         var declined = false
         show(loaded, onDeclineConfirm = { declined = true })
-        composeRule.onNodeWithTag("declineButton").performClick()
+        composeRule.onNodeWithTag("declineButton")
+            .performScrollTo()
+            .performClick()
         composeRule.onNodeWithText("Keep it").performClick()
         composeRule.onNodeWithText("Decline this reservation?").assertDoesNotExist()
         assertFalse(declined)
+    }
+    @Test
+    fun guestCountCanBeUpdated() {
+
+        show(loaded)
+
+        composeRule.onNodeWithTag("guestCountField")
+            .performScrollTo()
+            .performTextReplacement("3")
+
+        composeRule.onNodeWithTag("guestCountField")
+            .assertTextContains("3")
     }
 }

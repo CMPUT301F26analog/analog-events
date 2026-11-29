@@ -48,6 +48,8 @@ import com.example.birchbark.util.Time
 import com.example.birchbark.util.datesLabel
 import java.time.LocalDate
 import com.example.birchbark.ui.notifications.CancellationConfirmationDialog
+import com.example.birchbark.model.ReservationReceipt
+import com.example.birchbark.ui.notifications.ReservationReceiptActions
 
 
 // See #056 in LLM.md
@@ -297,6 +299,7 @@ data class PickDatesUiState(
     val isSaving: Boolean = false,
     val confirmingDecline: Boolean = false,
     val confirmed: Boolean = false,
+    val guestCountText: String = "1",
 ) {
     /** True until the lottery, campsite and bookings have all loaded. */
     val isLoading: Boolean
@@ -343,6 +346,12 @@ fun PickDatesScreen(
         val lottery = state.lottery ?: return
         val bookings = state.bookings ?: return
         val capacity = state.campsite?.maxOccupancy ?: 1
+        if (ReservationReceipt.parseGuestCount(state.guestCountText) == null) {
+            state = state.copy(
+                formError = "Enter a valid number of guests."
+            )
+            return
+        }
         state = when (val result = PickDatesForm.check(state.firstDayText, state.lastDayText, lottery, bookings, capacity)) {
             is PickDatesForm.Result.Picked ->
                 state.copy(pickedDays = result.firstDay to result.lastDay, formError = null)
@@ -400,20 +409,49 @@ fun PickDatesScreen(
     //US 01.05.01: show what was booked, Done goes back to the reservations list
     val booked = state.pickedDays
     val bookedCampsite = state.campsite
-    if (state.confirmed && booked != null && bookedCampsite != null) {
+    val guestCount = ReservationReceipt.parseGuestCount(
+        state.guestCountText
+    )
+
+    if (
+        state.confirmed &&
+        booked != null &&
+        bookedCampsite != null &&
+        guestCount != null
+    ) {
+        val confirmedReservation = reservation.copy(
+            campsiteId = bookedCampsite.id,
+            startDate = Time.startOfDay(booked.first),
+            endDate = Time.endOfDay(booked.second),
+            status = ReservationStatus.CONFIRMED
+        )
+
         ReservationConfirmationScreen(
             campsiteName = bookedCampsite.name,
-            dates = datesLabel(Time.startOfDay(booked.first), Time.endOfDay(booked.second)),
-            onDone = onDone
+            dates = datesLabel(
+                Time.startOfDay(booked.first),
+                Time.endOfDay(booked.second)
+            ),
+            onDone = onDone,
+            receiptActions = {
+                ReservationReceiptActions(
+                    reservation = confirmedReservation,
+                    campsite = bookedCampsite,
+                    guestCount = guestCount
+                )
+            }
         )
+
         return
     }
-
     PickDatesContent(
         state = state,
         onBack = onBack,
         onFirstDayChange = { state = state.copy(firstDayText = it) },
         onLastDayChange = { state = state.copy(lastDayText = it) },
+        onGuestCountChange = {
+            state = state.copy(guestCountText = it)
+        },
         onNext = ::onNext,
         onChangeDates = { state = state.copy(pickedDays = null) },
         onConfirm = ::onConfirm,
@@ -542,6 +580,7 @@ fun PickDatesContent(
     onBack: () -> Unit,
     onFirstDayChange: (String) -> Unit,
     onLastDayChange: (String) -> Unit,
+    onGuestCountChange: (String) -> Unit = {},
     onNext: () -> Unit,
     onChangeDates: () -> Unit,
     onConfirm: () -> Unit,
@@ -662,6 +701,16 @@ fun PickDatesContent(
                     singleLine = true,
                     colors = birchBarkFieldColors(),
                     modifier = Modifier.fillMaxWidth().testTag("lastDayField")
+                )
+                OutlinedTextField(
+                    value = state.guestCountText,
+                    onValueChange = onGuestCountChange,
+                    label = { Text("Number of guests") },
+                    singleLine = true,
+                    colors = birchBarkFieldColors(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("guestCountField")
                 )
                 state.formError?.let {
                     Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("formError"))
