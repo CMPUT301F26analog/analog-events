@@ -5,6 +5,7 @@ import android.util.Base64
 import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,9 +18,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,7 +42,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 /**
  * US 03.06.01
  * References.md 67 to 78
- * Displays all uploaded images for an administrator.
+ * Displays uploaded images for an administrator, with date sorting, rounded corners, and spacing.
  *
  * Images are loaded from Firestore through [ImageRepository]. Tapping an image
  * looks up and displays the name of its campsite or profile in a dialog.
@@ -46,6 +50,7 @@ import com.google.firebase.firestore.FirebaseFirestore
  * Campsite images use the image's `campsiteId` to look up a document in the
  * `campsites` collection. Images without a `campsiteId` use `ownerId` to look
  * up a profile in the `users` collection.
+ *
  */
 @Composable
 fun AdminUploadedImagesScreen() {
@@ -59,6 +64,10 @@ fun AdminUploadedImagesScreen() {
         mutableStateOf<Map<String, String>>(emptyMap()) }
     var searchQuery by remember {
         mutableStateOf("") }
+    var newestFirst by remember {
+        mutableStateOf(true) }
+    var showSortOptions by remember {
+        mutableStateOf(false) }
     var isLoading by remember {
         mutableStateOf(true) }
     var loadError by remember {
@@ -101,6 +110,12 @@ fun AdminUploadedImagesScreen() {
     val filteredImages = images.filter { image ->
         AdminImageRules.matchesSearch(associationNames[image.id], query)
     }
+    // See #080 in LLM.md
+    val sortedImages = if (newestFirst) {
+        filteredImages.sortedByDescending { it.createdAt }
+    } else {
+        filteredImages.sortedBy { it.createdAt }
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         OutlinedTextField(
@@ -112,6 +127,36 @@ fun AdminUploadedImagesScreen() {
             label = { Text("Search campsite or profile") },
             singleLine = true
         )
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            contentAlignment = Alignment.CenterEnd
+        ) {
+            TextButton(onClick = { showSortOptions = true }) {
+                Text(if (newestFirst) "Sort: Newest first" else "Sort: Oldest first")
+            }
+            DropdownMenu(
+                expanded = showSortOptions,
+                onDismissRequest = { showSortOptions = false }
+            ) {
+                DropdownMenuItem(
+                    text = { Text("Newest first") },
+                    onClick = {
+                        newestFirst = true
+                        showSortOptions = false
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text("Oldest first") },
+                    onClick = {
+                        newestFirst = false
+                        showSortOptions = false
+                    }
+                )
+            }
+        }
 
         // Shows loading, error, empty, or image-list content as appropriate.
         when {
@@ -144,9 +189,9 @@ fun AdminUploadedImagesScreen() {
                         .weight(1f)
                         .fillMaxWidth(),
                     contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    items(filteredImages, key = { it.id }) { image ->
+                    items(sortedImages, key = { it.id }) { image ->
                         // Decodes each image when its Base64 data changes.
                         val bitmap = remember(image.data) {
                             decodeBase64Image(image.data) }
@@ -161,6 +206,7 @@ fun AdminUploadedImagesScreen() {
                                 contentDescription = "Tap to see the campsite or profile name",
                                 modifier = Modifier
                                     .fillMaxSize()
+                                    .clip(RoundedCornerShape(16.dp))
                                     .clickable {
                                         selectedImage = image
                                         associationType = ""
