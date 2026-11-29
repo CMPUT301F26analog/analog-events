@@ -14,8 +14,20 @@ import com.example.birchbark.model.ReviewRepository
 import com.example.birchbark.ui.theme.BirchBarkColors
 import com.example.birchbark.model.Campsite
 
-/**
- * Loads reviews for the selected campsite and handles repository requests.
+ /**
+ * US 03.09.01, US 03.10.01: Loads the selected campsite's reviews
+ * and handles confirmed rating or comment removals through
+ * [ReviewRepository].
+ *
+ * Updates the displayed list after a successful removal
+ * and reports failures to the dialog.
+ *
+ * @param campsiteId the Firestore ID of the selected campsite.
+ * @param campsiteName the name displayed in the dialog.
+ * @param onClose called when the admin closes the dialog.
+ * @param ratingsMode true to moderate star ratings, false for reviews.
+ * @param onRatingChanged receives the updated overall rating,
+ * or 0.0 if no ratings remain.
  */
 @Composable
 fun AdminReviewsRoute(
@@ -126,13 +138,23 @@ fun AdminReviewsRoute(
         }
     )
 }
-/**
- * US 03.10.01: Allows an admin to view and remove written reviews.
- */
 @Composable
 /**
- * Allows admins to view and remove violating ratings and reviews.
- * US 03.09.01 and US 03.10.01.
+ * US 03.09.01, US 03.10.01: Displays campsite ratings or written
+ * reviews and asks the admin to confirm before removing content.
+ *
+ * Handles loading, empty and error states without performing
+ * Firestore operations directly.
+ *
+ * @param campsiteName the name displayed in the dialog.
+ * @param reviews the campsite's loaded reviews.
+ * @param loading whether reviews are still being loaded.
+ * @param loadError the loading error, or null if there is no error.
+ * @param onClose called when the admin closes the list.
+ * @param onRemoveReview called with the selected review after
+ * confirmation. The completion callback receives null on success
+ * or an exception on failure.
+ * @param ratingsMode true to display ratings, false for reviews.
  */
 fun AdminReviewsDialog(
     campsiteName: String,
