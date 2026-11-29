@@ -4,8 +4,10 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextFieldColors
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,6 +34,8 @@ import java.time.format.DateTimeParseException
  * @param label the field's label, like "Booking start".
  * @param modifier modifier from the parent layout (tests add a testTag here).
  * @param pickerTag test tag for the calendar button.
+ * @param enabled false to lock the field and its calendar button.
+ * @param colors the field's colours, so it matches the fields around it.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -40,7 +44,9 @@ fun DatePickerField(
     onValueChange: (String) -> Unit,
     label: String,
     modifier: Modifier = Modifier,
-    pickerTag: String = "datePickerButton"
+    pickerTag: String = "datePickerButton",
+    enabled: Boolean = true,
+    colors: TextFieldColors = OutlinedTextFieldDefaults.colors()
 ) {
     var showPicker by remember { mutableStateOf(false) }
 
@@ -50,8 +56,10 @@ fun DatePickerField(
         label = { Text(label) },
         placeholder = { Text("YYYY-MM-DD") },
         singleLine = true,
+        enabled = enabled,
+        colors = colors,
         trailingIcon = {
-            TextButton(onClick = { showPicker = true }, modifier = Modifier.testTag(pickerTag)) {
+            TextButton(onClick = { showPicker = true }, enabled = enabled, modifier = Modifier.testTag(pickerTag)) {
                 Text("📅")
             }
         },
