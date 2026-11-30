@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -58,6 +59,7 @@ import com.example.birchbark.ui.theme.BirchBarkTheme
 // Additional imports for filter
 import androidx.compose.material3.Checkbox
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.semantics.Role
 import com.example.birchbark.model.Lottery
 import com.example.birchbark.model.RegistrationChecker
 
@@ -304,23 +306,36 @@ fun AdminCampsitesScreen() {
                             label = { Text("Max current capacity") },
                             singleLine = true,colors = filterFieldColors) }
 
-                    // Active lottery filter check box
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(
+                        value = draftFilters.minRating,
+                        onValueChange = { draftFilters = draftFilters.copy(minRating = it) },
+                        label = { Text("Minimum rating (1–5)") },
+                        singleLine = true,
+                        colors = filterFieldColors
+                    )
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .toggleable(
+                                value = draftFilters.activeLotteryOnly,
+                                role = Role.Checkbox,
+                                onValueChange = {
+                                    draftFilters = draftFilters.copy(activeLotteryOnly = it)
+                                }
+                            )
+                            .heightIn(min = 48.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         Checkbox(
                             checked = draftFilters.activeLotteryOnly,
-                            onCheckedChange = {
-                                draftFilters = draftFilters.copy(activeLotteryOnly = it)
-                            }
+                            onCheckedChange = null
                         )
                         Text("Active lotteries only", color = Cream)
                     }
-
-                    OutlinedTextField(
-                        value = draftFilters.minRating,
-                        onValueChange = {
-                            draftFilters = draftFilters.copy(minRating = it) },
-                        label = { Text("Minimum rating (1–5)") },
-                        singleLine = true,colors = filterFieldColors) } },
+                } // Column
+            }, // AlertDialog text
             // Saves the draft values as the active filters when Apply is tapped.
             confirmButton = {
                 TextButton(modifier = Modifier.testTag("apply-campsite-filters"),
