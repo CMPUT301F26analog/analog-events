@@ -291,6 +291,7 @@ fun EditProfileForm(
 
         Button(
             onClick = {
+                phoneNumber = UserRepository().formatPhoneNumber(phoneNumber)
                 onSave(
                     profile.copy(
                         firstName = firstName,
