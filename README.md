@@ -3,7 +3,7 @@ CMPUT 301 Fall 2026 team repository for project development.
 
 <br>
 
-# **WORK IN PROGRESS ** 
+# Production Code Shipped
 
 ## Software V1.0
 
