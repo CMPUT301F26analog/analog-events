@@ -13,7 +13,7 @@ import com.google.firebase.firestore.SetOptions
  * Uses the reservation ID for both participants' thread and reads owner-authored entries directly
  * for moderation.
  *
- * @Note See #[RW-2-LLM] in LLM.md
+ * @Note See #194 in LLM.md
  *
  * @param db Firestore instance used for conversations, messages and campsite lookups.
  * @param reservations existing repository that resolves bookings for each participant.

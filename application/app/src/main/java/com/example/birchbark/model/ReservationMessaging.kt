@@ -6,7 +6,7 @@ package com.example.birchbark.model
  * Identifies the participant's side in this booking.
  * A user with both roles can enter a different inbox from each role's navigation.
  *
- * @Note See #[RW-2-LLM] in LLM.md
+ * @Note See #194 in LLM.md
  *.
  */
 

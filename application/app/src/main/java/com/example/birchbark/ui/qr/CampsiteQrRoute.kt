@@ -15,7 +15,7 @@ import com.example.birchbark.model.*
  * Loading/error/owner outcomes are dialogs; successful entrant and admin outcomes
  * are delegated to existing role-specific interfaces. No Firebase calls live here.
  *
- * @Note See #[RW-15], #[RW-16], #[RW-17], #[RW-18] in References.md
+ *
  * @Note See #192 and #193 in LLM.md
  *
  * @param payload raw scanner/deep-link contents.

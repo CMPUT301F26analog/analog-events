@@ -14,7 +14,7 @@ import com.journeyapps.barcodescanner.ScanOptions
  * US 01.12.01
  * Concrete scanner adapter; hides the Android camera launcher.
  *
- * @Note See #[RW-15], #[RW-16], #[RW-17], #[RW-18] in References.md
+ *
  * @Note See #192 and #193] in LLM.md
  *
  * @param launch action that starts the configured JourneyApps activity.

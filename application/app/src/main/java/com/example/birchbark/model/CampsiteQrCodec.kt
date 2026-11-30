@@ -7,7 +7,7 @@ package com.example.birchbark.model
  * Codec is independent of the scanner, Android and Firestore. The URI
  * identifies a campsite, not a user, and grants no access permissions.
  *
- * @Note See #[RW-15], #[RW-16], #[RW-17], #[RW-18] in References.md
+ *
  * @Note See #192 and #193 in LLM.md
  */
 class CampsiteQrCodec {

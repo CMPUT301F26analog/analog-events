@@ -5,7 +5,7 @@ package com.example.birchbark.model
  *
  * ENUM class to determine the owner and entrantId for messaging.
  *
- * @Note See #[RW-2-LLM] in LLM.md
+ * @Note See #194 in LLM.md
  *
  * @property field Firestore participant field used to query that side's inbox.
  */

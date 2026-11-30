@@ -51,7 +51,7 @@ private enum class Page { INBOX, COMPOSE, THREAD, SENT }
  * Shared Compose route for the inbox, recipient picker and replies.
  * Listens to the selected booking so an open conversation becomes read-only when sending closes.
  *
- * @Note See #[RW-2-LLM] in LLM.md
+ * @Note See #194 in LLM.md
  * @Note Restyled to look like a messaging app, see #135 in LLM.md
  *
  * @param fid installation FID of the registered participant.
