@@ -51,6 +51,8 @@ import com.example.birchbark.model.BookedDates
 import com.example.birchbark.model.Reservation
 import com.example.birchbark.model.ReservationRepository
 import android.util.Log
+import com.example.birchbark.model.LotteryInviteRepository
+
 /**
  * US 02.01.04 View campsite details. The owner's campsite details screen from
  * the My Campgrounds mockup. Opens when the owner taps a campsite in their
@@ -102,6 +104,8 @@ fun CampsiteDetailsScreen(
 ) {
     val repository = remember { CampsiteRepository() }
     val lotteryRepository = remember { LotteryRepository() }
+    val inviteRepository = remember { LotteryInviteRepository() }
+    var withdrawing by remember(campsiteId) { mutableStateOf(false) }
     val reservationRepository = remember { ReservationRepository() }
     var loadedCampsite by remember { mutableStateOf<Campsite?>(null) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
@@ -209,6 +213,12 @@ fun CampsiteDetailsScreen(
         val current = lotteryList?.let { CurrentLottery.pick(it) }
         val ownsLottery = current != null && current.ownerId == shown.ownerId
 
+        // Bug fix to allow an owner to leave a multicampsite lottery depending
+        // on campsite they are viewing.
+        val withdrawableLottery = current?.takeIf {
+            !ownsLottery && shown.id in it.campsiteIds && now < it.registrationEnd
+        }
+
         val canEditLottery = ownsLottery
 
         val selectedLottery = lotteryList?.let { list ->
@@ -235,7 +245,30 @@ fun CampsiteDetailsScreen(
                 selectedLottery?.id
                     ?.takeIf { it.isNotBlank() }
                     ?.let { lotteryId -> onViewWaitlist(lotteryId) }
-            }
+            },
+            // withdraw a specific campsite from a multi campsite lottery
+            onWithdrawCampsite = withdrawableLottery?.let { lottery ->
+                {
+                    if (!withdrawing) {
+                        withdrawing = true
+                        inviteRepository.withdrawCampsite(
+                            lottery.id,
+                            shown.id,
+                            object : LotteryInviteRepository.DoneCallback {
+                                override fun onDone() {
+                                    withdrawing = false
+                                    lotteries = lotteries?.filterNot { it.id == lottery.id }
+                                }
+
+                                override fun onError(message: String) {
+                                    withdrawing = false
+                                    errorMessage = message
+                                }
+                            }
+                        )
+                    }
+                }
+            },
         )
     }
 }
@@ -258,6 +291,7 @@ fun CampsiteDetailsScreen(
  * @param onInviteClick called when the owner taps Invite Another Owner.
  * @param bookedDatesText the campsite's booked date ranges, one per line (US 02.06.01).
  * @param onQrClick optional action for viewing the campsite QR code (US 02.02.01).
+ * @param onWithdrawCampsite removes the displayed invited campsite from its lottery.
  */
 @Composable
 fun CampsiteDetailsContent(
@@ -275,7 +309,8 @@ fun CampsiteDetailsContent(
     bookedDatesText: String = "No booked dates yet",
     canViewWaitlist: Boolean = false,
     onViewWaitlist: () -> Unit = {},
-    onQrClick: (() -> Unit)? = null
+    onQrClick: (() -> Unit)? = null,
+    onWithdrawCampsite: (() -> Unit)? = null
 ) {
     Column(
         modifier = Modifier
@@ -362,6 +397,15 @@ fun CampsiteDetailsContent(
                         .testTag("viewWaitlistButton")
                 ) {
                     Text("View Waitlist", color = BirchBarkColors.Gold)
+                }
+                // allow to withdraw specified campsite from multi camp lottery
+                if (onWithdrawCampsite != null) {
+                    OutlinedButton(
+                        onClick = onWithdrawCampsite,
+                        modifier = Modifier.fillMaxWidth().testTag("withdrawCampsiteButton")
+                    ) {
+                        Text("Remove this campsite from lottery", color = BirchBarkColors.Gold)
+                    }
                 }
             }
         }
