@@ -523,6 +523,7 @@ private fun YourLotteries(
                             item.actionLabel == "Pick your dates"
                     PhotoCard(
                         height = 220.dp,
+                        coverImageId = camp?.coverImageId,
                         imageUrl = camp?.allImages()?.firstOrNull(),
                         campsiteId = camp?.id,
                         onClick = {

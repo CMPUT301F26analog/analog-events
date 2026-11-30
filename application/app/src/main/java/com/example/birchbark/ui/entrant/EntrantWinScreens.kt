@@ -266,7 +266,8 @@ fun toListItems(reservations: List<Reservation>, campsites: Map<String, Campsite
                 endDate = Time.lastDayOf(end),
                 cancelled = reservation.status != ReservationStatus.CONFIRMED,
                 campsiteId = reservation.campsiteId,
-                imageUrl = camp?.allImages()?.firstOrNull()
+                imageUrl = camp?.allImages()?.firstOrNull(),
+                coverImageId = camp?.coverImageId
             )
         }
 }

@@ -24,6 +24,7 @@ package com.example.birchbark.model
  * @property ratingTotal All the ratings added together. US 01.13.01.
  * @property ratingCount How many ratings it has. US 01.13.01.
  * @property galleryUrls List of additional photo URLs for the campsite gallery
+ * @property coverImageId ID of the gallery photo the owner selected for campsite cards.
  */
 data class Campsite(
     val id: String = "",
@@ -42,6 +43,7 @@ data class Campsite(
     val cancellationPolicy: String = "",
     val ratingTotal: Int = 0,
     val ratingCount: Int = 0,
+    val coverImageId: String? = null,
 ) {
 
     /**

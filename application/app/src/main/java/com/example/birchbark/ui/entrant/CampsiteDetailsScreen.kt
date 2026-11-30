@@ -44,6 +44,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Alignment
 import com.example.birchbark.ui.theme.RemotePhoto
 import androidx.compose.ui.platform.testTag
+import com.example.birchbark.model.CampsiteImage
+import com.example.birchbark.model.ImageRepository
 
 /**
  * Represents the sections displayed on a details screen, along with their UI metadata.
@@ -99,23 +101,28 @@ fun CampsiteDetailsScreen(
 ) {
     // See [TBD 10] in LLM.md
     var selectedSection by remember { mutableStateOf(DetailsSection.DESCRIPTION) }
-    var repoImages by remember(campsite.id) { mutableStateOf<List<String>>(emptyList()) }
+    var repoImages by remember(campsite.id) { mutableStateOf(emptyList<CampsiteImage>()) }
     androidx.compose.runtime.LaunchedEffect(campsite.id) {
         if (campsite.id.isNotBlank()) {
             com.example.birchbark.model.ImageRepository().getImagesForCampsite(
                 campsite.id,
                 object : com.example.birchbark.model.ImageRepository.ListCallback {
                     override fun onLoaded(found: List<com.example.birchbark.model.CampsiteImage>) {
-                        repoImages = found.map { it.data }.filter { it.isNotBlank() }
+                        repoImages = found
                     }
                     override fun onError(error: Exception) {}
                 }
             )
         }
     }
-    val images = remember(campsite.id, campsite.imageUrl, campsite.galleryUrls, repoImages) {
-        (campsite.allImages() + repoImages).distinct()
+
+    val images = remember(campsite, repoImages) {
+        val cover = ImageRepository.selectedCover(repoImages, campsite.coverImageId)
+        (listOfNotNull(cover) + campsite.allImages() + repoImages.map { it.data })
+            .filter { it.isNotBlank() }
+            .distinct()
     }
+
     var selectedImageIndex by remember(campsite.id) { mutableIntStateOf(0) }
 
     Column(

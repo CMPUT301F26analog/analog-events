@@ -153,6 +153,7 @@ fun EntrantReservationsScreen(
             val (statusText, statusKind) = statusOf(details, today)
             PhotoCard(
                 height = 220.dp,
+                coverImageId = details.coverImageId,
                 imageUrl = details.imageUrl,
                 campsiteId = details.campsiteId,
                 topRow = { StatusChip(statusText, statusKind) },
@@ -249,6 +250,7 @@ fun EntrantReservationsScreen(
                         val (statusText, statusKind) = statusOf(reservation, today)
                         PhotoCard(
                             modifier = Modifier.testTag("reservation-${reservation.id}"),
+                            coverImageId = reservation.coverImageId,
                             onClick = { selectedReservation = reservation },
                             imageUrl = reservation.imageUrl,
                             campsiteId = reservation.campsiteId,
