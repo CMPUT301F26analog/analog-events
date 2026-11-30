@@ -35,12 +35,11 @@ fun OwnerWaitlistScreen(
     val repository = remember { OwnerWaitlistRepository() }
     val notificationRepository = remember { NotificationRepository() }
 
-    var entrantIds by remember(lotteryId) {
-        mutableStateOf<List<String>>(emptyList())
-    }
     var names by remember(lotteryId) {
         mutableStateOf<Map<String, String>>(emptyMap())
     }
+    val entrantIds = names.keys.toList()
+
     var loading by remember(lotteryId) {
         mutableStateOf(true)
     }
@@ -94,54 +93,21 @@ fun OwnerWaitlistScreen(
         )
     }
 
+    // Updated with change in how entrant names propagate for waitlist
     DisposableEffect(lotteryId) {
-        var active = true
-        var generation = 0
-
         val listener = repository.observeWaitlist(
             lotteryId = lotteryId,
-            onResult = { ids ->
-                if (active) {
-                    generation++
-                    val currentGeneration = generation
-
-                    entrantIds = ids
-                    names = emptyMap()
-                    loading = false
-                    error = null
-
-                    ids.forEach { id ->
-                        repository.loadEntrantName(
-                            userId = id,
-                            onResult = { name ->
-                                if (active && currentGeneration == generation) {
-                                    names = names + (
-                                            id to (name ?: "Name unavailable")
-                                            )
-                                }
-                            },
-                            onFailure = {
-                                if (active && currentGeneration == generation) {
-                                    names = names + (id to "Name unavailable")
-                                }
-                            }
-                        )
-                    }
-                }
+            onResult = { updatedNames ->
+                names = updatedNames
+                loading = false
+                error = null
             },
             onFailure = { exception ->
-                if (active) {
-                    loading = false
-                    error = exception.message ?: "Unable to load waitlist"
-                }
+                loading = false
+                error = exception.localizedMessage ?: "Unable to load waitlist"
             }
         )
-
-        onDispose {
-            active = false
-            generation++
-            listener.remove()
-        }
+        onDispose { listener.remove() }
     }
 
     Column(
@@ -184,7 +150,7 @@ fun OwnerWaitlistScreen(
                 LazyColumn(modifier = Modifier.weight(1f)) {
                     items(entrantIds, key = { it }) { id ->
                         Text(
-                            text = names[id] ?: "Loading name...",
+                            text = names[id].orEmpty().ifBlank { "Name unavailable" },
                             modifier = Modifier.padding(vertical = 10.dp)
                         )
                         HorizontalDivider()

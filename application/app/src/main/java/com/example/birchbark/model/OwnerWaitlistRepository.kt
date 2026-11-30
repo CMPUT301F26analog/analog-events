@@ -23,9 +23,12 @@ class OwnerWaitlistRepository {
             .addOnFailureListener { onFailure(it) }
     }
 
+    /**
+     *  Observes waitlist names keyed by entrant FID so notifications still use the correct IDs.
+     **/
     fun observeWaitlist(
         lotteryId: String,
-        onResult: (List<String>) -> Unit,
+        onResult: (Map<String, String>) -> Unit,
         onFailure: (Exception) -> Unit
     ): ListenerRegistration {
         return db.collection("lotteries")
@@ -35,12 +38,12 @@ class OwnerWaitlistRepository {
                 when {
                     error != null -> onFailure(error)
                     snapshot != null -> {
-                        val ids = snapshot.documents.map { document ->
-                            document.getString("userId")
-                                ?.takeIf { it.isNotBlank() }
-                                ?: document.id
+                        val names = snapshot.documents.associate { entry ->
+                            val fid = entry.getString("userId")
+                                ?.takeIf { it.isNotBlank() } ?: entry.id
+                            fid to entry.getString("entrantName").orEmpty()
                         }
-                        onResult(ids.distinct())
+                        onResult(names)
                     }
                 }
             }
