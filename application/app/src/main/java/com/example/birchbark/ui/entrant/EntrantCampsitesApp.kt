@@ -20,6 +20,7 @@ import com.example.birchbark.util.Time
 import com.example.birchbark.waitlist.JoinWaitlistButton
 import com.example.birchbark.model.Review
 import com.example.birchbark.model.ReviewRepository
+import com.example.birchbark.ui.theme.ScreenBackButton
 
 /**
  * US 01.01.06: Picks the most recent open lottery for a campsite, or null if none are currently
@@ -208,9 +209,7 @@ internal fun EntrantCampsiteDetailsRoute(
                     .fillMaxSize()
                     .padding(24.dp)
             ) {
-                TextButton(onClick = onBack) {
-                    Text("Back")
-                }
+                ScreenBackButton(onBack = onBack)
 
                 Text("Error: $error")
             }

@@ -29,6 +29,7 @@ import com.example.birchbark.ui.theme.Avatar
 import com.example.birchbark.ui.theme.BirchBarkColors
 import com.example.birchbark.ui.theme.ChipKind
 import com.example.birchbark.ui.theme.EmptyState
+import com.example.birchbark.ui.theme.ScreenBackButton
 import com.example.birchbark.ui.theme.ScreenTitle
 import com.example.birchbark.ui.theme.StatusChip
 import com.example.birchbark.util.datesLabelOrNull
@@ -144,10 +145,8 @@ fun MessageCenter(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         //header: back, title, and a gold New button
+        ScreenBackButton(onBack = { back() }, enabled = !busy)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { back() }, enabled = !busy) {
-                Text("←", color = BirchBarkColors.Cream, style = MaterialTheme.typography.headlineSmall)
-            }
             ScreenTitle("Messages", Modifier.weight(1f))
             if (page != Page.COMPOSE) {
                 Button(

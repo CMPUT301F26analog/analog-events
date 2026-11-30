@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.birchbark.model.LotteryInvite
 import com.example.birchbark.model.LotteryInviteRepository
+import com.example.birchbark.ui.theme.ScreenBackButton
 import com.example.birchbark.util.Time
 
 /**
@@ -133,7 +134,7 @@ fun LotteryInvitesContent(
     onBack: () -> Unit
 ) {
     Column(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)) {
-        TextButton(onClick = onBack) { Text("Back") }
+        ScreenBackButton(onBack = onBack)
         Text("Lottery Invites", style = MaterialTheme.typography.headlineSmall)
         if (message != null) {
             Text(

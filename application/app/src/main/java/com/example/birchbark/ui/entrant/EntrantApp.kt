@@ -80,6 +80,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import com.example.birchbark.ui.theme.ScreenBackButton
 
 
 /**
@@ -626,9 +627,7 @@ private fun ProfileTab(
         )
         //US 01.10.01, the notifications on/off switch
         ProfilePage.SETTINGS -> Column(modifier = Modifier.fillMaxSize()) {
-            TextButton(onClick = { onPage(ProfilePage.MENU) }) {
-                Text("Back", color = BirchBarkColors.Gold)
-            }
+            ScreenBackButton(onBack = { onPage(ProfilePage.MENU) })
             NotificationSettingsScreen(fid = profile.fid)
         }
         ProfilePage.REVIEWS -> {

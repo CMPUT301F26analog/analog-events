@@ -47,6 +47,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.example.birchbark.model.RegistrationChecker
 import com.example.birchbark.model.WaitlistMessage
+import com.example.birchbark.ui.theme.ScreenBackButton
 import com.example.birchbark.util.datesLabel
 import com.google.firebase.firestore.FirebaseFirestore
 
@@ -165,7 +166,7 @@ fun SentNotificationsContent(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        TextButton(onClick = onBack) { Text("‹ Back", color = BirchBarkColors.Gold) }
+        ScreenBackButton(onBack = onBack)
         ScreenTitle("Sent Notifications")
 
         if (messages.isEmpty()) {
@@ -266,8 +267,7 @@ internal fun OwnerNotificationComposer(
         modifier = Modifier.fillMaxSize().background(BirchBarkColors.DarkGreen).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        TextButton(onClick = { back() }, enabled = !sending) {
-            Text("‹ Back", color = BirchBarkColors.Gold)
+        ScreenBackButton(onBack = { back() }, enabled = !sending)
         }
         ScreenTitle("New notification")
 
@@ -355,4 +355,3 @@ internal fun OwnerNotificationComposer(
             }
         }
     }
-}

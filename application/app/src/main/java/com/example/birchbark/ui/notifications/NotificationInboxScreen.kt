@@ -14,6 +14,7 @@ import com.example.birchbark.model.NotificationLogs
 import com.example.birchbark.model.NotificationRepository
 import com.example.birchbark.model.NotificationType
 import com.example.birchbark.ui.theme.BirchBarkColors
+import com.example.birchbark.ui.theme.ScreenBackButton
 import com.example.birchbark.ui.theme.ScreenTitle
 import java.time.LocalDate
 
@@ -88,9 +89,7 @@ fun NotificationInboxScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        TextButton(onClick = onBack) {
-            Text("‹ Back", color = BirchBarkColors.Gold)
-        }
+        ScreenBackButton(onBack = onBack)
 
         Row(
             modifier = Modifier.fillMaxWidth(),

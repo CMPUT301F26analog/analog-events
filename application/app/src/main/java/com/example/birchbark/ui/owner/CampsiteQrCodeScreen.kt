@@ -21,6 +21,7 @@ import com.example.birchbark.model.CampsiteQrCodec
 import com.example.birchbark.qr.*
 import com.example.birchbark.ui.theme.ScreenTitle
 import com.example.birchbark.ui.theme.BirchBarkColors
+import com.example.birchbark.ui.theme.ScreenBackButton
 import com.example.birchbark.ui.theme.birchBarkButtonColors
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -135,12 +136,11 @@ fun CampsiteQrContent(
         rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                    TextButton(onClick = onBack,
-                                enabled = !working,
-                                modifier = Modifier.align(Alignment.Start).testTag("qrBackButton"))
-                    {
-                        Text("Back")
-                    }
+                ScreenBackButton(
+                    onBack = onBack,
+                    enabled = !working,
+                    modifier = Modifier.testTag("qrBackButton")
+                )
 
                 ScreenTitle("Campsite QR Code")
                 Text(campsiteName,
