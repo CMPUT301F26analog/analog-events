@@ -123,15 +123,17 @@ fun Avatar(
  * @param modifier modifier from the parent layout.
  * @param onNotificationsClick called when the bell is tapped, or null to hide the bell
  *   (until the notifications screen exists).
- * @param imageBytes optional raw photo bytes passed to [Avatar]
+ * @param imageBytes optional raw photo bytes passed to [Avatar].
+ * @param hasUnreadNotifications when true, displays a dot badge on the notifications bell.
  */
 @Composable
 fun UserHeader(
     name: String,
     modifier: Modifier = Modifier,
     onNotificationsClick: (() -> Unit)? = null,
-    imageBytes: ByteArray? = null
-){
+    imageBytes: ByteArray? = null,
+    hasUnreadNotifications: Boolean = false
+) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -145,13 +147,24 @@ fun UserHeader(
             Text(name, color = BirchBarkColors.Cream)
         }
         if (onNotificationsClick != null) {
-            Text(
-                "࿄",
+            Box(
                 modifier = Modifier
                     .clickable(onClick = onNotificationsClick)
                     .padding(8.dp)
                     .testTag("notificationsButton")
-            )
+            ) {
+                Text("࿄", color = BirchBarkColors.Cream)
+                if (hasUnreadNotifications) {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .align(Alignment.TopEnd)
+                            .clip(CircleShape)
+                            .background(Color(0xFFE05A47))
+                            .testTag("unreadNotificationsDot")
+                    )
+                }
+            }
         }
     }
 }
