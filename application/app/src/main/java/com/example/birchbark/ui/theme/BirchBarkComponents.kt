@@ -51,7 +51,7 @@ import androidx.compose.foundation.layout.offset
 import com.example.birchbark.model.CampsiteImage
 import com.example.birchbark.model.ImageRepository
 
-// See [TBD 6] in LLM.md
+// See #151 in LLM.md
 
 /**
  * Makes initials from the first letters of up to two words
@@ -237,7 +237,7 @@ fun PhotoPlaceholder(modifier: Modifier = Modifier) {
     )
 }
 
-// See [TBD 11] on LLM.md
+// See #152 on LLM.md
 /**
  * A big rounded card with a photo behind it, chips along the top and text along
  * the bottom. Used for campsites and reservations, like the cards in the mockup.
@@ -420,7 +420,7 @@ fun EmptyState(title: String, hint: String, modifier: Modifier = Modifier) {
     }
 }
 
-// See [TBD 7] in LLM.md
+// See #153 in LLM.md
 /**
  * Loads and displays an image from either a Base64-encoded string or a remote URL.
  *

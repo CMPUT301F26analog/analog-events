@@ -20,7 +20,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-// See [TBD 1] in LLM.md
+// See #141 in LLM.md
 
 /**
  * Intent tests for the review screen.

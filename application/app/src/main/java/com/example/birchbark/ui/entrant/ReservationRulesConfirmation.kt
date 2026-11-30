@@ -112,7 +112,7 @@ fun ReservationRulesConfirmation(
             )
         }
 
-        // See [TBD 5] in LLM.md
+        // See #169 in LLM.md
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(
                 checked = agreed,

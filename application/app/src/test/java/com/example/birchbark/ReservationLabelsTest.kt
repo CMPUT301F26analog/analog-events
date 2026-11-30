@@ -9,7 +9,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.LocalDate
 
-// See [TBD 2] in LLM.md
+// See #144 in LLM.md
 
 /**
  * Unit tests for the dates text shown on the reservation confirmation.

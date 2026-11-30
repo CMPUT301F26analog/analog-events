@@ -16,7 +16,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 
-// See [TBD 9] in LLM.md
+// See #138 in LLM.md
 
 /**
  * Tests the real photo conversion on a device or emulator (the maths behind it

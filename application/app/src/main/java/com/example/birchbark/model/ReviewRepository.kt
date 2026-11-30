@@ -5,7 +5,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.Query
 
-// See [TBD 5] in LLM.md
+// See #149 in LLM.md
 
 /**
  * Saves and loads [Review] objects, and keeps the campsite's overall rating up

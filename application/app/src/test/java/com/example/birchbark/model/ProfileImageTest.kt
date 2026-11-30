@@ -7,7 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// See [TBD 8] in LLM.md
+// See #145 in LLM.md
 
 /**
  * Unit tests for the profile image: the sizing maths, the validator, and that an
