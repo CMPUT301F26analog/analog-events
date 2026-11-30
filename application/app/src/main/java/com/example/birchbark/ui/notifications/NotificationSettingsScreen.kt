@@ -17,13 +17,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.birchbark.model.NotificationRepository
 import android.Manifest
+import android.content.Intent
 import android.os.Build
-import android.content.pm.PackageManager
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.TextButton
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
-import androidx.core.content.ContextCompat
+import androidx.core.app.NotificationManagerCompat
+import android.provider.Settings
+
 /**
  * Notification Settings Screen — Issue #23 (US 01.10.01).
  *
@@ -47,20 +50,21 @@ fun NotificationSettingsScreen(fid: String) {
     var message by remember { mutableStateOf("") }
     val context = LocalContext.current
 
-    var androidPermissionGranted by remember {
-        mutableStateOf(
-            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-                    ContextCompat.checkSelfPermission(
-                        context,
-                        Manifest.permission.POST_NOTIFICATIONS
-                    ) == PackageManager.PERMISSION_GRANTED
-        )
-    }
+    val manager = remember(context) { NotificationManagerCompat.from(context) }
+    var androidEnabled by remember { mutableStateOf(manager.areNotificationsEnabled()) }
+    var permissionRequested by rememberSaveable { mutableStateOf(false) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        androidPermissionGranted = granted
+    ) {
+        androidEnabled = manager.areNotificationsEnabled()
+    }
+
+    val settingsLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        // reflect the user's choice when they return from Android Settings.
+        androidEnabled = manager.areNotificationsEnabled()
     }
     LaunchedEffect(saving){
         if(saving){
@@ -98,17 +102,6 @@ fun NotificationSettingsScreen(fid: String) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // US 01.10.01: allows the entrant to enable Android notifications.
-        if (loaded && notificationsEnabled && !androidPermissionGranted) {
-            TextButton(
-                onClick = {
-                    permissionLauncher.launch(
-                        Manifest.permission.POST_NOTIFICATIONS
-                    )
-                }
-            ) {
-                Text("Allow Android notifications")
-            }
-        }
         Text("Notification Settings")
 
         if (loading) {
@@ -139,6 +132,30 @@ fun NotificationSettingsScreen(fid: String) {
                             message = "Save failed: ${error.message}"
                         }
                     )
+                }
+            }
+        )
+        NotificationSettingsSection(
+            label = "Enable Android notifications",
+            enabled = androidEnabled,
+            interactive = loaded && notificationsEnabled && !saving,
+            onEnabledChange = { turnOn ->
+                if (turnOn && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    !permissionRequested
+                ) {
+                    permissionRequested = true
+                    permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                    } else {
+                        Intent(
+                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:${context.packageName}")
+                        )
+                    }
+                    settingsLauncher.launch(intent)
                 }
             }
         )
