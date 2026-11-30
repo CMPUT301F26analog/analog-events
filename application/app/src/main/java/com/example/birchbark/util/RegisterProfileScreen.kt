@@ -29,13 +29,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.birchbark.ui.screens.PolicyScreen
 import com.example.birchbark.ui.theme.BirchBarkColors
 import com.example.birchbark.ui.theme.birchBarkButtonColors
 import com.example.birchbark.ui.theme.birchBarkFieldColors
+import androidx.compose.foundation.Image
 
 /**
  * First-time profile registration.
@@ -74,110 +77,145 @@ fun RegisterProfileScreen(
         PolicyScreen(onBack = { termsVisible = false })
         return
     }
-
-    Column(
-        modifier = Modifier.fillMaxSize()
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
             .background(BirchBarkColors.DarkGreen)
-            .verticalScroll(rememberScrollState())
-            .padding(bottom = 24.dp)
     ) {
-        Box(
-            modifier = Modifier.fillMaxWidth().height(190.dp)
-                .background(Brush.verticalGradient(listOf(
-                    BirchBarkColors.PhotoTop, BirchBarkColors.DarkGreen
-                ))),
-            contentAlignment = Alignment.BottomStart
-        ) {
-            Text("Register", style = MaterialTheme.typography.headlineMedium,
-                color = BirchBarkColors.Cream, modifier = Modifier.padding(24.dp))
-        }
-
         Column(
-            modifier = Modifier.padding(horizontal = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier.fillMaxSize()
+                .background(BirchBarkColors.DarkGreen)
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 24.dp)
         ) {
-            OutlinedTextField(
-                value = fullName, onValueChange = { fullName = it; errorMessage = null },
-                label = { Text("Full name (first and last)") }, singleLine = true,
-                colors = birchBarkFieldColors(),
-                modifier = Modifier.fillMaxWidth().testTag("registrationFullName")
-            )
-            OutlinedTextField(
-                value = email, onValueChange = { email = it; errorMessage = null },
-                label = { Text("Email address") }, singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                colors = birchBarkFieldColors(),
-                modifier = Modifier.fillMaxWidth().testTag("registrationEmail")
-            )
-            OutlinedTextField(
-                value = phoneNumber, onValueChange = { phoneNumber = it; errorMessage = null },
-                label = { Text("Phone number") }, singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                colors = birchBarkFieldColors(),
-                modifier = Modifier.fillMaxWidth().testTag("registrationPhone")
-            )
-            OutlinedTextField(
-                value = userName, onValueChange = { userName = it },
-                label = { Text("Screen name (optional)") }, singleLine = true,
-                colors = birchBarkFieldColors(), modifier = Modifier.fillMaxWidth()
-            )
-            Text("Select role(s)", color = BirchBarkColors.Cream)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = entrant, onCheckedChange = { entrant = it })
-                Text("Entrant", color = BirchBarkColors.Cream,
-                    modifier = Modifier.testTag("registrationEntrant"))
-                Spacer(Modifier.padding(horizontal = 16.dp))
-                Checkbox(checked = owner, onCheckedChange = { owner = it })
-                Text("Owner", color = BirchBarkColors.Cream,
-                    modifier = Modifier.testTag("registrationOwner"))
-            }
-            errorMessage?.let {
-                Text(it, color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.testTag("registrationError"))
-            }
-            Button(
-                enabled = !saving,
-                onClick = {
-                    val parts = fullName.trim().split(Regex("\\s+"))
-                        .filter { it.isNotBlank() }
-                    if (parts.size < 2) {
-                        errorMessage = "Enter a first and last name."
-                        return@Button
-                    }
-                    val roles = buildList {
-                        if (entrant) add("entrant")
-                        if (owner) add("owner")
-                    }
-                    val candidate = UserProfile(
-                        fid = fid,
-                        authUid = authUid,
-                        firstName = parts.first(),
-                        lastName = parts.drop(1).joinToString(" "),
-                        email = email,
-                        phoneNumber = phoneNumber,
-                        userName = userName,
-                        roles = roles,
-                        registrationComplete = true
-                    )
-                    saving = true
-                    errorMessage = null
-                    repo.registerProfile(candidate,
-                        onResult = { saved -> saving = false; onRegistered(saved) },
-                        onFailure = { error ->
-                            saving = false
-                            errorMessage = error.localizedMessage ?: "Registration failed."
-                        }
-                    )
-                },
-                colors = birchBarkButtonColors(),
-                modifier = Modifier.fillMaxWidth().testTag("registerProfileButton")
+            Box(
+                modifier = Modifier.fillMaxWidth().height(190.dp),
+                contentAlignment = Alignment.BottomStart
             ) {
-                Text(if (saving) "Registering..." else "Register")
+                Image(
+                    painter = painterResource(R.drawable.registration_header),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.matchParentSize()
+                )
+
+                // Fade the photo into the form background behind the title.
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .background(
+                            Brush.verticalGradient(
+                                0f to BirchBarkColors.DarkGreen.copy(alpha = 0.20f),
+                                0.45f to BirchBarkColors.DarkGreen.copy(alpha = 0.40f),
+                                1f to BirchBarkColors.DarkGreen
+                            )
+                        )
+                )
+
+                Text(
+                    "Register",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = BirchBarkColors.Cream,
+                    modifier = Modifier.padding(24.dp)
+                )
             }
-            // Reading and accepting terms are optional. There is no acceptance checkbox.
-            TextButton(onClick = { termsVisible = true },
-                modifier = Modifier.fillMaxWidth()) {
-                Text("Terms of Service (optional)", color = BirchBarkColors.Gold)
+
+            Column(
+                modifier = Modifier.padding(horizontal = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                OutlinedTextField(
+                    value = fullName, onValueChange = { fullName = it; errorMessage = null },
+                    label = { Text("Full name (first and last)") }, singleLine = true,
+                    colors = birchBarkFieldColors(),
+                    modifier = Modifier.fillMaxWidth().testTag("registrationFullName")
+                )
+                OutlinedTextField(
+                    value = email, onValueChange = { email = it; errorMessage = null },
+                    label = { Text("Email address") }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    colors = birchBarkFieldColors(),
+                    modifier = Modifier.fillMaxWidth().testTag("registrationEmail")
+                )
+                OutlinedTextField(
+                    value = phoneNumber, onValueChange = { phoneNumber = it; errorMessage = null },
+                    label = { Text("Phone number") }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                    colors = birchBarkFieldColors(),
+                    modifier = Modifier.fillMaxWidth().testTag("registrationPhone")
+                )
+                OutlinedTextField(
+                    value = userName, onValueChange = { userName = it },
+                    label = { Text("Screen name (optional)") }, singleLine = true,
+                    colors = birchBarkFieldColors(), modifier = Modifier.fillMaxWidth()
+                )
+                Text("Select role(s)", color = BirchBarkColors.Cream)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = entrant, onCheckedChange = { entrant = it })
+                    Text(
+                        "Entrant", color = BirchBarkColors.Cream,
+                        modifier = Modifier.testTag("registrationEntrant")
+                    )
+                    Spacer(Modifier.padding(horizontal = 16.dp))
+                    Checkbox(checked = owner, onCheckedChange = { owner = it })
+                    Text(
+                        "Owner", color = BirchBarkColors.Cream,
+                        modifier = Modifier.testTag("registrationOwner")
+                    )
+                }
+                errorMessage?.let {
+                    Text(
+                        it, color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.testTag("registrationError")
+                    )
+                }
+                Button(
+                    enabled = !saving,
+                    onClick = {
+                        val parts = fullName.trim().split(Regex("\\s+"))
+                            .filter { it.isNotBlank() }
+                        if (parts.size < 2) {
+                            errorMessage = "Enter a first and last name."
+                            return@Button
+                        }
+                        val roles = buildList {
+                            if (entrant) add("entrant")
+                            if (owner) add("owner")
+                        }
+                        val candidate = UserProfile(
+                            fid = fid,
+                            authUid = authUid,
+                            firstName = parts.first(),
+                            lastName = parts.drop(1).joinToString(" "),
+                            email = email,
+                            phoneNumber = phoneNumber,
+                            userName = userName,
+                            roles = roles,
+                            registrationComplete = true
+                        )
+                        saving = true
+                        errorMessage = null
+                        repo.registerProfile(
+                            candidate,
+                            onResult = { saved -> saving = false; onRegistered(saved) },
+                            onFailure = { error ->
+                                saving = false
+                                errorMessage = error.localizedMessage ?: "Registration failed."
+                            }
+                        )
+                    },
+                    colors = birchBarkButtonColors(),
+                    modifier = Modifier.fillMaxWidth().testTag("registerProfileButton")
+                ) {
+                    Text(if (saving) "Registering..." else "Register")
+                }
+                // Reading and accepting terms are optional. There is no acceptance checkbox.
+                TextButton(
+                    onClick = { termsVisible = true },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Terms of Service (optional)", color = BirchBarkColors.Gold)
+                }
             }
         }
     }
