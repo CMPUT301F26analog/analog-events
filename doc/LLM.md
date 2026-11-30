@@ -4276,3 +4276,21 @@ When the owner has no related campsites, lotteries, reservations, bookings, or w
 > Claude found the test used the old addProfile, which the current users rule rejects, and rewrote it to sign in anonymously, register through registerProfile (profile and authLinks in one batch), verify with getProfile, and clean up with removeProfile.
 
 ---
+## Prompt #118 (Akshat)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Akshat Singh Chana |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-29-2026 |
+
+### Prompt
+
+> Make the entrant notification inbox and the owner's sent notifications look like a messaging app, without changing how notifications are loaded or marked read.
+
+### Answer
+
+> Claude wrote MessageBubble, DaySeparator and a FeedDays helper for day and time labels, redrew NotificationInboxScreen and SentNotificationsContent as day-grouped chat bubbles with the newest at the bottom, kept the existing test tags, and added unit tests for FeedDays.
+
+---
