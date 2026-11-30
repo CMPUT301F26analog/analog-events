@@ -217,23 +217,27 @@ private fun RoleHome(
             .statusBarsPadding()
     ) {
 
-        // allow owner or admin to select and edit their profile
-        if (selected == "owner" || selected == "admin") {  // selected == 'entrant'
-            TextButton(
-                onClick = { viewingProfile = true }
+        // keep the role switch directly below the system status bar
+        if (roles.size > 1) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("My Profile")
+                Text(
+                    "${selected.replaceFirstChar { it.uppercase() }} mode",
+                    style = MaterialTheme.typography.titleMedium
+                )
+                TextButton(onClick = { onQrClosed(); activeRole = null }) {
+                    Text("Switch role")
+                }
             }
         }
 
-        if (roles.size > 1) {
-
-            Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 20.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("${selected.replaceFirstChar { it.uppercase() }} mode",
-                    style = MaterialTheme.typography.titleMedium)
-                TextButton(onClick = { onQrClosed(); activeRole = null }) { Text("Switch role") }
+        // allow owners and admins to edit their profile
+        if (selected == "owner" || selected == "admin") {
+            TextButton(onClick = { viewingProfile = true }) {
+                Text("My Profile")
             }
         }
         Box(modifier = Modifier.weight(1f)) {
