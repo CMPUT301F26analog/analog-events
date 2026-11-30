@@ -46,6 +46,8 @@ dependencies {
     implementation("com.google.firebase:firebase-installations")
     //OpenStreetMap map for the campsite map pin (US 02.01.02), approved by our TA
     implementation("org.osmdroid:osmdroid-android:6.1.20")
+    //Splashscreen
+    implementation("androidx.core:core-splashscreen:1.2.0")
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)

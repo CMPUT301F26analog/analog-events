@@ -12,13 +12,17 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -39,8 +43,14 @@ import com.example.birchbark.ui.theme.BirchBarkTheme
 import com.example.birchbark.ui.owner.OwnerCampsitesApp
 import com.example.birchbark.ui.entrant.EditProfileScreen
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.example.birchbark.ui.entrant.EntrantApp
-
+import kotlinx.coroutines.delay
 
 
 // Set this flag to disable firestore access or enable temporary database functionality
@@ -55,6 +65,7 @@ class MainActivity : ComponentActivity() {
 
     /** @param savedInstanceState previously saved request, if the activity is recreated. */
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         pendingQrPayload = if (savedInstanceState != null) {
             savedInstanceState.getString("pendingQrPayload")
@@ -128,8 +139,63 @@ private fun BirchBarkRoot(
             }
         })
     }
-    when (val state = startup) {
-        Startup.Loading -> CenterContent { CircularProgressIndicator() }
+    // keeping the wordmark visible for at least two seconds during startup
+    var brandingDelayFinished by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        delay(2_000L)
+        brandingDelayFinished = true
+    }
+    when (val state = if (brandingDelayFinished) startup else Startup.Loading) {
+        Startup.Loading -> CenterContent { // Show BirchBark branding while the existing startup checks finish.
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color(0xFF213535))
+                    .safeDrawingPadding()
+            ) {
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .fillMaxWidth(0.85f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.birchbark_splash_logo),
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(1f)
+                    )
+                    Text(
+                        text = "BirchBark",
+                        color = Color.White,
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 2.sp
+                    )
+                }
+
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 48.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = "Alberta’s Premier Camping App",
+                        color = Color(0xFFD6A266),
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                    Text(
+                        text = "Designed & built by Team Analog",
+                        color = Color(0xFFD6A266),
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
+            } }
         is Startup.Error -> CenterContent {
             Text(state.message)
             Button(onClick = { restart++ }) { Text("Retry") }
