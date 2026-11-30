@@ -5,7 +5,7 @@ import android.graphics.BitmapFactory
 import android.util.Base64
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.LaunchedEffect
-
+import androidx.compose.foundation.layout.ColumnScope
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
 import androidx.compose.ui.platform.testTag
@@ -176,7 +176,11 @@ fun AdminCampsitesScreen() {
 
     val now = System.currentTimeMillis()
     val activeCampsiteIds = lotteries.orEmpty()
-        .filter { RegistrationChecker.isOpen(it, now) }
+        .filter { lottery ->
+            !lottery.drawn &&
+                    now >= lottery.registrationStart &&
+                    now < lottery.registrationEnd
+         }
         .flatMap { it.campsiteIds }
         .toSet()
 
@@ -561,7 +565,35 @@ private fun AdminCampsiteDetailsFlow(
         )
     }
 }
-
+/**
+ * Displays campsite cards for admin browsing without loading data from Firebase.
+ *
+ * @param campsites campsites to display.
+ * @param onCampsiteSelected called when the admin opens a campsite's details.
+ */
+@Composable
+internal fun ColumnScope.AdminCampsiteBrowseContent(
+    campsites: List<CampsitePreview>,
+    onCampsiteSelected: (CampsitePreview) -> Unit
+) {
+    LazyRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .weight(1f),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(
+            horizontal = 20.dp,
+            vertical = 12.dp
+        ),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        items(campsites) { campsite ->
+            CampsiteCard(campsite) {
+                onCampsiteSelected(campsite)
+            }
+        }
+    }
+}
 /**
  * Displays a campsite photo when one is available, with its rating, name, location, and details action.
  *
@@ -664,7 +696,7 @@ private fun CampsiteCard(
  * @property imageData Base64 image data for this campsite, if an uploaded photo is available.
  * @property coverImageId selected gallery photo for this campsite.
  */
-private data class CampsitePreview(
+internal data class CampsitePreview(
     val campsiteId: String,
     val name: String,
     val location: String,
@@ -717,7 +749,7 @@ private val Cream = Color(0xFFFFFBF5)
  */
 @Preview(showBackground = true)
 @Composable
-private fun AdminCampsitesScreenPreview() {
+internal fun AdminCampsitesScreenPreview() {
     BirchBarkTheme {
         AdminCampsitesScreen()
     }

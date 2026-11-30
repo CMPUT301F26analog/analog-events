@@ -1,4 +1,6 @@
 package com.example.birchbark
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.ui.platform.testTag
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.LaunchedEffect
@@ -218,19 +220,12 @@ fun AdminProfilesScreen() {
                     modifier = Modifier.padding(20.dp)
                 )
             }
-            else {
-                LazyRow(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    contentPadding = PaddingValues(
-                        horizontal = 20.dp,
-                        vertical = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    items(sortedProfiles) { profile ->
-                        ProfileCard(profile) {
-                            selectedProfile = profile } } } } } }
+            else {AdminProfileBrowseContent(
+                profiles = sortedProfiles,
+                onProfileSelected = { selectedProfile = it }
+            )
+               }}}
+
 
     // Shows the filter dialog while the admin is choosing profile filters.
     if (showFilters) {
@@ -399,50 +394,32 @@ fun AdminProfilesScreen() {
     // This dialog asks one more time before deleting the profile from Firebase.
     // profile is the profile selected in the details dialog for removal.
     profileToDelete?.let { profile ->
-        AlertDialog(
-            onDismissRequest = {
+        AdminProfileDeleteConfirmationDialog(
+            profileName = profile.name,
+            deleteError = deleteError,
+            onCancel = {
                 profileToDelete = null
-                deleteError = null },
-            containerColor = ProfileCardColor,
-            title = {
-                Text("Delete profile?", color = ProfileCream) },
-            text = {
-                Column {
-                    Text("Delete ${profile.name} from the profiles?",
-                        color = ProfileCream)
-                    // If Firebase gives an error, it shows up here.
-                    deleteError?.let { error ->
-                        Text(error, color = ProfileCream) } } },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        // Deletes the user's document from the Firestore users collection.
-                        Firebase.firestore
-                            .collection("users")
-                            .document(profile.userId)
-                            .delete()
-                            .addOnSuccessListener {
-                                // The profile disappears from the screen after Firebase says it worked.
-                                profiles = profiles.filterNot {
-                                    it.userId == profile.userId
-                                }
-                                profileToDelete = null
-                                deleteError = null
-                            }
-                            .addOnFailureListener { error ->
-                                // Keeps the dialog open and shows the error if the delete fails.
-                                deleteError =
-                                    error.localizedMessage ?: "Could not delete profile." } }) {
-                    Text("Delete", color = ProfileGold) } },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        // Cancel closes the dialog and does not delete the profile.
+                deleteError = null
+            },
+            onDelete = {
+                Firebase.firestore
+                    .collection("users")
+                    .document(profile.userId)
+                    .delete()
+                    .addOnSuccessListener {
+                        profiles = profiles.filterNot {
+                            it.userId == profile.userId
+                        }
                         profileToDelete = null
-                        deleteError = null }) {
-                    Text("Cancel", color = ProfileCream) } }) }
-
-}
+                        deleteError = null
+                    }
+                    .addOnFailureListener { error ->
+                        deleteError =
+                            error.localizedMessage ?: "Could not delete profile."
+                    }
+            }
+        )
+    }}
 
 /**
  * Displays a read-only dropdown field for choosing a profile filter or sort option.
@@ -581,8 +558,9 @@ private fun ProfileCard(
             Button(
                 onClick = onDetailsClick,
                 interactionSource = detailsInteraction,
-                modifier = Modifier.padding(top = 24.dp).width(48.dp).height(28.dp),
+                modifier = Modifier.padding(top = 24.dp).width(48.dp).height(28.dp).testTag("admin-profile-details-${profile.userId}"),
                 contentPadding = PaddingValues(0.dp),
+
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (detailsPressed) ProfileGold else ProfileBackground.copy(alpha = 0.75f),
                     contentColor = if (detailsPressed) Color.Black else ProfileGold
@@ -602,7 +580,7 @@ private fun ProfileCard(
  * @property area Location/area of the owned campsite, if any.
  * @property imageData saved profile photo bytes, or null when no photo is set.
  */
-private data class ProfilePreview(
+internal data class ProfilePreview(
     val userId: String,
     val authUid: String,
     val name: String,
@@ -640,3 +618,76 @@ private val ProfileCream = Color(0xFFFFFBF5)
 @Composable
 private fun AdminProfilesScreenPreview() {
     BirchBarkTheme { AdminProfilesScreen() } }
+/**
+ * Shows the confirmation dialog before an admin deletes a profile.
+ *
+ * @param profileName name shown in the confirmation message.
+ * @param deleteError optional error shown if deletion fails.
+ * @param onDelete called when the admin confirms deletion.
+ * @param onCancel called when the admin cancels or dismisses the dialog.
+ */
+@Composable
+internal fun AdminProfileDeleteConfirmationDialog(
+    profileName: String,
+    deleteError: String? = null,
+    onDelete: () -> Unit,
+    onCancel: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onCancel,
+        containerColor = ProfileCardColor,
+        title = { Text("Delete profile?", color = ProfileCream) },
+        text = {
+            Column {
+                Text("Delete $profileName from the profiles?", color = ProfileCream)
+                deleteError?.let { Text(it, color = ProfileCream) }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                modifier = Modifier.testTag("admin-profile-delete-confirm"),
+                onClick = onDelete
+            ) {
+                Text("Delete", color = ProfileGold)
+            }
+        },
+        dismissButton = {
+            TextButton(
+                modifier = Modifier.testTag("admin-profile-delete-cancel"),
+                onClick = onCancel
+            ) {
+                Text("Cancel", color = ProfileCream)
+            }
+        }
+    )
+}
+/**
+ * Displays profile cards for admin browsing without loading profiles from Firebase.
+ *
+ * @param profiles profiles to display.
+ * @param onProfileSelected called when the admin opens a profile's details.
+ */
+@Composable
+internal fun ColumnScope.AdminProfileBrowseContent(
+    profiles: List<ProfilePreview>,
+    onProfileSelected: (ProfilePreview) -> Unit
+) {
+    LazyRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .weight(1f),
+        contentPadding = PaddingValues(
+            horizontal = 20.dp,
+            vertical = 12.dp
+        ),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        items(profiles) { profile ->
+            ProfileCard(profile) {
+                onProfileSelected(profile)
+            }
+        }
+
+      }
+    }
