@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.example.birchbark.ui.theme.BirchBarkColors
+import com.example.birchbark.ui.theme.GlyphIcon
 import com.example.birchbark.ui.theme.UserHeader
 import com.example.birchbark.model.Campsite
 import com.example.birchbark.model.Lottery
@@ -241,7 +242,7 @@ private fun RowScope.OwnerTabItem(
         modifier = Modifier.testTag(tag),
         selected = selected == tab,
         onClick = { onSelect(tab) },
-        icon = { Text(icon) },
+        icon = { GlyphIcon(icon) },
         label = { Text(label) },
         colors = NavigationBarItemDefaults.colors(
             selectedIconColor = BirchBarkColors.DarkGreen,

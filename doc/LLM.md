@@ -4698,3 +4698,26 @@ batch.commit()
 > Claude found the test read the users document before any sign-in, which the users rule rejects, and added an anonymous sign-in before the read, matching what Authenticator does.
 
 ---
+
+## Prompt #136 (Akshat)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Akshat Singh Chana |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-29-2026 |
+
+### Prompt
+
+> The little icons everywhere are tiny. Make them bigger and flexible for every screen type.
+
+### Answer
+
+> Claude added a shared GlyphIcon that draws the symbol at 24sp, so it scales with the phone's font size setting, and used it for the owner, entrant and admin bottom bars and the notifications bell. It also fixed the admin bar symbols, which had been saved with the wrong encoding and showed as garbled characters.
+
+```kotlin
+Text(glyph, color = color, fontSize = 24.sp, lineHeight = 28.sp, modifier = modifier)
+```
+
+---

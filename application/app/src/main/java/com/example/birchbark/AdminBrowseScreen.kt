@@ -1,6 +1,7 @@
 
 package com.example.birchbark
 
+import com.example.birchbark.ui.theme.GlyphIcon
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -70,8 +71,8 @@ fun AdminBrowseScreen(adminName: String = currentAdminName()) {
                     onClick = { selectedSection = AdminSection.CAMPSITES },
                     // Shows the icon for the Campsites tab.
                     icon = {
-                        Text(
-                            "âŒ‚",
+                        GlyphIcon(
+                            "⌂",
                             color = if (selectedSection == AdminSection.CAMPSITES) {
                                 DarkGreen
                             } else {
@@ -92,8 +93,8 @@ fun AdminBrowseScreen(adminName: String = currentAdminName()) {
                     onClick = { selectedSection = AdminSection.PROFILES },
                     // Shows the icon for the Profiles tab.
                     icon = {
-                        Text(
-                            "â—‹",
+                        GlyphIcon(
+                            "○",
                             color = if (selectedSection == AdminSection.PROFILES) {
                                 DarkGreen
                             } else {
@@ -109,8 +110,8 @@ fun AdminBrowseScreen(adminName: String = currentAdminName()) {
                     selected = selectedSection == AdminSection.IMAGES,
                     onClick = { selectedSection = AdminSection.IMAGES },
                     icon = {
-                        Text(
-                            "â–§",
+                        GlyphIcon(
+                            "▧",
                             color = if (selectedSection == AdminSection.IMAGES) DarkGreen else MutedText
                         )
                     },
@@ -126,8 +127,8 @@ fun AdminBrowseScreen(adminName: String = currentAdminName()) {
                     onClick = { selectedSection = AdminSection.LOGS },
                     // Shows the icon for the Logs tab.
                     icon = {
-                        Text(
-                            "â–¤",
+                        GlyphIcon(
+                            "▤",
                             color = if (selectedSection == AdminSection.LOGS) {
                                 DarkGreen
                             } else {
