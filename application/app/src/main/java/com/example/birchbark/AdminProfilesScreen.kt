@@ -6,6 +6,8 @@ import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -52,6 +55,11 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.birchbark.ui.theme.BirchBarkTheme
+import com.example.birchbark.ui.theme.GlyphIcon
+import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.painterResource
 
 /**
  * Displays user profiles from the Firestore `users` collection and lets an admin
@@ -193,7 +201,11 @@ fun AdminProfilesScreen() {
             TextButton(onClick = {
                 draftFilters = appliedFilters
                 showFilters = true
-            }) { Text("Filter", color = ProfileGold) } }
+            }) { Icon(
+                painter = painterResource(R.drawable.ic_filter_tune),
+                contentDescription = "Filter profiles",
+                tint = ProfileGold
+            ) } }
 
             if (isLoading) {
                 Text("Loading profiles...", color = ProfileCream)
@@ -458,7 +470,7 @@ private fun ProfileFilterDropdown(
             readOnly = true,
             label = { Text(label) },
             trailingIcon = {
-                Text("⌄", color = ProfileCream)
+                GlyphIcon("⌄", color = ProfileCream)
             },
             colors = OutlinedTextFieldDefaults.colors(
                 focusedTextColor = ProfileCream,
@@ -516,20 +528,33 @@ private fun ProfileCard(
                 BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
             }
         }
+            // a soft gold halo frames both the profile photo and the initials fallback. as seen in
+            // mockup
+            val avatarModifier = Modifier.size(110.dp).drawBehind {
+                val edge = size.minDimension / 2f
+                val radius = edge + 45.dp.toPx()
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        0f to ProfileGold.copy(alpha = 0.45f),
+                        (edge / radius) to ProfileGold.copy(alpha = 0.45f),
+                        1f to ProfileGold.copy(alpha = 0f),
+                        center = center,
+                        radius = radius
+                    ),
+                    radius = radius
+                )
+            }
+
             if (profileBitmap != null) {
                 Image(
                     bitmap = profileBitmap.asImageBitmap(),
                     contentDescription = "Profile photo of ${profile.name}",
-                    modifier = Modifier
-                        .size(110.dp)
-                        .clip(CircleShape),
+                    modifier = avatarModifier.clip(CircleShape),
                     contentScale = ContentScale.Crop
                 )
             } else {
                 Box(
-                    modifier = Modifier
-                        .size(110.dp)
-                        .background(ProfileCream, CircleShape),
+                    modifier = avatarModifier.background(ProfileCream, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -543,20 +568,26 @@ private fun ProfileCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(36.dp))
 
             Text(
                 text = profile.name,
                 style = MaterialTheme.typography.titleLarge,
                 color = ProfileCream)
 
+            val detailsInteraction = remember { MutableInteractionSource() }
+            val detailsPressed by detailsInteraction.collectIsPressedAsState()
+
             Button(
                 onClick = onDetailsClick,
-                modifier = Modifier.padding(top = 24.dp),
+                interactionSource = detailsInteraction,
+                modifier = Modifier.padding(top = 24.dp).width(48.dp).height(28.dp),
+                contentPadding = PaddingValues(0.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = ProfileGold,
-                    contentColor = ProfileBackground))
-            { Text("→") } } } } }
+                    containerColor = if (detailsPressed) ProfileGold else ProfileBackground.copy(alpha = 0.75f),
+                    contentColor = if (detailsPressed) Color.Black else ProfileGold
+                )
+            ) { GlyphIcon("→", modifier = Modifier.offset(y = (-6).dp)) } } } } }
 
 /**
  * Holds UI-ready profile details displayed on the admin profiles screen.
