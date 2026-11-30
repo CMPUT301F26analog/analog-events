@@ -1,25 +1,20 @@
 package com.example.birchbark.ui.entrant
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,6 +27,17 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.birchbark.model.Campsite
 import com.example.birchbark.model.CampsiteRepository
+import com.example.birchbark.ui.theme.EmptyState
+import com.example.birchbark.ui.theme.BirchBarkColors
+import com.example.birchbark.ui.theme.birchBarkFieldColors
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Button
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.text.font.FontWeight
+import com.example.birchbark.ui.theme.birchBarkButtonColors
 
 /**
  * US 01.01.01 Search for campsites. The entrant search page from the Entrant
@@ -40,7 +46,7 @@ import com.example.birchbark.model.CampsiteRepository
  * shows a not found message.
  *
  * Also works with filters (US 01.01.02, US 01.01.03). The browse screen can pass
- * a filter, like CampsiteFilter.matches with the entrant's filters, and only
+ * a filter, like CampsiteFilter. Matches with the entrant's filters, and only
  * campsites that match both the search and the filter show up. It can also pass
  * onFilterClick to show a Filters button that opens the filter screen.
  *
@@ -49,9 +55,12 @@ import com.example.birchbark.model.CampsiteRepository
  * can give it fake campsites. Tapping a result calls onCampsiteClick, so the
  * entrant details screen (US 01.01.05) can be opened from here.
  *
+ * Styled like the mockup: a rounded search bar and photo cards from
+ * BirchBarkComponents. It no longer adds its own status bar padding, the
+ * entrant shell (EntrantApp) takes care of that.
+ *
  * Outstanding issues. Recommended campsites and recommended searches from the
- * mockup aren't here yet. The result cards are plain for now and can be swapped
- * for the campsite summary card (US 01.01.04).
+ * mockup aren't here.
  */
 
 /**
@@ -88,19 +97,18 @@ fun SearchCampsitesScreen(
     val error = errorMessage
 
     if (error != null) {
-        Box(
-            modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(error)
-        }
+        EmptyState(
+            title = "Something went wrong",
+            hint = error,
+            modifier = Modifier.fillMaxSize()
+        )
     } else if (list == null) {
         //still loading
         Box(
-            modifier = Modifier.fillMaxSize().safeDrawingPadding(),
+            modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
-            CircularProgressIndicator()
+            CircularProgressIndicator(color = BirchBarkColors.Gold)
         }
     } else {
         SearchCampsitesContent(
@@ -129,68 +137,95 @@ fun SearchCampsitesContent(
     onFilterClick: (() -> Unit)? = null
 ) {
     var keyword by remember { mutableStateOf("") }
-    //has to match the search and pass the filter
     val results = campsites.filter { it.matchesSearch(keyword) && filter(it) }
 
-    Column(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             OutlinedTextField(
                 value = keyword,
                 onValueChange = { keyword = it },
                 placeholder = { Text("Search your campsite") },
                 singleLine = true,
-                modifier = Modifier.weight(1f).testTag("searchField")
-            )
-            //clear button only shows once they've typed something
-            if (keyword.isNotEmpty()) {
-                TextButton(onClick = { keyword = "" }) { Text("Clear") }
-            }
-        }
-        //filters button only shows if the screen using this gave it somewhere to go
-        if (onFilterClick != null) {
-            Spacer(modifier = Modifier.height(8.dp))
-            OutlinedButton(
-                onClick = onFilterClick,
-                modifier = Modifier.testTag("filterButton")
-            ) {
-                Text("Filters")
-            }
-        }
-        Spacer(modifier = Modifier.height(12.dp))
-
-        if (results.isEmpty()) {
-            Column(
-                modifier = Modifier.fillMaxSize().testTag("notFound"),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text("Site not found", style = MaterialTheme.typography.headlineSmall)
-                Text("Try search with a different keyword")
-            }
-        } else {
-            val countText = if (results.size == 1) "Found 1 campsite" else "Found ${results.size} campsites"
-            Text(countText, style = MaterialTheme.typography.titleMedium)
-            Spacer(modifier = Modifier.height(8.dp))
-
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(results) { campsite ->
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onCampsiteClick(campsite) }
-                            .testTag("searchResult")
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text(campsite.name, style = MaterialTheme.typography.titleMedium)
-                            Text(campsite.location, style = MaterialTheme.typography.bodyMedium)
-                            Text("Up to ${campsite.maxOccupancy} guests", style = MaterialTheme.typography.bodySmall)
-                            val rating = campsite.averageRating()
-                            Text(
-                                if (rating == null) "No ratings" else "Rating " + String.format("%.1f", rating),
-                                style = MaterialTheme.typography.bodySmall
-                            )
+                shape = RoundedCornerShape(14.dp),
+                colors = birchBarkFieldColors(),
+                trailingIcon = {
+                    if (keyword.isNotEmpty()) {
+                        IconButton(onClick = { keyword = "" }) {
+                            Text("✕", color = BirchBarkColors.Gold)
                         }
                     }
+                },
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("searchField")
+            )
+
+            Button(
+                onClick = { },
+                shape = RoundedCornerShape(14.dp),
+                colors = birchBarkButtonColors(),
+                contentPadding = PaddingValues(0.dp),
+                modifier = Modifier.size(52.dp)
+            ) {
+                Text("⌕", fontWeight = FontWeight.Bold)
+            }
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            val countText = if (results.size == 1) "Found 1 campsite" else "Found ${results.size} campsites"
+            Text(
+                text = countText,
+                fontWeight = FontWeight.Bold,
+                color = BirchBarkColors.Cream
+            )
+
+            if (onFilterClick != null) {
+                OutlinedButton(
+                    onClick = onFilterClick,
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, BirchBarkColors.Gold),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    modifier = Modifier.testTag("filterButton")
+                ) {
+                    Text("☰", color = BirchBarkColors.Gold)
+                    Spacer(modifier = Modifier.size(6.dp))
+                    Text("Filters", color = BirchBarkColors.Gold)
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        if (results.isEmpty()) {
+            EmptyState(
+                title = "Site not found",
+                hint = "Try search with a different keyword",
+                modifier = Modifier
+                    .fillMaxSize()
+                    .testTag("notFound")
+            )
+        } else {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                items(results) { campsite ->
+                    CampsiteSummary(
+                        campsite = campsite,
+                        onClick = { onCampsiteClick(campsite) },
+                        modifier = Modifier.testTag("searchResult")
+                    )
                 }
             }
         }

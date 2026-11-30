@@ -1,24 +1,19 @@
 package com.example.birchbark.ui.owner
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,23 +26,53 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.birchbark.model.Campsite
 import com.example.birchbark.model.CampsiteRepository
+import com.example.birchbark.ui.theme.BirchBarkColors
+import com.example.birchbark.ui.theme.CampsiteCard
+import com.example.birchbark.ui.theme.EmptyState
+import com.example.birchbark.ui.theme.ScreenTitle
+import com.example.birchbark.ui.theme.birchBarkButtonColors
+
+// See #112 in LLM.md
 
 /**
  * US 02.03.01 View my campsites. The owner's "Your Campsites" page from the
  * Owner Home mockup. Shows the campsites they registered as cards they can
  * swipe through, and tapping one opens its details. Also has a button to
- * register a new campsite (US 02.01.01).
+ * register a new campsite (US 02.01.01), a Lottery Invites button for
+ * invites from other owners (US 02.04.08), and a Sent Notifications button
+ * (US 02.10.02).
  *
  * MyCampsitesScreen loads the campsites from Firestore, and MyCampsitesList
  * just draws whatever list it's given. That way the intent tests can give it
  * fake campsites without needing Firestore.
  *
- * Outstanding issues. The cards don't show a picture, rating or lottery status
- * yet like the mockup does, those need image upload, ratings and the lottery
- * link. The mockup has register in a bottom bar, for now it's a button since
- * there's no bottom bar yet. The ownerId comes from the dev login for now
- * until device ID (US 01.09.01) is done.
+ * Bookings, Messages and Sent notifications are in the owner's bottom bar
+ * ([OwnerCampsitesApp]); this screen keeps Register, Lottery invites and Sent
+ * notifications at the top.
  */
+
+/**
+ * Preserves the existing navigation callbacks for callers outside the Message Center.
+ **/
+@Composable
+fun MyCampsitesScreen(
+    ownerId: String,
+    onCampsiteClick: (Campsite) -> Unit,
+    onRegisterClick: () -> Unit = {},
+    onReservationsClick: () -> Unit = {},
+    onInvitesClick: () -> Unit = {},
+    onSentClick: () -> Unit = {}
+) {
+    MyCampsitesScreen(
+        ownerId = ownerId,
+        onCampsiteClick = onCampsiteClick,
+        onRegisterClick = onRegisterClick,
+        onReservationsClick = onReservationsClick,
+        onInvitesClick = onInvitesClick,
+        onSentClick = onSentClick,
+        onMessagesClick = {}
+    )
+}
 
 /**
  * Loads the owner's campsites and shows them.
@@ -55,12 +80,20 @@ import com.example.birchbark.model.CampsiteRepository
  * @param ownerId the owner's ID, used to only load the campsites they registered.
  * @param onCampsiteClick called with the campsite the owner tapped.
  * @param onRegisterClick called when the owner taps Register a Campsite.
+ * @param onReservationsClick called when the owner taps My Reservations (US 02.07.01).
+ * @param onInvitesClick called when the owner taps Lottery Invites (US 02.04.08).
+ * @param onMessagesClick opens the reservation Message Center (US 02.12.01).
+ * @param onSentClick called when the owner taps Sent Notifications (US 02.10.02).
  */
 @Composable
 fun MyCampsitesScreen(
+    onMessagesClick: () -> Unit,
     ownerId: String,
     onCampsiteClick: (Campsite) -> Unit,
-    onRegisterClick: () -> Unit = {}
+    onRegisterClick: () -> Unit = {},
+    onReservationsClick: () -> Unit = {},
+    onInvitesClick: () -> Unit = {},
+    onSentClick: () -> Unit = {}
 ) {
     val repository = remember { CampsiteRepository() }
     var myCampsites by remember { mutableStateOf<List<Campsite>?>(null) }
@@ -84,82 +117,112 @@ fun MyCampsitesScreen(
 
     if (error != null) {
         Box(
-            modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp),
+            modifier = Modifier.fillMaxSize().padding(16.dp),
             contentAlignment = Alignment.Center
         ) {
-            Text(error)
+            Text(error, color = BirchBarkColors.Cream)
         }
     } else if (list == null) {
         //still loading
         Box(
-            modifier = Modifier.fillMaxSize().safeDrawingPadding(),
+            modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
-            CircularProgressIndicator()
+            CircularProgressIndicator(color = BirchBarkColors.Gold)
         }
     } else {
         MyCampsitesList(
             campsites = list,
             onCampsiteClick = onCampsiteClick,
-            onRegisterClick = onRegisterClick
+            onRegisterClick = onRegisterClick,
+            onReservationsClick = onReservationsClick,
+            onInvitesClick = onInvitesClick,
+            onSentClick = onSentClick,
+            onMessagesClick = onMessagesClick
         )
     }
 }
 
 /**
- * Draws the owner's campsites as cards that swipe left and right, like the
- * mockup. Each one shows at least the name and location. If the list is empty
- * it shows a message telling the owner to register one.
- *
- * @param campsites the campsites to show.
- * @param onCampsiteClick called with the campsite the owner tapped.
- * @param onRegisterClick called when the owner taps Register a Campsite.
- */
+ * Preserves the existing navigation callbacks for callers outside the Message Center.
+ **/
 @Composable
 fun MyCampsitesList(
     campsites: List<Campsite>,
     onCampsiteClick: (Campsite) -> Unit,
-    onRegisterClick: () -> Unit = {}
+    onRegisterClick: () -> Unit = {},
+    onReservationsClick: () -> Unit = {},
+    onInvitesClick: () -> Unit = {},
+    onSentClick: () -> Unit = {}
 ) {
-    Column(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)) {
-        Text("Your Campsites", style = MaterialTheme.typography.headlineSmall)
-        Spacer(modifier = Modifier.height(8.dp))
-        OutlinedButton(
-            onClick = onRegisterClick,
-            modifier = Modifier.testTag("registerButton")
+    MyCampsitesList(
+        campsites = campsites,
+        onCampsiteClick = onCampsiteClick,
+        onRegisterClick = onRegisterClick,
+        onReservationsClick = onReservationsClick,
+        onInvitesClick = onInvitesClick,
+        onSentClick = onSentClick,
+        onMessagesClick = {}
+    )
+}
+
+/**
+ * Draws the owner's campsites as photo cards (the same card the entrant and
+ * admin lists use), with Register at the top. If the list is empty it shows
+ * a message telling the owner to register one.
+ * The owner opens lottery invitations and notification history from the header bell.
+ *
+ * @param campsites the campsites to show.
+ * @param onCampsiteClick called with the campsite the owner tapped.
+ * @param onRegisterClick called when the owner taps Register a Campsite.
+ * @param onReservationsClick called when the owner taps My Reservations (US 02.07.01).
+ * @param onInvitesClick called when the owner taps Lottery Invites (US 02.04.08).
+ * @param onMessagesClick opens the reservation Message Center (US 02.12.01).
+ * @param onSentClick called when the owner taps Sent Notifications (US 02.10.02).
+ */
+@Composable
+fun MyCampsitesList(
+    onMessagesClick: () -> Unit,
+    campsites: List<Campsite>,
+    onCampsiteClick: (Campsite) -> Unit,
+    onRegisterClick: () -> Unit = {},
+    onReservationsClick: () -> Unit = {},
+    onInvitesClick: () -> Unit = {},
+    onSentClick: () -> Unit = {}
+) {
+    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
+        //title with Register on the right, like the admin screens' title rows
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Register a Campsite")
+            ScreenTitle("Your Campsites", modifier = Modifier.weight(1f))
+            Button(
+                onClick = onRegisterClick,
+                colors = birchBarkButtonColors(),
+                modifier = Modifier.testTag("registerButton")
+            ) {
+                Text("+ Register")
+            }
         }
-        Spacer(modifier = Modifier.height(16.dp))
 
         if (campsites.isEmpty()) {
-            Text(
-                "You haven't registered any campsites yet. Register one to see it here.",
-                modifier = Modifier.testTag("emptyMessage")
+            EmptyState(
+                title = "No campsites yet",
+                hint = "Tap + Register to add your first campsite.",
+                modifier = Modifier.fillMaxWidth().testTag("emptyMessage")
             )
         } else {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(campsites) { campsite ->
-                    Card(
-                        modifier = Modifier
-                            .width(280.dp)
-                            .clickable { onCampsiteClick(campsite) }
-                            .testTag("campsiteCard")
-                    ) {
-                        Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-                            Text(campsite.name, style = MaterialTheme.typography.titleLarge)
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(campsite.location, style = MaterialTheme.typography.bodyMedium)
-                            Spacer(modifier = Modifier.height(16.dp))
-                            //button to view campsite details, like the arrow button in the mockup
-                            Button(
-                                onClick = { onCampsiteClick(campsite) },
-                                modifier = Modifier.align(Alignment.End)
-                            ) {
-                                Text("View details")
-                            }
-                        }
-                    }
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+                contentPadding = PaddingValues(vertical = 8.dp)
+            ) {
+                items(campsites, key = { it.id }) { campsite ->
+                    CampsiteCard(
+                        campsite = campsite,
+                        onClick = { onCampsiteClick(campsite) },
+                        modifier = Modifier.testTag("campsiteCard")
+                    )
                 }
             }
         }

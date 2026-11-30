@@ -1,9 +1,16 @@
 package com.example.birchbark
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.ui.platform.testTag
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
 import androidx.compose.runtime.LaunchedEffect
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -44,22 +52,42 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.birchbark.ui.theme.BirchBarkTheme
+import com.example.birchbark.ui.theme.GlyphIcon
+import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.painterResource
 
-//Displays user profiles loaded from the Firestore `users` collection.
-//Loads campsites from `campsites` and matches each campsite's `ownerId`
-//to a user document ID. Shows loading and error messages, lets the admin
-//filter and sort profiles, and opens a profile's details when its card is tapped.
-//This composable has no parameters because it loads its information from Firebase.
-//It also keeps the current filters, selected profile, and dialog state while it is shown.
+/**
+ * Displays user profiles from the Firestore `users` collection and lets an admin
+ * browse, filter, sort, inspect, remove profiles, and block policy-violating owners
+ * (US 03.02.01, US 03.05.01, US 03.07.01).
+ *
+ * Loads campsites from `campsites` to match each campsite's `ownerId` to a user
+ * document ID, and matches profile photos from uploaded image records by `ownerId`
+ * (falling back to initials when no photo is available).
+ * The card reads photobytes from users/{fid}.profileImage, byteMap and decode was removed as it
+ * was redundant.
+ */
 @Composable
 fun AdminProfilesScreen() {
     // This holds the profile that the admin picked to delete.
     var profileToDelete by remember {
         mutableStateOf<ProfilePreview?>(null)
     }
+    // Holds the owner selected for blocking and removal.
+    var profileToBlock by remember {
+        mutableStateOf<ProfilePreview?>(null)
+    }
+    // Displays errors from the owner-blocking operation.
+    var blockError by remember { mutableStateOf<String?>(null) }
+    // Prevents duplicate block requests while one is running.
+    var isBlocking by remember { mutableStateOf(false) }
     // This is used to show an error if Firebase cannot delete the profile.
     var deleteError by remember { mutableStateOf<String?>(null) }
     var profiles by remember { mutableStateOf(emptyList<ProfilePreview>()) }
@@ -104,16 +132,21 @@ fun AdminProfilesScreen() {
 
                             ProfilePreview(
                                 userId = user.id,
+                                authUid = user.getString("authUid").orEmpty(),
                                 name = listOfNotNull(
                                     user.getString("firstName"),
                                     user.getString("lastName")
                                 ).joinToString(" ").ifBlank { "Unnamed user" },
                                 email = user.getString("email") ?: "",
                                 phone = user.getString("phoneNumber") ?: "",
+                                imageData = user.getBlob("profileImage")?.toBytes(),
                                 role = roles.joinToString(", ").ifBlank { "Unknown" },
                                 campsite = ownedCampsite?.first ?: "",
-                                area = ownedCampsite?.second ?: "") }
-                        isLoading = false }
+                                area = ownedCampsite?.second ?: ""
+                            )
+                        }
+                        isLoading = false
+                    }
                     .addOnFailureListener { error ->
                         loadError = error.localizedMessage ?: "Could not load profiles."
                         isLoading = false } }
@@ -170,7 +203,11 @@ fun AdminProfilesScreen() {
             TextButton(onClick = {
                 draftFilters = appliedFilters
                 showFilters = true
-            }) { Text("Filter", color = ProfileGold) } }
+            }) { Icon(
+                painter = painterResource(R.drawable.ic_filter_tune),
+                contentDescription = "Filter profiles",
+                tint = ProfileGold
+            ) } }
 
             if (isLoading) {
                 Text("Loading profiles...", color = ProfileCream)
@@ -183,19 +220,12 @@ fun AdminProfilesScreen() {
                     modifier = Modifier.padding(20.dp)
                 )
             }
-            else {
-                LazyRow(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    contentPadding = PaddingValues(
-                        horizontal = 20.dp,
-                        vertical = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    items(sortedProfiles) { profile ->
-                        ProfileCard(profile) {
-                            selectedProfile = profile } } } } } }
+            else {AdminProfileBrowseContent(
+                profiles = sortedProfiles,
+                onProfileSelected = { selectedProfile = it }
+            )
+               }}}
+
 
     // Shows the filter dialog while the admin is choosing profile filters.
     if (showFilters) {
@@ -265,7 +295,21 @@ fun AdminProfilesScreen() {
                 Text("Phone: ${profile.phone}", color = ProfileCream)
                 Text("Role: ${profile.role}", color = ProfileCream)
                 Text("Campsite: ${profile.campsite}", color = ProfileCream)
-                Text("Area: ${profile.area}", color = ProfileCream) } },
+                Text("Area: ${profile.area}", color = ProfileCream)
+
+                // Only owners can be blocked through this action.
+                if (profile.role.split(",").any {
+                        it.trim().equals("owner", ignoreCase = true)
+                    }) {
+                    TextButton(onClick = {
+                        selectedProfile = null
+                        profileToBlock = profile
+                        blockError = null
+                    }) {
+                        Text("Block owner and remove profile", color = ProfileGold)
+                    }
+                }
+            } },
 
             dismissButton = {
                 TextButton(onClick = {
@@ -277,60 +321,114 @@ fun AdminProfilesScreen() {
             confirmButton = {
                 TextButton(onClick = { selectedProfile = null }) {
                     Text("Close", color = ProfileGold) } }) }
-    // This dialog asks one more time before deleting the profile from Firebase.
-    // profile is the profile selected in the details dialog for removal.
-    profileToDelete?.let { profile ->
+    // Confirms blocking the owner and removing their profile and related data.
+    profileToBlock?.let { profile ->
         AlertDialog(
             onDismissRequest = {
-                profileToDelete = null
-                deleteError = null },
+                if (!isBlocking) {
+                    profileToBlock = null
+                    blockError = null
+                }
+            },
             containerColor = ProfileCardColor,
-            title = {
-                Text("Delete profile?", color = ProfileCream) },
+            title = { Text("Block owner?", color = ProfileCream) },
             text = {
-                Column {
-                    Text("Delete ${profile.name} from the profiles?",
-                        color = ProfileCream)
-                    // If Firebase gives an error, it shows up here.
-                    deleteError?.let { error ->
-                        Text(error, color = ProfileCream) } } },
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "Block ${profile.name} and remove their profile?",
+                        color = ProfileCream
+                    )
+                    blockError?.let { error ->
+                        Text(error, color = ProfileCream)
+                    }
+                }
+            },
             confirmButton = {
                 TextButton(
+                    enabled = !isBlocking,
                     onClick = {
-                        // Deletes the user's document from the Firestore users collection.
-                        Firebase.firestore
-                            .collection("users")
-                            .document(profile.userId)
-                            .delete()
-                            .addOnSuccessListener {
-                                // The profile disappears from the screen after Firebase says it worked.
+                        if (profile.authUid.isBlank()) {
+                            blockError = "This profile has no authUid in Firestore."
+                            return@TextButton
+                        }
+
+                        isBlocking = true
+                        blockError = null
+                        ViolatingOwnerRepository().blockOwnerAndRemoveProfile(
+                            fid = profile.userId,
+                            onSuccess = {
                                 profiles = profiles.filterNot {
                                     it.userId == profile.userId
                                 }
-                                profileToDelete = null
-                                deleteError = null
+                                isBlocking = false
+                                profileToBlock = null
+                            },
+                            onError = { error ->
+                                isBlocking = false
+                                blockError = error.localizedMessage
+                                    ?: "Could not block this owner."
                             }
-                            .addOnFailureListener { error ->
-                                // Keeps the dialog open and shows the error if the delete fails.
-                                deleteError =
-                                    error.localizedMessage ?: "Could not delete profile." } }) {
-                    Text("Delete", color = ProfileGold) } },
+                        )
+                    }
+                ) {
+                    Text(
+                        if (isBlocking) "Blocking..." else "Block owner",
+                        color = ProfileGold
+                    )
+                }
+            },
             dismissButton = {
                 TextButton(
+                    enabled = !isBlocking,
                     onClick = {
-                        // Cancel closes the dialog and does not delete the profile.
+                        profileToBlock = null
+                        blockError = null
+                    }
+                ) {
+                    Text("Cancel", color = ProfileCream)
+                }
+            }
+        )
+    }
+
+    // This dialog asks one more time before deleting the profile from Firebase.
+    // profile is the profile selected in the details dialog for removal.
+    profileToDelete?.let { profile ->
+        AdminProfileDeleteConfirmationDialog(
+            profileName = profile.name,
+            deleteError = deleteError,
+            onCancel = {
+                profileToDelete = null
+                deleteError = null
+            },
+            onDelete = {
+                Firebase.firestore
+                    .collection("users")
+                    .document(profile.userId)
+                    .delete()
+                    .addOnSuccessListener {
+                        profiles = profiles.filterNot {
+                            it.userId == profile.userId
+                        }
                         profileToDelete = null
-                        deleteError = null }) {
-                    Text("Cancel", color = ProfileCream) } }) }
+                        deleteError = null
+                    }
+                    .addOnFailureListener { error ->
+                        deleteError =
+                            error.localizedMessage ?: "Could not delete profile."
+                    }
+            }
+        )
+    }}
 
-}
-
-//Displays a read-only dropdown field for choosing a profile filter.
-// label is the text shown above the field.
-// value is the option currently selected and displayed in the field.
-// options is the list of choices that appears when the field is tapped.
-// onSelect is called with the chosen option so the caller can update its filter.
-// The function returns a dropdown field and menu as part of the Compose UI.
+/**
+ * Displays a read-only dropdown field for choosing a profile filter or sort option.
+ *
+ * @param label Text shown above the field.
+ * @param value Option currently selected and displayed in the field.
+ * @param options List of choices shown when the field is tapped.
+ * @param onSelect Callback invoked with the chosen option so the caller can update its filter.
+ */
 @Composable
 private fun ProfileFilterDropdown(
     label: String,
@@ -349,7 +447,7 @@ private fun ProfileFilterDropdown(
             readOnly = true,
             label = { Text(label) },
             trailingIcon = {
-                Text("⌄", color = ProfileCream)
+                GlyphIcon("⌄", color = ProfileCream)
             },
             colors = OutlinedTextFieldDefaults.colors(
                 focusedTextColor = ProfileCream,
@@ -379,10 +477,15 @@ private fun ProfileFilterDropdown(
                     onSelect(option)
                     expanded = false }) } } } }
 
-//Displays a profile's initials and name on a card.
-// profile contains the information displayed on this card.
-// onDetailsClick is called when the details button is tapped.
-// The function returns the card UI; the selected profile is handled by its caller.
+/**
+ * Displays a profile card with the user's uploaded photo (or initials fallback),
+ * display name, and an action button to inspect profile details (US 03.05.01).
+ *
+ * See prompt #079 in LLM.md for the photo loading and fallback behavior.
+ *
+ * @param profile Profile information and optional Base64 photo data.
+ * @param onDetailsClick Callback invoked when the admin opens the profile details dialog.
+ */
 @Composable
 private fun ProfileCard(
     profile: ProfilePreview,
@@ -397,50 +500,106 @@ private fun ProfileCard(
         contentAlignment = Alignment.Center) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(
-                modifier = Modifier
-                    .size(110.dp)
-                    .background(ProfileCream, CircleShape),
-                contentAlignment = Alignment.Center)
+                      val profileBitmap = remember(profile.imageData) {
+            profile.imageData?.let { bytes ->
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+            }
+        }
+            // a soft gold halo frames both the profile photo and the initials fallback. as seen in
+            // mockup
+            val avatarModifier = Modifier.size(110.dp).drawBehind {
+                val edge = size.minDimension / 2f
+                val radius = edge + 45.dp.toPx()
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        0f to ProfileGold.copy(alpha = 0.45f),
+                        (edge / radius) to ProfileGold.copy(alpha = 0.45f),
+                        1f to ProfileGold.copy(alpha = 0f),
+                        center = center,
+                        radius = radius
+                    ),
+                    radius = radius
+                )
+            }
 
-            {
-                Text(
-                    text = profile.name
-                        .split(" ")
-                        .mapNotNull { it.firstOrNull() }
-                        .joinToString(""),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = ProfileBackground) }
+            if (profileBitmap != null) {
+                Image(
+                    bitmap = profileBitmap.asImageBitmap(),
+                    contentDescription = "Profile photo of ${profile.name}",
+                    modifier = avatarModifier.clip(CircleShape),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                Box(
+                    modifier = avatarModifier.background(ProfileCream, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = profile.name
+                            .split(" ")
+                            .mapNotNull { it.firstOrNull() }
+                            .joinToString(""),
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = ProfileBackground
+                    )
+                }
+            }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(36.dp))
 
             Text(
                 text = profile.name,
                 style = MaterialTheme.typography.titleLarge,
                 color = ProfileCream)
 
+            val detailsInteraction = remember { MutableInteractionSource() }
+            val detailsPressed by detailsInteraction.collectIsPressedAsState()
+
             Button(
                 onClick = onDetailsClick,
-                modifier = Modifier.padding(top = 24.dp),
+                interactionSource = detailsInteraction,
+                modifier = Modifier.padding(top = 24.dp).width(48.dp).height(28.dp).testTag("admin-profile-details-${profile.userId}"),
+                contentPadding = PaddingValues(0.dp),
+
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = ProfileGold,
-                    contentColor = ProfileBackground))
-            { Text("→") } } } } }
-//Holds the profile details used by the admin profiles screen.
-// userId is the Firestore document ID used to identify this user.
-// name, email, and phone are the user's contact details shown to the admin.
-// role is the user's role or roles; campsite and area describe an owned campsite.
-private data class ProfilePreview(
+                    containerColor = if (detailsPressed) ProfileGold else ProfileBackground.copy(alpha = 0.75f),
+                    contentColor = if (detailsPressed) Color.Black else ProfileGold
+                )
+            ) { GlyphIcon("→", modifier = Modifier.offset(y = (-6).dp)) } } } } }
+
+/**
+ * Holds UI-ready profile details displayed on the admin profiles screen.
+ *
+ * @property userId Firestore document ID used to identify this user.
+ * @property authUid Firebase Authentication UID associated with the user.
+ * @property name Full display name shown on the card and details dialog.
+ * @property email Contact email address shown in the details dialog.
+ * @property phone Contact phone number shown in the details dialog.
+ * @property role Comma-separated role(s) assigned to the user.
+ * @property campsite Name of the campsite owned by this user, if any.
+ * @property area Location/area of the owned campsite, if any.
+ * @property imageData saved profile photo bytes, or null when no photo is set.
+ */
+internal data class ProfilePreview(
     val userId: String,
+    val authUid: String,
     val name: String,
     val email: String,
     val phone: String,
     val role: String,
     val campsite: String,
-    val area: String
+    val area: String,
+    val imageData: ByteArray? = null
 )
-//Holds the current campsite, area, and sorting choices for the profiles list.
-// The default values mean no campsite or area filter is applied.
+
+/**
+ * Holds the active or draft campsite, area, and sorting choices for the profiles list.
+ *
+ * @property campsite Selected campsite filter, or `"All campsites"` for no restriction.
+ * @property area Selected area filter, or `"All areas"` for no restriction.
+ * @property sortBy Field used to sort profiles (`"First name"` or `"Last name"`).
+ * @property sortOrder Sort direction (`"A–Z"` or `"Z–A"`).
+ */
 private data class ProfileFilters(
     val campsite: String = "All campsites",
     val area: String = "All areas",
@@ -459,3 +618,76 @@ private val ProfileCream = Color(0xFFFFFBF5)
 @Composable
 private fun AdminProfilesScreenPreview() {
     BirchBarkTheme { AdminProfilesScreen() } }
+/**
+ * Shows the confirmation dialog before an admin deletes a profile.
+ *
+ * @param profileName name shown in the confirmation message.
+ * @param deleteError optional error shown if deletion fails.
+ * @param onDelete called when the admin confirms deletion.
+ * @param onCancel called when the admin cancels or dismisses the dialog.
+ */
+@Composable
+internal fun AdminProfileDeleteConfirmationDialog(
+    profileName: String,
+    deleteError: String? = null,
+    onDelete: () -> Unit,
+    onCancel: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onCancel,
+        containerColor = ProfileCardColor,
+        title = { Text("Delete profile?", color = ProfileCream) },
+        text = {
+            Column {
+                Text("Delete $profileName from the profiles?", color = ProfileCream)
+                deleteError?.let { Text(it, color = ProfileCream) }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                modifier = Modifier.testTag("admin-profile-delete-confirm"),
+                onClick = onDelete
+            ) {
+                Text("Delete", color = ProfileGold)
+            }
+        },
+        dismissButton = {
+            TextButton(
+                modifier = Modifier.testTag("admin-profile-delete-cancel"),
+                onClick = onCancel
+            ) {
+                Text("Cancel", color = ProfileCream)
+            }
+        }
+    )
+}
+/**
+ * Displays profile cards for admin browsing without loading profiles from Firebase.
+ *
+ * @param profiles profiles to display.
+ * @param onProfileSelected called when the admin opens a profile's details.
+ */
+@Composable
+internal fun ColumnScope.AdminProfileBrowseContent(
+    profiles: List<ProfilePreview>,
+    onProfileSelected: (ProfilePreview) -> Unit
+) {
+    LazyRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .weight(1f),
+        contentPadding = PaddingValues(
+            horizontal = 20.dp,
+            vertical = 12.dp
+        ),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        items(profiles) { profile ->
+            ProfileCard(profile) {
+                onProfileSelected(profile)
+            }
+        }
+
+      }
+    }

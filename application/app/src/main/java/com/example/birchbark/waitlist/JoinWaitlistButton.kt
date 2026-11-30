@@ -8,6 +8,8 @@ import androidx.compose.runtime.*
 import com.example.birchbark.model.WaitlistRepository
 import com.google.firebase.installations.FirebaseInstallations
 /**
+ * US 01.02.01 and US 01.02.02
+ *
  * Displays a join or leave button based on the user's waitlist membership.
  *
  * Checks membership in Firestore using the device's Firebase Installation ID.
@@ -148,8 +150,8 @@ fun JoinWaitlistButton(lotteryId: String) {
                 Text(
                     when {
                         working -> "Please wait..."
-                        isJoined == true -> "Leave Waitlist"
-                        else -> "Join Waitlist"
+                        isJoined == true -> "Leave Lottery"
+                        else -> "Join Lottery"
                     }
                 )
             }

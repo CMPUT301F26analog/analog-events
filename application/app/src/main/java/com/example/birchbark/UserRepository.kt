@@ -74,6 +74,17 @@ class UserRepository(
         listener = null
     }
 
+    /**
+     * Formats ten phone digits as (XXX) XXX-XXXX and preserves invalid characters for validation.
+     **/
+    fun formatPhoneNumber(input: String): String {
+        val digits = input.filterNot { it.isWhitespace() || it in "()-" }
+        return digits.replace(
+            Regex("""^([0-9]{3})([0-9]{3})([0-9]{4})$"""),
+            "($1) $2-$3"
+        )
+    }
+
     /** Returns [profile] with leading/trailing spaces removed and inner whitespace taken care of,
      * including blank spaces and newlines. Strings are formatted as required. Concatenation is
      * resolved. See [6] and [7] in References.md, used to help understand the documentation.
@@ -85,7 +96,7 @@ class UserRepository(
         lastName = profile.lastName.replace(Regex("\\s+"), " ").trim(),
         firstName = profile.firstName.replace(Regex("\\s+"), " ").trim(),
         email = profile.email.trim().lowercase(),
-        phoneNumber = profile.phoneNumber.replace(Regex("\\s+"), " ").trim(),
+        phoneNumber = formatPhoneNumber(profile.phoneNumber),
         userName = profile.userName.replace(Regex("\\s+"), " ").trim(),
         roles = profile.roles.map { it.trim().lowercase() } // [7] in References.md
     )
@@ -104,8 +115,8 @@ class UserRepository(
             return "That email address doesn't look right."
         }
         // Phone number should look like generally have minimum 3 (area code) & check [8] in References.md
-        if (profile.phoneNumber.isBlank() || profile.phoneNumber.count { it.isDigit() } !in 3..15) {
-            return "That phone number doesn't look right."
+        if (!profile.phoneNumber.matches(Regex("""\([0-9]{3}\) [0-9]{3}-[0-9]{4}"""))) {
+            return "Enter a 10-digit phone number, tha can be separated only by '-' or '()'"
         }
         for (role in profile.roles){
             if ((role != "entrant") && (role != "admin") && (role != "owner")) {
@@ -197,7 +208,7 @@ class UserRepository(
     }
 
     /**
-     * Updates name, email, and phone number of an existing profile. Role is not changed here.
+     * US 01.07.03: Updates name, email, and phone number of an existing profile. Role is not changed here.
      * Uses similar structure as [addProfile] and [startListening] functions for help. See [9]
      * in References.md, used for documentation.
      */
@@ -258,8 +269,13 @@ class UserRepository(
     }
 
     /**
-     * Deletes the profile document. Uses similar structure as [addProfile]
+     * US 01.08.01: Deletes the profile document. Uses similar structure as [addProfile]
      * and [startListening] functions for help. See [11] in References.md, used for documentation.
+     *
+     * @param fid the profile document ID.
+     * @param authUid the Firebase Authentication UID of the signed-in user.
+     * @param onSuccess called when the deletion succeeds.
+     * @param onFailure receives identity validation or deletion errors.
      */
     fun removeProfile(
         fid: String,

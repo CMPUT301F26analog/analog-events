@@ -14,6 +14,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
+/**
+ * US 01.01.06, US 01.02.01 and US 01.02.02: Compose tests for the campsite lottery section.
+ * Verifies whether the join action appears for each lottery status using a fake
+ * button composable, without reading or changing Firestore membership.
+ */
 @RunWith(AndroidJUnit4::class)
 class EntrantWaitlistSectionTest {
 
@@ -22,6 +27,9 @@ class EntrantWaitlistSectionTest {
 
     private val now = 10_000L
 
+    /**
+     * Builds a test lottery with a configurable ID, registration window and draw status.
+     */
     private fun lottery(
         id: String = "lottery1",
         start: Long = 9_000L,
@@ -34,6 +42,9 @@ class EntrantWaitlistSectionTest {
         drawn = drawn
     )
 
+    /**
+     * Renders the lottery section with a fake join action and fixed current time.
+     */
     private fun showSection(lottery: Lottery?) {
         composeRule.setContent {
             EntrantWaitlistSection(
@@ -49,6 +60,9 @@ class EntrantWaitlistSectionTest {
         }
     }
 
+    /**
+     * Checks that an open lottery displays its join action.
+     */
     @Test
     fun openLottery_showsJoinAction() {
         showSection(lottery())
@@ -57,6 +71,9 @@ class EntrantWaitlistSectionTest {
             .assertIsDisplayed()
     }
 
+    /**
+     * Checks that a campsite without a lottery does not show the join action.
+     */
     @Test
     fun noLottery_hidesJoinAction() {
         showSection(null)
@@ -65,6 +82,9 @@ class EntrantWaitlistSectionTest {
             .assertDoesNotExist()
     }
 
+    /**
+     * Checks that a lottery not yet open hides its join action.
+     */
     @Test
     fun scheduledLottery_hidesJoinAction() {
         showSection(lottery(start = 12_000L, end = 15_000L))
@@ -73,6 +93,9 @@ class EntrantWaitlistSectionTest {
             .assertDoesNotExist()
     }
 
+    /**
+     * Checks that an expired registration window hides the join action.
+     */
     @Test
     fun closedLottery_hidesJoinAction() {
         showSection(lottery(start = 5_000L, end = 9_000L))
@@ -81,6 +104,9 @@ class EntrantWaitlistSectionTest {
             .assertDoesNotExist()
     }
 
+    /**
+     * Checks that a completed draw hides the join action.
+     */
     @Test
     fun drawnLottery_hidesJoinAction() {
         showSection(lottery(drawn = true))
@@ -89,6 +115,9 @@ class EntrantWaitlistSectionTest {
             .assertDoesNotExist()
     }
 
+    /**
+     * Checks that a lottery without a valid ID cannot be joined.
+     */
     @Test
     fun blankLotteryId_hidesJoinAction() {
         showSection(lottery(id = ""))

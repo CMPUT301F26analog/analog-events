@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <style name="BirchBarkSplashBase" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#213535</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/birchbark_splash_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.BirchBark</item>
+    </style>
 
+    <style name="BirchBarkSplash" parent="BirchBarkSplashBase" />
     <style name="Theme.BirchBark" parent="android:Theme.Material.Light.NoActionBar" />
 </resources>

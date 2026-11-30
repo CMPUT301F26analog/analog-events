@@ -6,7 +6,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.birchbark.model.Campsite
-import com.example.birchbark.ui.screens.CampsiteSummary
+import com.example.birchbark.ui.entrant.CampsiteSummary
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -61,16 +61,6 @@ class CampsiteSummaryTest {
             CampsiteSummary(campsite = whistlers.copy(ratingTotal = 0, ratingCount = 0), onClick = {})
         }
         composeRule.onNodeWithText("No ratings").assertIsDisplayed()
-    }
-
-    @Test
-    fun summary_viewButtonOpensIt() {
-        var clicks = 0
-        composeRule.setContent {
-            CampsiteSummary(campsite = whistlers, onClick = { clicks++ })
-        }
-        composeRule.onNodeWithText("View").performClick()
-        assertEquals(1, clicks)
     }
 
     @Test

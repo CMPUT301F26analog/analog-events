@@ -154,4 +154,24 @@ class CampsiteFilterTest {
         //Whistlers is in Jasper with a 4.5 rating but only fits 6
         assertEquals(listOf<Campsite>(), CampsiteFilter.apply(all, filters))
     }
+
+    @Test
+    fun activeLotteryOnly_matchesOpenLottery() {
+        val openNow = Time.startOfDay(LocalDate.of(2026, 11, 15))
+        val filters = EntrantFilters(activeLotteryOnly = true)
+        assertEquals(
+            listOf(whistlers),
+            CampsiteFilter.apply(all, filters, listOf(whistlersLottery), now = openNow)
+        )
+    }
+
+    @Test
+    fun activeLotteryOnly_excludesClosedOrDrawnLottery() {
+        val afterClose = Time.startOfDay(LocalDate.of(2026, 11, 22))
+        val filters = EntrantFilters(activeLotteryOnly = true)
+        assertEquals(
+            emptyList<Campsite>(),
+            CampsiteFilter.apply(all, filters, listOf(whistlersLottery), now = afterClose)
+        )
+    }
 }

@@ -13,12 +13,19 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
+/**
+ * US 01.08.01: Compose tests for the profile deletion confirmation controls.
+ * Uses a callback to check whether deletion was requested, without deleting a real profile.
+ */
 @RunWith(AndroidJUnit4::class)
 class DeleteProfileSectionTest {
 
     @get:Rule
     val rule = createComposeRule()
 
+    /**
+     * Checks that the delete-profile button is visible.
+     */
     @Test
     fun deleteButtonIsDisplayed() {
         rule.setContent {
@@ -32,6 +39,9 @@ class DeleteProfileSectionTest {
             .assertIsDisplayed()
     }
 
+    /**
+     * Checks that the confirmation dialog is initially hidden.
+     */
     @Test
     fun confirmationIsNotShownInitially() {
         rule.setContent {
@@ -45,6 +55,9 @@ class DeleteProfileSectionTest {
             .assertDoesNotExist()
     }
 
+    /**
+     * Checks that dismissing confirmation does not call the deletion callback.
+     */
     @Test
     fun cancellingDoesNotTriggerDeletion() {
         var calls = 0
@@ -68,6 +81,9 @@ class DeleteProfileSectionTest {
             .assertDoesNotExist()
     }
 
+    /**
+     * Checks that confirming calls the deletion callback exactly once.
+     */
     @Test
     fun confirmingTriggersDeletionOnce() {
         var calls = 0
@@ -88,6 +104,9 @@ class DeleteProfileSectionTest {
         assertEquals(1, calls)
     }
 
+    /**
+     * Checks that the delete action is disabled while deletion is in progress.
+     */
     @Test
     fun buttonDisabledDuringDeletion() {
         rule.setContent {

@@ -11,14 +11,29 @@ import androidx.compose.ui.unit.dp
 import com.example.birchbark.UserProfile
 import com.example.birchbark.UserRepository
 import com.example.birchbark.model.ProfileDeletionCoordinator
+import com.example.birchbark.ui.theme.ScreenBackButton
 import com.example.birchbark.ui.theme.birchBarkButtonColors
 import com.example.birchbark.ui.theme.birchBarkFieldColors
 import com.google.firebase.installations.FirebaseInstallations
+import com.google.firebase.firestore.Blob
 
+/**
+ * Loads the signed-in entrant's profile from Firestore and displays the profile
+ * management screen (US 01.07.03, US 01.08.01, US 01.08.02).
+ *
+ * Allows the entrant to update their profile photo via [ProfilePhotoEditor], edit
+ * their personal details via [EditProfileForm] with validation through [UserRepository],
+ * or permanently delete their account and waitlist memberships via [ProfileDeletionCoordinator].
+ *
+ * @param onBack Callback invoked when the user taps the "Back" button.
+ * @param onDeleted Callback invoked after the user's profile is deleted.
+ * @param onProfileUpdated Callback invoked with the updated [UserProfile] after saving changes or updating the photo.
+ */
 @Composable
 fun EditProfileScreen(
     onBack: () -> Unit,
-    onDeleted: () -> Unit = {}
+    onDeleted: () -> Unit = {},
+    onProfileUpdated: (UserProfile) -> Unit = {}
 ) {
     val repository = remember { UserRepository() }
     val deletionCoordinator = remember {
@@ -75,12 +90,7 @@ fun EditProfileScreen(
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        TextButton(
-            onClick = onBack,
-            enabled = !saving && !deleting
-        ) {
-            Text("Back")
-        }
+        ScreenBackButton(onBack = onBack, enabled = !saving && !deleting)
 
         Text(
             text = "Edit Profile",
@@ -98,6 +108,21 @@ fun EditProfileScreen(
 
             else -> {
                 val currentProfile = profile!!
+
+                val photo = remember(currentProfile.profileImage) { currentProfile.profileImage?.toBytes() }
+
+                ProfilePhotoEditor(
+                    fid = currentProfile.fid,
+                    name = "${currentProfile.firstName} ${currentProfile.lastName}".trim(),
+                    imageBytes = photo,
+                    onImageChanged = { bytes ->
+                        //keep the profile in step with the saved photo, or Save Changes could write the old one back
+                        profile?.copy(profileImage = bytes?.let { Blob.fromBytes(it) })?.let {
+                            profile = it
+                            onProfileUpdated(it)       // the header and menu update from this
+                        }
+                    }
+                )
 
                 EditProfileForm(
                     profile = currentProfile,
@@ -119,6 +144,7 @@ fun EditProfileScreen(
                                     profile = cleaned
                                     saving = false
                                     message = "Profile updated successfully."
+                                    onProfileUpdated(cleaned)
                                 },
                                 onFailure = { exception ->
                                     saving = false
@@ -171,20 +197,20 @@ fun EditProfileScreen(
                 if (deleting) {
                     CircularProgressIndicator()
                 }
-
-                if (message.isNotBlank()) {
-                    Text(
-                        text = message,
-                        modifier = Modifier.testTag(
-                            "deletionStatus"
-                        )
-                    )
-                }
             }
         }
     }
 }
 
+/**
+ * Displays editable text fields for an entrant's first name, last name, email, and
+ * phone number alongside a save button and status feedback message (US 01.07.03).
+ *
+ * @param profile The current [UserProfile] used to pre-fill the input fields.
+ * @param saving True while a save or delete operation is in progress, disabling all inputs.
+ * @param message Status or validation error text displayed below the save button when non-blank.
+ * @param onSave Callback invoked with a copy of [profile] containing the edited field values.
+ */
 @Composable
 fun EditProfileForm(
     profile: UserProfile,
@@ -192,19 +218,19 @@ fun EditProfileForm(
     message: String,
     onSave: (UserProfile) -> Unit
 ) {
-    var firstName by remember(profile) {
+    var firstName by remember(profile.firstName) {
         mutableStateOf(profile.firstName)
     }
 
-    var lastName by remember(profile) {
+    var lastName by remember(profile.lastName) {
         mutableStateOf(profile.lastName)
     }
 
-    var email by remember(profile) {
+    var email by remember(profile.email) {
         mutableStateOf(profile.email)
     }
 
-    var phoneNumber by remember(profile) {
+    var phoneNumber by remember(profile.phoneNumber) {
         mutableStateOf(profile.phoneNumber)
     }
 
@@ -261,6 +287,7 @@ fun EditProfileForm(
 
         Button(
             onClick = {
+                phoneNumber = UserRepository().formatPhoneNumber(phoneNumber)
                 onSave(
                     profile.copy(
                         firstName = firstName,
@@ -278,7 +305,6 @@ fun EditProfileForm(
                 if (saving) "Saving..." else "Save Changes"
             )
         }
-
         if (message.isNotBlank()) {
             Text(
                 text = message,

@@ -3,6 +3,7 @@ package com.example.birchbark
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.gms.tasks.Tasks
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.installations.FirebaseInstallations
 import org.junit.Assert.*
@@ -40,6 +41,13 @@ class AuthenticatorTest {
             FirebaseInstallations.getInstance().id,
             15, TimeUnit.SECONDS
         )
+
+        //the users rule only lets a signed-in user read profiles, so sign in
+        //anonymously first, the same way Authenticator does (see #134 in LLM.md)
+        val auth = FirebaseAuth.getInstance()
+        if (auth.currentUser == null) {
+            Tasks.await(auth.signInAnonymously(), 15, TimeUnit.SECONDS)
+        }
 
         // Independently check the expected result
         val document = Tasks.await(
