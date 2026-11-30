@@ -38,8 +38,9 @@ fun ReservationConfirmationScreen(
     campsiteName: String,
     dates: String,
     onDone: () -> Unit,
-    modifier: Modifier = Modifier
-) {
+    modifier: Modifier = Modifier,
+    receiptActions: @Composable () -> Unit = {}
+){
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -55,6 +56,10 @@ fun ReservationConfirmationScreen(
         Text(campsiteName, style = MaterialTheme.typography.titleLarge)
         // Dates
         Text(dates)
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        receiptActions()
 
         Spacer(modifier = Modifier.height(24.dp))
 

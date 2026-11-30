@@ -74,7 +74,9 @@ fun EntrantCampsitesApp(
             .collection("lotteries")
             .get()
             .addOnSuccessListener { snapshot ->
-                lotteries = snapshot.toObjects(Lottery::class.java)
+                lotteries = snapshot.documents.mapNotNull { doc ->
+                    doc.toObject(Lottery::class.java)?.copy(id = doc.id)
+                }
             }
     }
 

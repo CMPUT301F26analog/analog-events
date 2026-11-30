@@ -79,6 +79,7 @@ fun FilterScreen(
     val ratingValue = rating.trim().replace(',', '.').toDoubleOrNull()
     val occupancyError = occupancy.isNotBlank() && (occupancyValue == null || occupancyValue < 1)
     val ratingError = rating.isNotBlank() && (ratingValue == null || ratingValue !in 1.0..5.0)
+    var activeLotteryOnly by remember { mutableStateOf(currentFilters.activeLotteryOnly) }
 
     Column(
         modifier = modifier
@@ -233,6 +234,41 @@ fun FilterScreen(
                     }
                 }
             }
+            // Active lottery toggle
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(BirchBarkColors.DarkGreen)
+                    .clickable { activeLotteryOnly = !activeLotteryOnly }
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Active lottery only",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = BirchBarkColors.Cream
+                    )
+                    Text(
+                        text = "Only show campsites currently open to join",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = BirchBarkColors.MutedText
+                    )
+                }
+                androidx.compose.material3.Switch(
+                    checked = activeLotteryOnly,
+                    onCheckedChange = { activeLotteryOnly = it },
+                    colors = androidx.compose.material3.SwitchDefaults.colors(
+                        checkedThumbColor = BirchBarkColors.DarkGreen,
+                        checkedTrackColor = BirchBarkColors.Gold,
+                        uncheckedThumbColor = BirchBarkColors.Cream,
+                        uncheckedTrackColor = BirchBarkColors.TealCard
+                    )
+                )
+            }
             Spacer(modifier = Modifier.height(4.dp))
             Button(
                 onClick = {
@@ -242,7 +278,8 @@ fun FilterScreen(
                             startDate = startDate,
                             endDate = endDate,
                             minOccupancy = occupancyValue,
-                            minRating = ratingValue
+                            minRating = ratingValue,
+                            activeLotteryOnly = activeLotteryOnly
                         )
                     )
                 },

@@ -4294,3 +4294,407 @@ When the owner has no related campsites, lotteries, reservations, bookings, or w
 > Claude wrote MessageBubble, DaySeparator and a FeedDays helper for day and time labels, redrew NotificationInboxScreen and SentNotificationsContent as day-grouped chat bubbles with the newest at the bottom, kept the existing test tags, and added unit tests for FeedDays.
 
 ---
+
+## Prompt #119 (Yash)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Yash Rawat |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-25-2026 |
+
+### Prompt
+
+> How do I check that a lottery has at least one campsite (US 02.04.02), the same way as Akshat's other lottery rules?
+
+### Answer
+
+> Suggested a new LotteryCampsitesRule object that LotteryValidator runs with the other rules, so the owner sees the message with every other problem. Provided the rule and LotteryCampsitesRuleTest.
+
+```kotlin
+override val message = "Pick at least one campsite for the lottery"
+
+override fun isValid(lottery: Lottery): Boolean {
+    return lottery.campsiteIds.isNotEmpty()
+}
+```
+
+---
+
+## Prompt #120 (Yash)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Yash Rawat |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-25-2026 |
+
+### Prompt
+
+> When the Create Lottery screen opens, how do I load all of the owner's campsites and find which ones are already in a lottery that isn't drawn yet?
+
+### Answer
+
+> Suggested a LaunchedEffect that loads the owner's campsites, then checks each other campsite's lotteries with CurrentLottery.pick and marks it busy. If the check fails the campsite is marked busy too, to be safe. Provided the code.
+
+```kotlin
+if (CurrentLottery.pick(lotteries) != null) {
+    busyIds = busyIds + site.id
+}
+```
+
+---
+
+## Prompt #121 (Yash)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Yash Rawat |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-25-2026 |
+
+### Prompt
+
+> How do I show a checkbox for each of the owner's campsites, and stop them ticking one that's already in another lottery?
+
+### Answer
+
+> Suggested a Checkbox per campsite that is unticked and disabled when the campsite is busy, never flagging the campsite the owner opened the screen from. Provided the code and the test tags.
+
+```kotlin
+val busy = site.id != campsite.id && site.id in busyIds
+Checkbox(
+    checked = !busy && site.id in pickedIds,
+    enabled = !busy,
+    ...
+)
+```
+
+---
+
+## Prompt #122 (Yash)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Yash Rawat |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-25-2026 |
+
+### Prompt
+
+> How do I build the lottery's campsite list so the order is always the same and a campsite that got flagged after it was ticked never gets saved?
+
+### Answer
+
+> Suggested taking the IDs in the same order as the list on screen and filtering out anything not picked or busy. Provided the line.
+
+```kotlin
+campsiteIds = ownerCampsites.map { it.id }
+    .filter { it in pickedIds && (it == campsite.id || it !in busyIds) },
+```
+
+---
+
+## Prompt #123 (Yash)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Yash Rawat |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-25-2026 |
+
+### Prompt
+
+> Phone photos are too big for a Firestore document. How do I shrink a picked photo enough to save it, and turn it back into an image to show?
+
+### Answer
+
+> Suggested scaling the photo down, saving it as JPEG and lowering the quality until the Base64 text fits under the limit, plus a function to decode it back to an ImageBitmap. Provided ImageUtils and ImageUtilsTest.
+
+```kotlin
+while (quality >= MIN_QUALITY) {
+    shrunk.compress(Bitmap.CompressFormat.JPEG, quality, bytes)
+    val text = Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP)
+    if (text.length <= maxChars) return text
+    quality -= 10
+}
+```
+
+---
+
+## Prompt #124 (Yash)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Yash Rawat |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-25-2026 |
+
+### Prompt
+
+> How do I make a gallery screen where the owner can add photos from the phone and remove them?
+
+### Answer
+
+> Suggested the Android photo picker to choose a photo, showing the photos in a LazyVerticalGrid, and opening a photo to remove it, saving through ImageRepository. Split into a loader and a screen that only draws, so it can be tested with fake photos. Provided CampsiteGalleryScreen and CampsiteGalleryTest.
+
+```kotlin
+val picker = rememberLauncherForActivityResult(
+    ActivityResultContracts.PickVisualMedia()
+) { uri -> ... }
+```
+
+---
+
+## Prompt #125 (Yash)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Yash Rawat |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-26-2026 |
+
+### Prompt
+
+> How do I show a map with a pin for the campsite's location in Compose?
+
+### Answer
+
+> Suggested osmdroid with OpenStreetMap since it needs no API key, wrapping its MapView in an AndroidView and starting on the pin or on Edmonton if there isn't one. Provided CampsiteMap and CampsiteMapTest.
+
+```kotlin
+AndroidView(
+    factory = { mapView },
+    ...
+)
+```
+
+---
+
+## Prompt #126 (Yash)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Yash Rawat |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-26-2026 |
+
+### Prompt
+
+> The osmdroid map shows a grey grid and never loads. What does it need first?
+
+### Answer
+
+> Explained that osmdroid needs its settings loaded and a user agent set before it downloads tiles, and that OpenStreetMap blocks user agents starting with com.example. Suggested our own user agent and tile source that follows OpenStreetMap's rules. Provided the code.
+
+```kotlin
+settings.load(context, context.getSharedPreferences("osmdroid", Context.MODE_PRIVATE))
+settings.userAgentValue = USER_AGENT
+```
+
+---
+
+## Prompt #127 (Yash)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Yash Rawat |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-26-2026 |
+
+### Prompt
+
+> The map draws over the text above it when the form scrolls, and the pin doesn't move when the location changes. How do I fix both?
+
+### Answer
+
+> Suggested clipToBounds on the map, and redrawing the pin in the update block by removing the old marker first. Provided the code.
+
+```kotlin
+modifier = modifier.clipToBounds(),
+update = { map ->
+    map.overlays.removeAll { it is Marker }
+    ...
+}
+```
+
+---
+
+## Prompt #128 (Yash)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Yash Rawat |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-26-2026 |
+
+### Prompt
+
+> When a lottery has more than one campsite, how do I load them all so the winner can pick one (US 01.04.02), even if one was deleted?
+
+### Answer
+
+> Suggested loading each campsite in the lottery and keeping them in the lottery's order, skipping deleted ones and only showing an error if every campsite is gone. Provided the code and MultiCampsiteWinTest.
+
+```kotlin
+override fun onNotFound() {
+    missing++
+    if (missing == lottery.campsiteIds.size) fail("None of this lottery's campsites exist anymore")
+}
+```
+
+---
+
+## Prompt #129 (Yash)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Yash Rawat |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-26-2026 |
+
+### Prompt
+
+> If the winner switches campsites before the first one's booked dates load, the old dates show up. How do I stop that?
+
+### Answer
+
+> Suggested only saving the loaded dates if they are still for the campsite the winner has picked. Provided the line.
+
+```kotlin
+update { if (it.campsite == null || it.campsite.id == campsiteId) it.copy(bookings = found) else it }
+```
+
+---
+
+## Prompt #130 (Yash)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Yash Rawat |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-27-2026 |
+
+### Prompt
+
+> How do I let an entrant cancel a confirmed reservation (US 01.07.01) and free its nights, without copying the owner's reject code?
+
+### Answer
+
+> Suggested moving reject's code into a shared private endStay that sets the new status and frees each night in one batch, so reject and cancel both call it. Provided cancel, endStay, the cancel button and dialog, and the tests.
+
+```kotlin
+batch.update(
+    db.collection("campsiteBookings").document(night.id),
+    "reservationIds", FieldValue.arrayRemove(reservation.id)
+)
+```
+
+---
+
+## Prompt #131 (Yash)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Yash Rawat |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-27-2026 |
+
+### Prompt
+
+> How do I let an owner send a message to everyone on a lottery's waitlist (US 02.10.01)?
+
+### Answer
+
+> Suggested checking the message first with WaitlistMessage.check, sending one notification per entrant through NotificationRepository.send, and showing how many it reached. Provided the screen code, WaitlistMessage and the tests.
+
+```kotlin
+val problem = WaitlistMessage.check(message, entrantIds)
+if (problem != null) {
+    status = problem
+    return
+}
+```
+
+---
+
+## Prompt #132 (Yash)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Yash Rawat |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-27-2026 |
+
+### Prompt
+
+> When an owner sends one message to many entrants, how do I show it as one item in their sent notifications (US 02.10.02)?
+
+### Answer
+
+> Suggested grouping the notifications by type, title, body, lottery and time into one SentMessage with the number of people it went to, newest first. Provided SentNotifications, the screen and the tests.
+
+```kotlin
+.groupBy { listOf(it.type, it.title, it.body, it.lotteryId, it.createdAt) }
+```
+
+---
+
+## Prompt #133 (Yash)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Yash Rawat |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-26-2026 |
+
+### Prompt
+
+> When an owner accepts an invite to add their campsite to another owner's lottery (US 02.04.08), how do I make sure it doesn't half save?
+
+### Answer
+
+> Suggested checking the campsite isn't already in a lottery, then adding it to the lottery and marking the invite accepted in one batch. Provided acceptInvite. Riley's review fixes were added after.
+
+```kotlin
+val batch = db.batch()
+batch.update(lotteryRef, "campsiteIds", FieldValue.arrayUnion(invite.campsiteId))
+batch.update(inviteRef, "status", InviteStatus.ACCEPTED.name)
+batch.commit()
+```
+
+---
+
+## Prompt #134 (Akshat)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Akshat Singh Chana |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-29-2026 |
+
+### Prompt
+
+> AuthenticatorTest.checkForAccountWorks fails with PERMISSION_DENIED. Find out why and fix it.
+
+### Answer
+
+> Claude found the test read the users document before any sign-in, which the users rule rejects, and added an anonymous sign-in before the read, matching what Authenticator does.
+
+---

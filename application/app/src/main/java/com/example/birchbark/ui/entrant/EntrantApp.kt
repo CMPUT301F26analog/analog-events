@@ -137,8 +137,26 @@ fun EntrantApp(
     qrScannerFactory: @Composable ((QrScanResult) -> Unit) -> QrCodeScanner =
         { callback -> rememberZXingQrCodeScanner(callback) }
 ) {
-    var currentProfile by remember { mutableStateOf(profile) } // TBD
+    var currentProfile by remember { mutableStateOf(profile) }
     EntrantNotificationAlerts(fid = currentProfile.fid)
+    var hasUnreadNotifications by remember(currentProfile.fid) { mutableStateOf(false) }
+
+    androidx.compose.runtime.DisposableEffect(currentProfile.fid) {
+        if (currentProfile.fid.isBlank()) {
+            hasUnreadNotifications = false
+            onDispose {}
+        } else {
+            val listener = com.example.birchbark.model.NotificationRepository().observeInbox(
+                recipientId = currentProfile.fid,
+                onResult = { notifications, _ ->
+                    hasUnreadNotifications = notifications.any { !it.read }
+                },
+                onFailure = {}
+            )
+            onDispose { listener.remove() }
+        }
+    }
+
     var messageBookingId by rememberSaveable { mutableStateOf<String?>(null) }
     var tab by rememberSaveable { mutableStateOf(EntrantTab.HOME) }
     var profilePage by rememberSaveable { mutableStateOf(ProfilePage.MENU) }
@@ -250,7 +268,7 @@ fun EntrantApp(
             EntrantLotteryItem(lottery, camp, allCamps, extraCount, res, label, kind, msg, action)
         }
     }
-        // END TBD
+    // END TBD
 
     val name = listOf(currentProfile.firstName, currentProfile.lastName) // changed to var TBD
         .filter { it.isNotBlank() }
@@ -265,7 +283,12 @@ fun EntrantApp(
 
         NotificationInboxScreen(
             fid = currentProfile.fid,
-            onBack = { viewingNotifications = false }
+            onBack = { viewingNotifications = false },
+            onOpenReservations = {
+                viewingNotifications = false
+                tab = EntrantTab.PROFILE
+                profilePage = ProfilePage.RESERVATIONS
+            }
         )
         return
     }
@@ -292,6 +315,7 @@ fun EntrantApp(
                 UserHeader(
                     name = name,
                     imageBytes = photo,
+                    hasUnreadNotifications = hasUnreadNotifications,
                     onNotificationsClick = {
                         viewingNotifications = true
                     }
