@@ -30,6 +30,7 @@ import androidx.compose.ui.test.performScrollTo
  * Intent tests for the pick dates screen a lottery winner sees.
  * Covers US 01.04.01 (see free dates, pick days), US 01.04.03 (decline,
  * with an "are you sure" step) and US 02.11.01 (rules shown before confirming).
+ * US 01.05.02: verifies the winner can update the guest count for their receipt.
  *
  * Draws [PickDatesContent] with a fake state, so it doesn't need Firestore.
  */
@@ -140,6 +141,9 @@ class PickDatesScreenTest {
         composeRule.onNodeWithText("Decline this reservation?").assertDoesNotExist()
         assertFalse(declined)
     }
+    /**
+     * US 01.05.02: Checks that changing the guest-count field updates the displayed state.
+     */
     @Test
     fun guestCountCanBeUpdated() {
 

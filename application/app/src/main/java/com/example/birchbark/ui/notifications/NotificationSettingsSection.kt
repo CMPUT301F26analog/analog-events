@@ -18,9 +18,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
 /**
- * A section for enabling/disabling notifications.
- * @param enabled and
- * @param onEnabledChange are used to control the state of the switch.
+ * US 01.10.01: Displays a switch for opting in or out of notifications.
+ * The parent owns the preference state and handles saving it.
+ *
+ * @param enabled the current notification preference.
+ * @param onEnabledChange called when the user changes the switch.
+ * @param interactive false while the preference is loading or saving.
  */
 @Composable
 fun NotificationSettingsSection(
@@ -45,6 +48,9 @@ fun NotificationSettingsSection(
     }
 }
 
+/**
+ * Previews the preference switch using local Compose state.
+ */
 @Preview(showBackground = true)
 @Composable
 private fun NotificationSettingsPreview() {

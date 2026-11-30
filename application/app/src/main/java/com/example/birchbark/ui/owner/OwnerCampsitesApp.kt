@@ -51,6 +51,7 @@ import com.google.firebase.firestore.FirebaseFirestore
  * Invite Another Owner opens
  * the invite screen and Lottery Invites opens the owner's invites (US 02.04.08).
  * Sent Notifications opens everything the owner has sent (US 02.10.02).
+ * View Waitlist opens the selected lottery's waitlist (US 02.09.01).
  *
  * The home screens (Campsites, Bookings, Messages, Sent) sit under a bottom
  * bar like the admin side; the other screens open full screen on top of them.

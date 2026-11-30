@@ -11,6 +11,11 @@ import com.example.birchbark.model.NotificationRepository
  * US 01.03.01, 01.03.02, 01.10.01:
  * Observes an entrant's inbox and displays unread notifications
  * through Android while the entrant app is active.
+ *
+ * Checks the saved opt-out preference before alerting and removes its listener
+ * when leaving composition. This does not provide background FCM delivery.
+ *
+ * @param fid the signed-in entrant FID.
  */
 @Composable
 fun EntrantNotificationAlerts(fid: String) {

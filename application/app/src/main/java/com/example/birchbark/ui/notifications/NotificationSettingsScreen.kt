@@ -33,6 +33,8 @@ import androidx.core.content.ContextCompat
  *
  * Handles loading, saving, and error states, and restores the
  * previous preference if saving fails.
+ *
+ * @param fid the current user profile ID used to load and save notification preferences.
  */
 @Composable
 fun NotificationSettingsScreen(fid: String) {

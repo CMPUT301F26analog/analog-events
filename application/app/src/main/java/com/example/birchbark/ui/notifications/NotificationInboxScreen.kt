@@ -33,7 +33,6 @@ import java.time.LocalDate
  * Outstanding issues. It opens the reservations list, not the
  * one reservation the notification is about.
  *
- * @param fid the entrant's FID.
  * @param onBack returns to the previous screen.
  * @param onOpenReservations opens the entrant's reservations page.
  * @param fid FID of the user whose received notifications are displayed.

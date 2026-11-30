@@ -15,6 +15,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 
+/**
+ * US 01.08.01: Provides a delete-profile action with explicit confirmation.
+ *
+ * @param working true while deletion is in progress, disabling the controls.
+ * @param onConfirmDelete called only after the entrant confirms permanent deletion.
+ */
 @Composable
 fun DeleteProfileSection(
     working: Boolean,

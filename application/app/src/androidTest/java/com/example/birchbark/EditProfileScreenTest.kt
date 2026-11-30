@@ -47,6 +47,9 @@ class EditProfileScreenTest {
         roles = listOf("entrant")
     )
 
+    /**
+     * Renders the profile form with supplied saving state, message and save callback.
+     */
     private fun showForm(
         saving: Boolean = false,
         message: String = "",
@@ -69,6 +72,9 @@ class EditProfileScreenTest {
         }
     }
 
+    /**
+     * Checks that the editable fields start with the stored profile values.
+     */
     @Test
     fun fieldsShowExistingProfileInformation() {
         showForm()
@@ -86,6 +92,9 @@ class EditProfileScreenTest {
             .assertTextContains("7801234567")
     }
 
+    /**
+     * Checks that saving the form passes the edited first name.
+     */
     @Test
     fun firstNameCanBeUpdated() {
         var saved: UserProfile? = null
@@ -106,6 +115,9 @@ class EditProfileScreenTest {
         assertEquals("Smith", saved?.lastName)
     }
 
+    /**
+     * Checks that saving the form passes the edited last name.
+     */
     @Test
     fun lastNameCanBeUpdated() {
         var saved: UserProfile? = null
@@ -125,6 +137,9 @@ class EditProfileScreenTest {
         assertEquals("Wilson", saved?.lastName)
     }
 
+    /**
+     * Checks that saving the form passes the edited email address.
+     */
     @Test
     fun emailCanBeUpdated() {
         var saved: UserProfile? = null
@@ -144,6 +159,9 @@ class EditProfileScreenTest {
         assertEquals("jordan@example.com", saved?.email)
     }
 
+    /**
+     * Checks that saving the form passes the edited phone number.
+     */
     @Test
     fun phoneNumberCanBeUpdated() {
         var saved: UserProfile? = null
@@ -163,6 +181,9 @@ class EditProfileScreenTest {
         assertEquals("(587) 123-4567", saved?.phoneNumber)
     }
 
+    /**
+     * Checks that saving edits preserves the FID, username and roles.
+     */
     @Test
     fun savingKeepsIdentityAndRoleUnchanged() {
         var saved: UserProfile? = null
@@ -178,6 +199,9 @@ class EditProfileScreenTest {
         assertEquals(listOf("entrant"), saved?.roles)
     }
 
+    /**
+     * Checks that the controls cannot be edited or submitted during saving.
+     */
     @Test
     fun savingDisablesFieldsAndButton() {
         showForm(saving = true)
@@ -192,6 +216,9 @@ class EditProfileScreenTest {
             .assertIsNotEnabled()
     }
 
+    /**
+     * Checks that a supplied error message appears on the form.
+     */
     @Test
     fun errorMessageIsDisplayed() {
         showForm(message = "That email address doesn't look right.")
@@ -200,6 +227,9 @@ class EditProfileScreenTest {
             .assertIsDisplayed()
     }
 
+    /**
+     * Checks that repository validation rejects an invalid email.
+     */
     @Test
     fun invalidEmailIsRejectedByRepository() {
         val repository = UserRepository()
@@ -214,6 +244,9 @@ class EditProfileScreenTest {
         )
     }
 
+    /**
+     * Checks that a valid profile passes repository validation.
+     */
     @Test
     fun validProfilePassesValidation() {
         val repository = UserRepository()
