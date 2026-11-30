@@ -212,7 +212,7 @@ fun AdminProfilesScreen() {
                 profiles = sortedProfiles,
                 onProfileSelected = { selectedProfile = it }
             )
-               }}}
+            }}}
 
 
     // Shows the filter dialog while the admin is choosing profile filters.
@@ -529,7 +529,6 @@ private fun ProfileCard(
 
             Button(
                 onClick = onDetailsClick,
-                interactionSource = detailsInteraction,
                 modifier = Modifier.padding(top = 24.dp).width(48.dp).height(28.dp).testTag("admin-profile-details-${profile.userId}"),
                 contentPadding = PaddingValues(0.dp),
 
@@ -599,6 +598,7 @@ internal fun AdminProfileBrowseContent(
 @Composable
 internal fun AdminProfileDeleteConfirmationDialog(
     profileName: String,
+    deleteError: String? = null,
     onDelete: () -> Unit,
     onCancel: () -> Unit
 ) {
@@ -608,10 +608,13 @@ internal fun AdminProfileDeleteConfirmationDialog(
             Text("Delete profile?", color = ProfileCream)
         },
         text = {
-            Text(
-                "Delete $profileName from the profiles?",
-                color = ProfileCream
-            )
+            Column {
+                Text(
+                    "Delete $profileName from the profiles?",
+                    color = ProfileCream
+                )
+                deleteError?.let { Text(it, color = ProfileCream) }
+            }
         },
         confirmButton = {
             TextButton(
@@ -644,3 +647,4 @@ private val ProfileCream = Color(0xFFFFFBF5)
 @Composable
 private fun AdminProfilesScreenPreview() {
     BirchBarkTheme { AdminProfilesScreen() } }
+
