@@ -7,10 +7,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.birchbark.AdminNotificationLogsScreen
 import com.example.birchbark.UserRepository
 import com.example.birchbark.model.*
+import com.example.birchbark.ui.theme.BirchBarkColors
 import java.text.DateFormat
 import java.util.Date
 
@@ -26,9 +28,19 @@ import java.util.Date
 fun AdminLogsRoute() {
     var messages by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
+        // The disabled button represents the currently selected log.
+        val tabColors = ButtonDefaults.textButtonColors(
+            contentColor = BirchBarkColors.MutedText,
+            disabledContentColor = BirchBarkColors.Gold
+        )
+
         Row {
-            TextButton(onClick = { messages = false }, enabled = messages) { Text("Notifications") }
-            TextButton(onClick = { messages = true }, enabled = !messages) { Text("Owner messages") }
+            TextButton(onClick = { messages = false }, enabled = messages, colors = tabColors) {
+                Text("Notifications")
+            }
+            TextButton(onClick = { messages = true }, enabled = !messages, colors = tabColors) {
+                Text("Owner messages")
+            }
         }
         if (messages) AdminMessageLogsScreen() else AdminNotificationLogsScreen()
     }
@@ -63,7 +75,11 @@ fun AdminMessageLogsScreen(reader: OwnerMessageLogReader = remember { FirestoreM
             TextButton(onClick = { error = null; retry++ }) { Text("Retry") }
         }
         rows == null -> CircularProgressIndicator()
-        rows.isEmpty() -> Text("No owner messages yet.")
+        rows.isEmpty() -> Text(
+            "No owner messages yet.",
+            color = LogMuted,
+            modifier = Modifier.padding(start = 16.dp).padding(vertical = 8.dp)
+        )
         else -> LazyColumn(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(rows) { m ->
                 Card(Modifier.fillMaxWidth()) {
@@ -78,3 +94,6 @@ fun AdminMessageLogsScreen(reader: OwnerMessageLogReader = remember { FirestoreM
         }
     }
 }
+
+// Colour for text
+val LogMuted = Color(0xFFB8C3BE)
