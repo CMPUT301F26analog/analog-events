@@ -123,7 +123,7 @@ class CreateLotteryTest {
         composeRule.setContent {
             CreateLotteryForm(campsite = whistlers, errors = listOf(), saving = false, onSave = { saved = it }, onCancel = {})
         }
-        composeRule.onNodeWithTag("registrationStartField").performTextInput("Nov 10")
+        composeRule.onNodeWithTag("registrationStartField").performScrollTo().performTextInput("Nov 10")
         composeRule.onNodeWithTag("setLotteryButton").performScrollTo().performClick()
 
         assertNull(saved)

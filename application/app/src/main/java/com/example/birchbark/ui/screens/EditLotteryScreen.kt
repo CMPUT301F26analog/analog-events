@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.birchbark.ui.theme.DatePickerField
 import com.example.birchbark.model.EditPermission
 import com.example.birchbark.model.Lottery
 import com.example.birchbark.ui.theme.BirchBarkColors.Gold
@@ -76,17 +77,17 @@ fun EditLotteryScreen(
                         color = Gold, modifier = Modifier.padding(top = 8.dp)
                     )
                 }
-                Text("Dates are typed like 2026-11-15", modifier = Modifier.padding(top = 8.dp))
+                Text("Tap 📅 to pick a date, or type it like 2026-11-15", modifier = Modifier.padding(top = 8.dp))
 
                 // Registration Block
                 SectionTitle("Registration")
-                LotteryField("Registration start", form.registrationStart, canEdit) { form = form.copy(registrationStart = it) }
-                LotteryField("Registration end", form.registrationEnd, canEdit) { form = form.copy(registrationEnd = it) }
+                LotteryDateField("Registration start", form.registrationStart, canEdit) { form = form.copy(registrationStart = it) }
+                LotteryDateField("Registration end", form.registrationEnd, canEdit) { form = form.copy(registrationEnd = it) }
 
                 // Booking Block
                 SectionTitle("Booking")
-                LotteryField("Booking start", form.bookingStart, canEdit) { form = form.copy(bookingStart = it) }
-                LotteryField("Booking end", form.bookingEnd, canEdit) { form = form.copy(bookingEnd = it) }
+                LotteryDateField("Booking start", form.bookingStart, canEdit) { form = form.copy(bookingStart = it) }
+                LotteryDateField("Booking end", form.bookingEnd, canEdit) { form = form.copy(bookingEnd = it) }
 
                 // Draw Constraints Block
                 SectionTitle("Draw")
@@ -130,6 +131,28 @@ fun EditLotteryScreen(
 @Composable
 private fun SectionTitle(text: String) {
     Text(text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Gold, modifier = Modifier.padding(top = 16.dp))
+}
+
+/**
+ * A lottery date box with the pop-up calendar ([DatePickerField]), styled
+ * like the other lottery fields. See #117 in LLM.md.
+ *
+ * @param label what the date is, like "Booking start".
+ * @param value the date as text, like "2026-11-15".
+ * @param enabled false to lock it once the lottery is drawn.
+ * @param onChange called with the new text, typed or picked.
+ */
+@Composable
+private fun LotteryDateField(label: String, value: String, enabled: Boolean, onChange: (String) -> Unit) {
+    DatePickerField(
+        value = value,
+        onValueChange = onChange,
+        label = label,
+        enabled = enabled,
+        colors = birchBarkFieldColors(),
+        pickerTag = label + " picker",
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+    )
 }
 
 /**

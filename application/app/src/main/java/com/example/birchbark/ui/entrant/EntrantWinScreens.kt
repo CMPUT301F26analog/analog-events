@@ -41,6 +41,7 @@ import com.example.birchbark.model.PickDatesForm
 import com.example.birchbark.model.Reservation
 import com.example.birchbark.model.ReservationRepository
 import com.example.birchbark.model.ReservationStatus
+import com.example.birchbark.ui.theme.DatePickerField
 import com.example.birchbark.ui.theme.BirchBarkColors
 import com.example.birchbark.ui.theme.birchBarkButtonColors
 import com.example.birchbark.ui.theme.birchBarkFieldColors
@@ -649,21 +650,22 @@ fun PickDatesContent(
                     modifier = Modifier.testTag("freeDates")
                 )
 
-                Text("Type dates like 2026-11-20.", color = BirchBarkColors.MutedText)
-                OutlinedTextField(
+                Text("Tap 📅 to pick a day, or type it like 2026-11-20.", color = BirchBarkColors.MutedText)
+                //pop-up calendar or typing, see #117 in LLM.md
+                DatePickerField(
                     value = state.firstDayText,
                     onValueChange = onFirstDayChange,
-                    label = { Text("First day") },
-                    singleLine = true,
+                    label = "First day",
                     colors = birchBarkFieldColors(),
+                    pickerTag = "firstDayPicker",
                     modifier = Modifier.fillMaxWidth().testTag("firstDayField")
                 )
-                OutlinedTextField(
+                DatePickerField(
                     value = state.lastDayText,
                     onValueChange = onLastDayChange,
-                    label = { Text("Last day") },
-                    singleLine = true,
+                    label = "Last day",
                     colors = birchBarkFieldColors(),
+                    pickerTag = "lastDayPicker",
                     modifier = Modifier.fillMaxWidth().testTag("lastDayField")
                 )
                 state.formError?.let {
