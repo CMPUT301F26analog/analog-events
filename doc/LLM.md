@@ -4294,3 +4294,21 @@ When the owner has no related campsites, lotteries, reservations, bookings, or w
 > Claude wrote MessageBubble, DaySeparator and a FeedDays helper for day and time labels, redrew NotificationInboxScreen and SentNotificationsContent as day-grouped chat bubbles with the newest at the bottom, kept the existing test tags, and added unit tests for FeedDays.
 
 ---
+## Prompt #119 (Akshat)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Akshat Singh Chana |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-29-2026 |
+
+### Prompt
+
+> AuthenticatorTest.checkForAccountWorks fails with PERMISSION_DENIED. Find out why and fix it.
+
+### Answer
+
+> Claude found the test read the users document before any sign-in, which the users rule rejects, and added an anonymous sign-in before the read, matching what Authenticator does.
+
+---
