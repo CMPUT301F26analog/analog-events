@@ -50,6 +50,7 @@ import com.example.birchbark.model.ReservationRepository
 import com.example.birchbark.model.ReservationStatus
 import com.example.birchbark.ui.theme.BirchBarkColors
 import com.example.birchbark.ui.theme.ChipKind
+import com.example.birchbark.ui.theme.ScreenBackButton
 import com.example.birchbark.ui.theme.ScreenTitle
 import com.example.birchbark.ui.theme.StatusChip
 import com.example.birchbark.util.Time
@@ -113,7 +114,7 @@ fun OwnerReservationsScreen(
 
     when {
         error != null -> Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-            TextButton(onClick = onBack) { Text("‹ Back", color = BirchBarkColors.Gold) }
+            ScreenBackButton(onBack = onBack)
             Text(error, color = BirchBarkColors.Cream)
         }
 
@@ -207,7 +208,7 @@ fun OwnerReservationsList(
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        TextButton(onClick = onBack) { Text("‹ Back", color = BirchBarkColors.Gold) }
+        ScreenBackButton(onBack = onBack)
         ScreenTitle("Reservations")
 
         //pill tabs in the admin bottom bar's colours: gold when selected

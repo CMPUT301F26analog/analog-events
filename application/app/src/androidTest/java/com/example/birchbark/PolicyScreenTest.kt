@@ -57,7 +57,7 @@ class PolicyScreenTest {
     fun policy_backCallsOnBack() {
         var wentBack = false
         composeRule.setContent { BirchBarkTheme { PolicyScreen(onBack = { wentBack = true }) } }
-        composeRule.onNodeWithText("Back").performClick()
+        composeRule.onNodeWithText("‹ Back").performClick()
         assertTrue(wentBack)
     }
 
@@ -96,7 +96,7 @@ class PolicyScreenTest {
         composeRule.onNodeWithTag("policyMenuItem").performClick()
         composeRule.onNodeWithText(AppPolicy.TITLE).assertIsDisplayed()
 
-        composeRule.onNodeWithText("Back").performClick()
+        composeRule.onNodeWithText("‹ Back").performClick()
         composeRule.onNodeWithTag("policyMenuItem").assertIsDisplayed()
     }
 }

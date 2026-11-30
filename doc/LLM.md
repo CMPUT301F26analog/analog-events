@@ -4275,6 +4275,23 @@ When the owner has no related campsites, lotteries, reservations, bookings, or w
 
 > Claude found the test used the old addProfile, which the current users rule rejects, and rewrote it to sign in anonymously, register through registerProfile (profile and authLinks in one batch), verify with getProfile, and clean up with removeProfile.
 
+## Prompt #117 (Akshat)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Akshat Singh Chana |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-29-2026 |
+
+### Prompt
+
+> Use the date picker instead of typed dates in Edit Lottery and in the winner's Pick Dates screen.
+
+### Answer
+
+> Claude reused DatePickerField from #113: a LotteryDateField wrapper in EditLotteryScreen and picker fields in PickDatesContent, keeping the firstDayField and lastDayField test tags, and added performScrollTo in CreateLotteryTest so the date field is on screen before typing.
+
 ---
 ## Prompt #118 (Akshat)
 

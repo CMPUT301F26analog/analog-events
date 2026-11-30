@@ -13,6 +13,7 @@ import com.example.birchbark.model.LotteryRepository
 import com.example.birchbark.model.NotificationRepository
 import com.example.birchbark.model.OwnerWaitlistRepository
 import com.example.birchbark.model.WaitlistMessage
+import com.example.birchbark.ui.theme.ScreenBackButton
 import com.example.birchbark.util.Time
 
 /**
@@ -116,9 +117,7 @@ fun OwnerWaitlistScreen(
             .safeDrawingPadding()
             .padding(16.dp)
     ) {
-        TextButton(onClick = onBack) {
-            Text("Back")
-        }
+        ScreenBackButton(onBack = onBack)
 
         Text(
             text = "Lottery Waitlist",

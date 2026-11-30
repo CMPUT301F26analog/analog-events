@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.birchbark.model.AppPolicy
+import com.example.birchbark.ui.theme.ScreenBackButton
 import com.example.birchbark.ui.theme.birchBarkButtonColors
 
 /**
@@ -43,9 +44,7 @@ fun PolicyScreen(
                 .padding(16.dp)
         ) {
             // Back button
-            Button(onClick = onBack, colors = birchBarkButtonColors()) {
-                Text("Back")
-            }
+            ScreenBackButton(onBack = onBack)
 
             Spacer(modifier = Modifier.height(16.dp))
 

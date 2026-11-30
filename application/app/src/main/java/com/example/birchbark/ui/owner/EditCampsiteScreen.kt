@@ -27,6 +27,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.birchbark.model.Campsite
 import com.example.birchbark.model.CampsiteRepository
+import com.example.birchbark.ui.theme.ScreenBackButton
 import com.example.birchbark.util.MapUtils
 
 /**
@@ -134,7 +135,7 @@ fun EditCampsiteForm(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         //back button at the top, where the mockup has its back arrow
-        TextButton(onClick = onCancel) { Text("Back") }
+        ScreenBackButton(onBack = onCancel)
 
         Text(title, style = MaterialTheme.typography.headlineSmall)
 

@@ -28,6 +28,7 @@ import com.example.birchbark.ui.theme.birchBarkButtonColors
 import com.example.birchbark.ui.theme.birchBarkFieldColors
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
+import com.example.birchbark.ui.theme.ScreenBackButton
 
 // See [6] in LLM.md, used for help organizing and starting up the user story. Further explanations
 // were resolved within the same session.
@@ -60,7 +61,7 @@ fun EditLotteryScreen(
 
     // DESIGN
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-        TextButton(onClick = onBack) { Text("Back", color = Gold) }
+        ScreenBackButton(onBack = onBack)
         // Build out contextual header presenting the current target campsite asset identifier name
         Text("Lottery for $campsiteName", fontSize = 22.sp, fontWeight = FontWeight.Bold)
 

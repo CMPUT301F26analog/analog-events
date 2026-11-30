@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.example.birchbark.model.Review
 import com.example.birchbark.model.ReviewValidator
 import com.example.birchbark.ui.theme.BirchBarkColors
+import com.example.birchbark.ui.theme.ScreenBackButton
 import com.example.birchbark.ui.theme.birchBarkButtonColors
 import com.example.birchbark.ui.theme.birchBarkFieldColors
 
@@ -111,9 +112,7 @@ fun ReviewScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        TextButton(onClick = onBack) {
-            Text("Back", color = BirchBarkColors.Gold)
-        }
+        ScreenBackButton(onBack = onBack)
 
         Text(
             campsiteName,
