@@ -131,6 +131,7 @@ fun OwnerCampsitesApp(ownerId: String, ownerName: String = "", imageBytes: ByteA
         BackHandler { waitlistLotteryId = null }
         OwnerWaitlistScreen(
             lotteryId = waitlistId,
+            viewerOwnerId = ownerId,
             onBack = { waitlistLotteryId = null }
         )
     } else if (qrFor != null) {

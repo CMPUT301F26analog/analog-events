@@ -24,10 +24,12 @@ import com.example.birchbark.util.Time
  *
  * @param lotteryId the lottery whose waitlist is shown.
  * @param onBack called when the owner taps Back.
+ * @param viewerOwnerId identifies the organizer who can send waitlist notifications.
  */
 @Composable
 fun OwnerWaitlistScreen(
     lotteryId: String,
+    viewerOwnerId: String,
     onBack: () -> Unit
 ) {
     val repository = remember { OwnerWaitlistRepository() }
@@ -188,17 +190,20 @@ fun OwnerWaitlistScreen(
                         HorizontalDivider()
                     }
                 }
-
-                WaitlistMessageSection(
-                    message = message,
-                    onMessageChange = {
-                        message = it
-                        status = null
-                    },
-                    canSend = !sending && waitlistLottery != null,
-                    status = status,
-                    onSend = ::sendMessage
-                )
+                // Allows for notification sending of lottery invite and viewing lottery
+                // details.
+                if (waitlistLottery?.ownerId == viewerOwnerId) {
+                    WaitlistMessageSection(
+                        message = message,
+                        onMessageChange = {
+                            message = it
+                            status = null
+                        },
+                        canSend = !sending,
+                        status = status,
+                        onSend = ::sendMessage
+                    )
+                }
             }
         }
     }

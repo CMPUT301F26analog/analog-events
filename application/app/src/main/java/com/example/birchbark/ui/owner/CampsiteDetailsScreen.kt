@@ -51,6 +51,8 @@ import com.example.birchbark.model.BookedDates
 import com.example.birchbark.model.Reservation
 import com.example.birchbark.model.ReservationRepository
 import android.util.Log
+import com.example.birchbark.model.OwnerWaitlistRepository
+
 /**
  * US 02.01.04 View campsite details. The owner's campsite details screen from
  * the My Campgrounds mockup. Opens when the owner taps a campsite in their
@@ -104,6 +106,9 @@ fun CampsiteDetailsScreen(
     val lotteryRepository = remember { LotteryRepository() }
     val reservationRepository = remember { ReservationRepository() }
     var loadedCampsite by remember { mutableStateOf<Campsite?>(null) }
+    // bug fix for multicampsite lottery detail view
+    val waitlistRepository = remember { OwnerWaitlistRepository() }
+    var waitlistError by remember(campsiteId) { mutableStateOf<String?>(null) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var lotteries by remember { mutableStateOf<List<Lottery>?>(null) }
     var lotteryLoadFailed by remember { mutableStateOf(false) }
@@ -231,12 +236,32 @@ fun CampsiteDetailsScreen(
             onInviteClick = { current?.let { onInviteClick(it) } },
             bookedDatesText = booked?.let { BookedDates.label(it) } ?: "Loading...",
             canViewWaitlist = selectedLottery?.id?.isNotBlank() == true,
+            // Edited to handle invited owner access to view lottery details
             onViewWaitlist = {
-                selectedLottery?.id
-                    ?.takeIf { it.isNotBlank() }
-                    ?.let { lotteryId -> onViewWaitlist(lotteryId) }
+                selectedLottery?.let { lottery ->
+                    if (lottery.ownerId == shown.ownerId) {
+                        onViewWaitlist(lottery.id)
+                    } else {
+                        waitlistRepository.prepareInvitedRead(
+                            lotteryId = lottery.id,
+                            campsite = shown,
+                            onReady = { onViewWaitlist(lottery.id) },
+                            onFailure = { waitlistError = it.localizedMessage ?: "Unable to open waitlist." }
+                        )
+                    }
+                }
             }
         )
+        // Alert dialog box in case of not able to load a lottery detail
+        waitlistError?.let { message ->
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { waitlistError = null },
+                text = { Text(message) },
+                confirmButton = {
+                    TextButton(onClick = { waitlistError = null }) { Text("OK") }
+                }
+            )
+        }
     }
 }
 
