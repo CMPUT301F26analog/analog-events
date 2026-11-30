@@ -314,7 +314,7 @@ private fun RoleHome(
  * @param onSelect which role is selected as parameter
  */
 @Composable
-private fun RoleSelectionScreen(roles: List<String>, onSelect: (String) -> Unit) {
+internal fun RoleSelectionScreen(roles: List<String>, onSelect: (String) -> Unit) {
     CenterContent {
         Text("Choose your role", style = MaterialTheme.typography.headlineMedium)
         roles.filter { it in setOf("entrant", "owner", "admin") }.forEach { role ->

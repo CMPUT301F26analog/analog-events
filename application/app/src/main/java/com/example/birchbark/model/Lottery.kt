@@ -1,5 +1,5 @@
 package com.example.birchbark.model
-
+import com.example.birchbark.model.Lottery
 // LLM assistance: see doc/LLM.md, Prompt #001 (Akshat)
 
 /**

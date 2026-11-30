@@ -1,4 +1,5 @@
 package com.example.birchbark
+import androidx.compose.ui.platform.testTag
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.LaunchedEffect
@@ -387,50 +388,32 @@ fun AdminProfilesScreen() {
     // This dialog asks one more time before deleting the profile from Firebase.
     // profile is the profile selected in the details dialog for removal.
     profileToDelete?.let { profile ->
-        AlertDialog(
-            onDismissRequest = {
+        AdminProfileDeleteConfirmationDialog(
+            profileName = profile.name,
+            deleteError = deleteError,
+            onCancel = {
                 profileToDelete = null
-                deleteError = null },
-            containerColor = ProfileCardColor,
-            title = {
-                Text("Delete profile?", color = ProfileCream) },
-            text = {
-                Column {
-                    Text("Delete ${profile.name} from the profiles?",
-                        color = ProfileCream)
-                    // If Firebase gives an error, it shows up here.
-                    deleteError?.let { error ->
-                        Text(error, color = ProfileCream) } } },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        // Deletes the user's document from the Firestore users collection.
-                        Firebase.firestore
-                            .collection("users")
-                            .document(profile.userId)
-                            .delete()
-                            .addOnSuccessListener {
-                                // The profile disappears from the screen after Firebase says it worked.
-                                profiles = profiles.filterNot {
-                                    it.userId == profile.userId
-                                }
-                                profileToDelete = null
-                                deleteError = null
-                            }
-                            .addOnFailureListener { error ->
-                                // Keeps the dialog open and shows the error if the delete fails.
-                                deleteError =
-                                    error.localizedMessage ?: "Could not delete profile." } }) {
-                    Text("Delete", color = ProfileGold) } },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        // Cancel closes the dialog and does not delete the profile.
+                deleteError = null
+            },
+            onDelete = {
+                Firebase.firestore
+                    .collection("users")
+                    .document(profile.userId)
+                    .delete()
+                    .addOnSuccessListener {
+                        profiles = profiles.filterNot {
+                            it.userId == profile.userId
+                        }
                         profileToDelete = null
-                        deleteError = null }) {
-                    Text("Cancel", color = ProfileCream) } }) }
-
-}
+                        deleteError = null
+                    }
+                    .addOnFailureListener { error ->
+                        deleteError =
+                            error.localizedMessage ?: "Could not delete profile."
+                    }
+            }
+        )
+    }}
 
 /**
  * Displays a read-only dropdown field for choosing a profile filter or sort option.
@@ -609,3 +592,46 @@ private val ProfileCream = Color(0xFFFFFBF5)
 @Composable
 private fun AdminProfilesScreenPreview() {
     BirchBarkTheme { AdminProfilesScreen() } }
+/**
+ * Shows the confirmation dialog before an admin deletes a profile.
+ *
+ * @param profileName name shown in the confirmation message.
+ * @param deleteError optional error shown if deletion fails.
+ * @param onDelete called when the admin confirms deletion.
+ * @param onCancel called when the admin cancels or dismisses the dialog.
+ */
+@Composable
+internal fun AdminProfileDeleteConfirmationDialog(
+    profileName: String,
+    deleteError: String? = null,
+    onDelete: () -> Unit,
+    onCancel: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onCancel,
+        containerColor = ProfileCardColor,
+        title = { Text("Delete profile?", color = ProfileCream) },
+        text = {
+            Column {
+                Text("Delete $profileName from the profiles?", color = ProfileCream)
+                deleteError?.let { Text(it, color = ProfileCream) }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                modifier = Modifier.testTag("admin-profile-delete-confirm"),
+                onClick = onDelete
+            ) {
+                Text("Delete", color = ProfileGold)
+            }
+        },
+        dismissButton = {
+            TextButton(
+                modifier = Modifier.testTag("admin-profile-delete-cancel"),
+                onClick = onCancel
+            ) {
+                Text("Cancel", color = ProfileCream)
+            }
+        }
+    )
+}
