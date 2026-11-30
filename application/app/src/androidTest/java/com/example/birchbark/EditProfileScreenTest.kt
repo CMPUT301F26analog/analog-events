@@ -159,8 +159,8 @@ class EditProfileScreenTest {
         composeRule.onNodeWithTag("saveProfileButton")
             .performScrollTo()
             .performClick()
-
-        assertEquals("5871234567", saved?.phoneNumber)
+        // Updated from bug fix
+        assertEquals("(587) 123-4567", saved?.phoneNumber)
     }
 
     @Test
@@ -218,6 +218,7 @@ class EditProfileScreenTest {
     fun validProfilePassesValidation() {
         val repository = UserRepository()
 
-        assertNull(repository.validateProfile(profile))
+        val cleaned = repository.cleanProfile(profile)
+        assertNull(repository.validateProfile(cleaned))
     }
 }

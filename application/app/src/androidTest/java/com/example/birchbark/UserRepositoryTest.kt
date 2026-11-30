@@ -26,12 +26,6 @@ class UserRepositoryTest {
         // Points directly to your live cloud sandbox database
         firestore = FirebaseFirestore.getInstance()
 
-        // Turn off caching so your tests always read the freshest network data
-        val settings = FirebaseFirestoreSettings.Builder()
-            .setPersistenceEnabled(false)
-            .build()
-        firestore.firestoreSettings = settings
-
         userRepository = UserRepository(firestore)
     }
 
