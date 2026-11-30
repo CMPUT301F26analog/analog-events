@@ -320,8 +320,7 @@ data class PickDatesUiState(
  * Each campsite has its own booked days, so dates other winners took at that
  * campsite can't be picked.
  *
- * Outstanding issues. The reservation stays listed under the owner who made
- * the lottery, even if the winner picks another owner's campsite (US 02.04.08).
+* Outstanding issues. None.
  *
  * @param reservation the PENDING reservation being answered.
  * @param profile the signed-in entrant, whose contact details go to the owner.
@@ -467,7 +466,7 @@ private fun loadPickDates(
 
             val campsiteId = knownCampsiteId(reservation, lottery)
             if (campsiteId == null) {
-                // See #TBD10 in LLM.md
+                // See #128 in LLM.md
                 //US 01.04.02: more than one campsite, load them all so the winner can pick
                 var missing = 0
                 for (id in lottery.campsiteIds) {
@@ -528,7 +527,7 @@ private fun loadBookings(
     repository.getBookingsForCampsite(
         campsiteId,
         onResult = { found ->
-            // See #TBD11 in LLM.md
+            // See #129 in LLM.md
             //skip it if the winner already switched to a different campsite
             update { if (it.campsite == null || it.campsite.id == campsiteId) it.copy(bookings = found) else it }
         },

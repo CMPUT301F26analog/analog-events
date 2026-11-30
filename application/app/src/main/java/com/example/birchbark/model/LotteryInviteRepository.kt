@@ -83,7 +83,7 @@ class LotteryInviteRepository {
             }
             .addOnFailureListener { error -> callback.onError(error) }
     }
-
+    // See #133 in LLM.md
     /**
      * Accepts an invite. Checks the campsite isn't already in another lottery
      * first, then adds it to the lottery and marks the invite accepted, both

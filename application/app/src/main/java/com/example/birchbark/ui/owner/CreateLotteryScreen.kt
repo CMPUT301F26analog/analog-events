@@ -79,7 +79,7 @@ fun CreateLotteryScreen(campsite: Campsite, onCreated: () -> Unit, onCancel: () 
     //IDs of the owner's campsites that are already in a lottery that isn't drawn yet
     var busyIds by remember { mutableStateOf(setOf<String>()) }
 
-    // See #TBD2 in LLM.md
+    // See #120 in LLM.md
     LaunchedEffect(campsite.ownerId) {
         CampsiteRepository().getCampsitesByOwner(campsite.ownerId, object : CampsiteRepository.ListCallback {
             override fun onLoaded(campsites: List<Campsite>) {
@@ -187,7 +187,7 @@ fun CreateLotteryForm(
         //US 02.04.02: tick every campsite that should be in this lottery
         Text("Campsites in this lottery", style = MaterialTheme.typography.titleMedium)
         for (site in ownerCampsites) {
-            // See #TBD3 in LLM.md
+            // See #121 in LLM.md
             //the one the owner opened it from is never flagged
             val busy = site.id != campsite.id && site.id in busyIds
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -291,7 +291,7 @@ fun CreateLotteryForm(
                 } else {
                     formError = null
                     val lottery = Lottery(
-                        // See #TBD4 in LLM.md
+                        // See #122 in LLM.md
                         //in the same order as the list, so it's the same every time,
                         //and never includes a flagged campsite, even if it was ticked before the flag loaded
                         campsiteIds = ownerCampsites.map { it.id }
