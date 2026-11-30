@@ -43,7 +43,7 @@ class AuthenticatorTest {
         )
 
         //the users rule only lets a signed-in user read profiles, so sign in
-        //anonymously first, the same way Authenticator does (see #119 in LLM.md)
+        //anonymously first, the same way Authenticator does (see #134 in LLM.md)
         val auth = FirebaseAuth.getInstance()
         if (auth.currentUser == null) {
             Tasks.await(auth.signInAnonymously(), 15, TimeUnit.SECONDS)
