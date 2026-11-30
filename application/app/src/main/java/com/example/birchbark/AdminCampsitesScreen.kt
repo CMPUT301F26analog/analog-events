@@ -55,6 +55,11 @@ import com.example.birchbark.model.CampsiteRepository
 import com.example.birchbark.model.CampsiteImage
 import com.example.birchbark.model.ImageRepository
 import com.example.birchbark.ui.theme.BirchBarkTheme
+// Additional imports for filter
+import androidx.compose.material3.Checkbox
+import androidx.compose.runtime.DisposableEffect
+import com.example.birchbark.model.Lottery
+import com.example.birchbark.model.RegistrationChecker
 
 /**
  * Loads and displays campsites for an admin to browse, filter, inspect, and remove
@@ -138,6 +143,31 @@ fun AdminCampsitesScreen() {
         mutableStateOf<CampsitePreview?>(null)
     }
 
+    // functionality to have mutable list for lotteries and lottery error
+    // Used for the active lottery campsite filter for admin camp searches
+    var lotteries by remember { mutableStateOf<List<Lottery>?>(null) }
+    var lotteryError by remember { mutableStateOf<String?>(null) }
+
+    DisposableEffect(appliedFilters.activeLotteryOnly) {
+        lotteries = null
+        lotteryError = null
+
+        val listener = if (appliedFilters.activeLotteryOnly) {
+            Firebase.firestore.collection("lotteries").addSnapshotListener { snapshot, error ->
+                lotteryError = error?.localizedMessage
+                lotteries = snapshot?.toObjects(Lottery::class.java)
+            }
+        } else null
+
+        onDispose { listener?.remove() }
+    }
+
+    val now = System.currentTimeMillis()
+    val activeCampsiteIds = lotteries.orEmpty()
+        .filter { RegistrationChecker.isOpen(it, now) }
+        .flatMap { it.campsiteIds }
+        .toSet()
+
     // Keeps only campsites that match every filter the admin has applied.
     val visibleCampsites = campsites.filter { campsite ->
         val minCurrentCapacity = appliedFilters.minCurrentCapacity.toIntOrNull()
@@ -152,7 +182,8 @@ fun AdminCampsitesScreen() {
                         campsite.keywords.contains(appliedFilters.keywords, true)) &&
                 (minCurrentCapacity == null || campsite.currentCapacity >= minCurrentCapacity) &&
                 (maxCurrentCapacity == null || campsite.currentCapacity <= maxCurrentCapacity) &&
-                (minRating == null || campsite.rating >= minRating) }
+                (minRating == null || campsite.rating >= minRating) &&
+                (!appliedFilters.activeLotteryOnly || campsite.campsiteId in activeCampsiteIds) }
 
     // Applies the same text, cursor, and border colors to the filter fields.
     val filterFieldColors = OutlinedTextFieldDefaults.colors(
@@ -198,6 +229,10 @@ fun AdminCampsitesScreen() {
                 Text("Loading campsites...", color = Cream)
             } else if (loadError != null) {
                 Text(loadError ?: "Could not load campsites.", color = Cream)
+            } else if (appliedFilters.activeLotteryOnly && lotteryError != null) {
+                Text("Could not load lotteries: $lotteryError", color = Cream)
+            } else if (appliedFilters.activeLotteryOnly && lotteries == null) {
+                Text("Loading lotteries...", color = Cream)
             } else if (visibleCampsites.isEmpty()) {
                 Text(
                     text = "No campsites match these filters.",
@@ -268,6 +303,17 @@ fun AdminCampsitesScreen() {
                                 draftFilters = draftFilters.copy(maxCurrentCapacity = it) },
                             label = { Text("Max current capacity") },
                             singleLine = true,colors = filterFieldColors) }
+
+                    // Active lottery filter check box
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(
+                            checked = draftFilters.activeLotteryOnly,
+                            onCheckedChange = {
+                                draftFilters = draftFilters.copy(activeLotteryOnly = it)
+                            }
+                        )
+                        Text("Active lotteries only", color = Cream)
+                    }
 
                     OutlinedTextField(
                         value = draftFilters.minRating,
@@ -612,13 +658,15 @@ private fun decodeCampsiteImage(data: String): Bitmap? =
  * @property minCurrentCapacity lower bound for current capacity, when entered.
  * @property maxCurrentCapacity upper bound for current capacity, when entered.
  * @property minRating minimum average rating, when entered.
+ * @property activeLotteryOnly shows campsites with open lottery registration.
  */
 private data class CampsiteFilters(
     val location: String = "",
     val keywords: String = "",
     val minCurrentCapacity: String = "",
     val maxCurrentCapacity: String = "",
-    val minRating: String = ""
+    val minRating: String = "",
+    val activeLotteryOnly: Boolean = false
 )
 private val DarkGreen = Color(0xFF1B3232)
 private val TealCard = Color(0xFF244746)
