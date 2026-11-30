@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.example.birchbark.ui.theme.BirchBarkTheme
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
+import com.example.birchbark.ui.theme.UserHeader
 
 /**
  * Represents the sections that can be opened from the admin navigation bar.
@@ -52,9 +53,10 @@ private enum class AdminSection {
  * (US 03.04.01, US 03.05.01, US 03.06.01, US 03.08.01, US 03.12.01).
  *
  * @param adminName Name displayed in the header; defaults to the signed-in user's name.
+ * @param imageBytes the profile image for header shared across roles for a user.
  */
 @Composable
-fun AdminBrowseScreen(adminName: String = currentAdminName()) {
+fun AdminBrowseScreen(adminName: String = currentAdminName(), imageBytes: ByteArray? = null) {
     // Saves the selected tab when the screen is recreated, such as after rotation.
     var selectedSection by rememberSaveable { mutableStateOf(AdminSection.CAMPSITES) }
 
@@ -149,8 +151,8 @@ fun AdminBrowseScreen(adminName: String = currentAdminName()) {
                 .background(DarkGreen)
                 .padding(padding)
         ) {
-            // Displays the admin's initials and name at the top of the screen.
-            AdminUserHeader(adminName)
+            // Displays the admin's initials and name at the top of the screen and profile picture
+            UserHeader(name = adminName, imageBytes = imageBytes)
 
             // Uses the remaining screen space to show the currently selected section.
             Box(

@@ -129,10 +129,12 @@ private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, v
  * @param onProfileDeleted called after the entrant deletes their profile.
  * @param onQrPayload raw scan callback for US 01.12.01 shared QR navigation.
  * @param qrScannerFactory injectable scanner factory for tests.
+ * @param onProfileUpdated shares saved profile changes with the other role screens.
  */
 @Composable
 fun EntrantApp(
     profile: UserProfile,
+    onProfileUpdated: (UserProfile) -> Unit = {},
     onProfileDeleted: () -> Unit,
     onQrPayload: (String) -> Unit = {},
     qrScannerFactory: @Composable ((QrScanResult) -> Unit) -> QrCodeScanner =
@@ -360,7 +362,10 @@ fun EntrantApp(
                             profilePage = it
                             refreshTrigger++
                         },
-                        onProfileUpdated = { currentProfile = it },
+                        onProfileUpdated = { updated ->
+                            currentProfile = updated
+                            onProfileUpdated(updated)
+                        },
                         onProfileDeleted = onProfileDeleted
                     )
                 }

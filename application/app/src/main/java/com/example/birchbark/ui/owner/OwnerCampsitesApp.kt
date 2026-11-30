@@ -55,9 +55,10 @@ private enum class OwnerTab { CAMPSITES, BOOKINGS, MESSAGES, SENT }
  *
  * @param ownerId the owner's ID, passed to the list and register screens.
  * @param ownerName shown in the header above the bottom-bar screens.
+ * @param imageBytes saved profile photo shown in the owner header.
  */
 @Composable
-fun OwnerCampsitesApp(ownerId: String, ownerName: String = "") {
+fun OwnerCampsitesApp(ownerId: String, ownerName: String = "", imageBytes: ByteArray? = null) {
     //which bottom-bar section is showing
     var tab by rememberSaveable { mutableStateOf(OwnerTab.CAMPSITES) }
     //the reservation whose messages to open, when coming from Bookings
@@ -186,7 +187,7 @@ fun OwnerCampsitesApp(ownerId: String, ownerName: String = "") {
         ) { padding ->
             Column(modifier = Modifier.fillMaxSize().padding(padding)) {
                 if (ownerName.isNotBlank()) {
-                    UserHeader(name = ownerName)
+                    UserHeader(name = ownerName, imageBytes = imageBytes)
                 }
                 Box(modifier = Modifier.weight(1f)) {
                     when (tab) {
