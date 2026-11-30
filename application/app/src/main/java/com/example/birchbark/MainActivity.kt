@@ -140,6 +140,8 @@ private fun BirchBarkRoot(
         )
         is Startup.Ready -> RoleHome(
             profile = state.profile,
+            // Updates profiles with shared roles synchronously
+            onProfileUpdated = { startup = Startup.Ready(it) },
             onProfileDeleted = { onQrClosed(); restart++ },
             pendingQrPayload = pendingQrPayload,
             onQrPayload = onQrPayload,
@@ -163,16 +165,21 @@ private fun CenterContent(content: @Composable () -> Unit) {
  * @param pendingQrPayload request to route only after selecting an assigned role.
  * @param onQrPayload receives internal scan data.
  * @param onQrClosed dismisses QR navigation.
+ * @param onProfileUpdated updates the profile shared by all role screens.
  */
 @Composable
 private fun RoleHome(
     profile: UserProfile,
+    onProfileUpdated: (UserProfile) -> Unit,
     onProfileDeleted: () -> Unit,
     pendingQrPayload: String?,
     onQrPayload: (String) -> Unit,
     onQrClosed: () -> Unit
 ) {
     val roles = profile.roles.map { it.lowercase() }.distinct()
+    // Used to save profileImages across shared role users
+    val photo = remember(profile.profileImage) { profile.profileImage?.toBytes() }
+
     // If admin is a role, it is the default homescreen when entering the app
     val firstRole = when {
         "admin" in roles -> "admin"
@@ -201,7 +208,8 @@ private fun RoleHome(
 
         EditProfileScreen(
             onBack = { viewingProfile = false },
-            onDeleted = onProfileDeleted
+            onDeleted = onProfileDeleted,
+            onProfileUpdated = onProfileUpdated
         )
     } else Column(
         modifier = Modifier
@@ -253,6 +261,7 @@ private fun RoleHome(
                             entrantStateHolder.SaveableStateProvider("entrantHome") {
                                 EntrantApp(
                                     profile = profile,
+                                    onProfileUpdated = onProfileUpdated,
                                     onProfileDeleted = onProfileDeleted,
                                     onQrPayload = onQrPayload
                                 )
@@ -261,11 +270,13 @@ private fun RoleHome(
                     }
                     "owner" -> OwnerCampsitesApp(
                         ownerId = profile.fid,
+                        imageBytes = photo,
                         ownerName = listOf(profile.firstName, profile.lastName)
                             .filter { it.isNotBlank() }.joinToString(" ")
                     )
                     "admin" -> key(adminRefresh) {
                         AdminBrowseScreen(
+                            imageBytes = photo,
                             adminName = listOf(profile.firstName, profile.lastName)
                                 .filter { it.isNotBlank() }.joinToString(" ").ifBlank { "Admin" }
                         )

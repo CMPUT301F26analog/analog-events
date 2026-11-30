@@ -1,7 +1,5 @@
 package com.example.birchbark
-import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.util.Base64
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.LaunchedEffect
 import com.google.firebase.Firebase
@@ -53,8 +51,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.birchbark.model.CampsiteImage
-import com.example.birchbark.model.ImageRepository
 import com.example.birchbark.ui.theme.BirchBarkTheme
 
 /**
@@ -65,6 +61,8 @@ import com.example.birchbark.ui.theme.BirchBarkTheme
  * Loads campsites from `campsites` to match each campsite's `ownerId` to a user
  * document ID, and matches profile photos from uploaded image records by `ownerId`
  * (falling back to initials when no photo is available).
+ * The card reads photobytes from users/{fid}.profileImage, byteMap and decode was removed as it
+ * was redundant.
  */
 @Composable
 fun AdminProfilesScreen() {
@@ -131,29 +129,13 @@ fun AdminProfilesScreen() {
                                 ).joinToString(" ").ifBlank { "Unnamed user" },
                                 email = user.getString("email") ?: "",
                                 phone = user.getString("phoneNumber") ?: "",
+                                imageData = user.getBlob("profileImage")?.toBytes(),
                                 role = roles.joinToString(", ").ifBlank { "Unknown" },
                                 campsite = ownedCampsite?.first ?: "",
-                                area = ownedCampsite?.second ?: "") }
-
-                        // Profile photos have no campsiteId and use the profile ID as ownerId.
-                        ImageRepository().getAllImages(object : ImageRepository.ListCallback {
-                            override fun onLoaded(imagesFromFirestore: List<CampsiteImage>) {
-                                val imageDataByOwnerId = imagesFromFirestore
-                                    .filter { it.campsiteId.isBlank() && it.ownerId.isNotBlank() && it.data.isNotBlank() }
-                                    .groupBy { it.ownerId }
-                                    .mapValues { (_, profileImages) -> profileImages.last().data }
-
-                                profiles = profiles.map { profile ->
-                                    profile.copy(imageData = imageDataByOwnerId[profile.userId])
-                                }
-                                isLoading = false
-                            }
-
-                            override fun onError(error: Exception) {
-                                // Keep the profile list available with initials if photos cannot load.
-                                isLoading = false
-                            }
-                        })
+                                area = ownedCampsite?.second ?: ""
+                            )
+                        }
+                        isLoading = false
                     }
                     .addOnFailureListener { error ->
                         loadError = error.localizedMessage ?: "Could not load profiles."
@@ -529,9 +511,11 @@ private fun ProfileCard(
         contentAlignment = Alignment.Center) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally) {
-            val profileBitmap = remember(profile.imageData) {
-                profile.imageData?.let(::decodeProfileImage)
+                      val profileBitmap = remember(profile.imageData) {
+            profile.imageData?.let { bytes ->
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
             }
+        }
             if (profileBitmap != null) {
                 Image(
                     bitmap = profileBitmap.asImageBitmap(),
@@ -585,7 +569,7 @@ private fun ProfileCard(
  * @property role Comma-separated role(s) assigned to the user.
  * @property campsite Name of the campsite owned by this user, if any.
  * @property area Location/area of the owned campsite, if any.
- * @property imageData Base64 profile photo from the `images` collection, when one exists.
+ * @property imageData saved profile photo bytes, or null when no photo is set.
  */
 private data class ProfilePreview(
     val userId: String,
@@ -596,21 +580,8 @@ private data class ProfilePreview(
     val role: String,
     val campsite: String,
     val area: String,
-    val imageData: String? = null
+    val imageData: ByteArray? = null
 )
-
-/**
- * Decodes the Base64 image data stored for a profile photo.
- *
- * @param data Base64 image data from Firestore.
- * @return the decoded photo, or null if the data is absent or invalid.
- */
-private fun decodeProfileImage(data: String): Bitmap? =
-    runCatching {
-        val encodedData = data.substringAfter(",", data)
-        val bytes = Base64.decode(encodedData, Base64.DEFAULT)
-        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-    }.getOrNull()
 
 /**
  * Holds the active or draft campsite, area, and sorting choices for the profiles list.
