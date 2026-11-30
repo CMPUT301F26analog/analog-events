@@ -31,6 +31,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.birchbark.model.FirestoreMessageRepository
+import com.example.birchbark.model.InviteStatus
+import com.example.birchbark.model.NotificationRepository
+import com.example.birchbark.ui.notifications.NotificationInboxScreen
+import com.google.firebase.firestore.FirebaseFirestore
 
 // See #112 in LLM.md
 
@@ -56,8 +60,15 @@ import com.example.birchbark.model.FirestoreMessageRepository
  * button goes back one screen.
  */
 
-/** The sections in the owner's bottom bar. */
-private enum class OwnerTab { CAMPSITES, BOOKINGS, MESSAGES, SENT }
+/**
+ * The sections in the owner's bottom bar.
+ **/
+private enum class OwnerTab { CAMPSITES, BOOKINGS, MESSAGES }
+
+/**
+ * Screens opened from the owner's notification bell.
+ **/
+private enum class OwnerNoticePage { INBOX, NEW, SENT }
 
 /**
  * Shows whichever owner campsite screen is open.
@@ -72,6 +83,34 @@ fun OwnerCampsitesApp(ownerId: String, ownerName: String = "", imageBytes: ByteA
     var tab by rememberSaveable { mutableStateOf(OwnerTab.CAMPSITES) }
 
     var hasUnreadMessages by remember(ownerId) { mutableStateOf(false) }
+
+    // tracks the owner's notification screen and the unread badge on the header bell.
+    var noticePage by rememberSaveable(ownerId) {
+        mutableStateOf<OwnerNoticePage?>(null)
+    }
+    var hasUnreadNotices by remember(ownerId) { mutableStateOf(false) }
+
+    var pendingInviteCount by remember(ownerId) { mutableStateOf(0) }
+
+    DisposableEffect(ownerId) {
+        // The bell shows received notices and pending invites; Messages has its own badge.
+        val inbox = NotificationRepository().observeInbox(
+            recipientId = ownerId,
+            onResult = { notices, _ -> hasUnreadNotices = notices.any { !it.read } },
+            onFailure = { android.util.Log.w("OwnerNotifications", "Inbox badge unavailable", it) }
+        )
+        val invites = FirebaseFirestore.getInstance().collection("lotteryInvites")
+            .whereEqualTo("toOwnerId", ownerId)
+            .whereEqualTo("status", InviteStatus.PENDING.name)
+            .addSnapshotListener { snapshot, error ->
+                if (error == null && snapshot != null) pendingInviteCount = snapshot.size()
+            }
+
+        onDispose {
+            inbox.remove()
+            invites.remove()
+        }
+    }
 
     DisposableEffect(ownerId) {
         if (ownerId.isBlank()) {
@@ -134,6 +173,55 @@ fun OwnerCampsitesApp(ownerId: String, ownerName: String = "", imageBytes: ByteA
             viewerOwnerId = ownerId,
             onBack = { waitlistLotteryId = null }
         )
+
+    } else if (noticePage != null) {
+        fun backFromNotices() {
+            noticePage = when (noticePage) {
+                OwnerNoticePage.NEW, OwnerNoticePage.SENT -> OwnerNoticePage.INBOX
+                else -> null
+            }
+        }
+
+        BackHandler { backFromNotices() }
+
+        when (noticePage) {
+            OwnerNoticePage.INBOX -> NotificationInboxScreen(
+                fid = ownerId,
+                onBack = { backFromNotices() },
+                onNew = { noticePage = OwnerNoticePage.NEW },
+                ownerActions = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = { viewingInvites = true }) {
+                            val label = if (pendingInviteCount > 0) {
+                                "Lottery invites ($pendingInviteCount)"
+                            } else "Lottery invites"
+                            Text(label, color = BirchBarkColors.Gold)
+                        }
+                        TextButton(onClick = { noticePage = OwnerNoticePage.SENT }) {
+                            Text("Sent", color = BirchBarkColors.Gold)
+                        }
+                    }
+                }
+            )
+
+            OwnerNoticePage.NEW -> OwnerNotificationComposer(
+                ownerId = ownerId,
+                onBack = { noticePage = OwnerNoticePage.INBOX },
+                onWaitlist = { lotteryId ->
+                    // Reuse the organizer's existing waitlist notification form.
+                    noticePage = OwnerNoticePage.INBOX
+                    waitlistLotteryId = lotteryId
+                }
+            )
+
+            OwnerNoticePage.SENT -> SentNotificationsScreen(
+                ownerId = ownerId,
+                onBack = { noticePage = OwnerNoticePage.INBOX }
+            )
+
+            null -> Unit
+        }
+
     } else if (qrFor != null) {
         BackHandler { qrCampsite = null }
         CampsiteQrCodeScreen(campsite = qrFor, onBack = { qrCampsite = null })
@@ -216,15 +304,17 @@ fun OwnerCampsitesApp(ownerId: String, ownerName: String = "", imageBytes: ByteA
                     ) {
                         tab = it; threadId = null
                     }
-                    OwnerTabItem("▤", "Sent", OwnerTab.SENT, tab, "owner-sent-tab") {
-                        tab = it; threadId = null
-                    }
                 }
             }
         ) { padding ->
             Column(modifier = Modifier.fillMaxSize().padding(padding)) {
                 if (ownerName.isNotBlank()) {
-                    UserHeader(name = ownerName, imageBytes = imageBytes)
+                    UserHeader(
+                        name = ownerName,
+                        imageBytes = imageBytes,
+                        hasUnreadNotifications = hasUnreadNotices || pendingInviteCount > 0,
+                        onNotificationsClick = { noticePage = OwnerNoticePage.INBOX }
+                    )
                 }
                 Box(modifier = Modifier.weight(1f)) {
                     when (tab) {
@@ -232,9 +322,6 @@ fun OwnerCampsitesApp(ownerId: String, ownerName: String = "", imageBytes: ByteA
                             ownerId = ownerId,
                             onCampsiteClick = { campsite -> selectedCampsiteId = campsite.id },
                             onRegisterClick = { registering = true },
-                            onReservationsClick = { tab = OwnerTab.BOOKINGS },
-                            onInvitesClick = { viewingInvites = true },
-                            onSentClick = { tab = OwnerTab.SENT },
                             onMessagesClick = { tab = OwnerTab.MESSAGES }
                         )
 
@@ -250,15 +337,9 @@ fun OwnerCampsitesApp(ownerId: String, ownerName: String = "", imageBytes: ByteA
                             MessageCenter(
                                 ownerId, MessageSide.OWNER, initialReservationId = threadId,
                                 onBack = { tab = OwnerTab.CAMPSITES; threadId = null },
-                                onNotifications = { tab = OwnerTab.SENT }
+                                onNotifications = { noticePage = OwnerNoticePage.INBOX }
                             )
                         }
-
-                        //sent notifications (US 02.10.02)
-                        OwnerTab.SENT -> SentNotificationsScreen(
-                            ownerId = ownerId,
-                            onBack = { tab = OwnerTab.CAMPSITES }
-                        )
                     }
                 }
             }

@@ -36,12 +36,17 @@ import java.time.LocalDate
  * @param fid the entrant's FID.
  * @param onBack returns to the previous screen.
  * @param onOpenReservations opens the entrant's reservations page.
+ * @param fid FID of the user whose received notifications are displayed.
+ * @param onNew opens the owner's notification composer when supplied.
+ * @param ownerActions owner shortcuts for lottery invitations and sent history.
  */
 @Composable
 fun NotificationInboxScreen(
     fid: String,
     onBack: () -> Unit,
-    onOpenReservations: () -> Unit = {}
+    onOpenReservations: () -> Unit = {},
+    onNew: (() -> Unit)? = null,
+    ownerActions: (@Composable () -> Unit)? = null
 ) {
     val repository = remember { NotificationRepository() }
 
@@ -88,7 +93,25 @@ fun NotificationInboxScreen(
             Text("‹ Back", color = BirchBarkColors.Gold)
         }
 
-        ScreenTitle("Notifications")
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+        ) {
+            ScreenTitle("Notifications", Modifier.weight(1f))
+
+            if (onNew != null) {
+                Button(
+                    onClick = onNew,
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
+                    colors = com.example.birchbark.ui.theme.birchBarkButtonColors(),
+                    modifier = Modifier.testTag("newOwnerNotification")
+                ) {
+                    Text("✎ New")
+                }
+            }
+        }
+
+        ownerActions?.invoke()
 
         if (error != null) {
             Text(
