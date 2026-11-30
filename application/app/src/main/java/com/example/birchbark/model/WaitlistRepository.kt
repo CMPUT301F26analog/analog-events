@@ -7,12 +7,15 @@ import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.Source
 
 /**
- * Manages entrant membership in lottery waitlists.
+ * US 01.02.01 and US 01.02.02: Manages entrant membership in lottery waitlists.
  */
 class WaitlistRepository {
 
     private val db = FirebaseFirestore.getInstance()
 
+    /**
+     * Possible outcomes of attempting to register for a lottery waitlist.
+     */
     enum class JoinResult {
         JOINED,
         ALREADY_JOINED,
@@ -22,10 +25,15 @@ class WaitlistRepository {
     }
 
     /**
-     * Adds an entrant to a lottery's waitlist.
+     * US 01.02.01: Adds an entrant to a lottery's waitlist.
      *
      * Uses a Firestore transaction to prevent duplicate
      * entries and enforce the waitlist capacity.
+     *
+     * @param lotteryId the lottery document ID.
+     * @param userId the entrant FID used as the waitlist document ID.
+     * @param onResult receives the outcome of the join attempt.
+     * @param onFailure receives validation or Firestore errors.
      */
     fun joinWaitlist(
         lotteryId: String,
@@ -107,6 +115,9 @@ class WaitlistRepository {
             }
     }
 
+    /**
+     * Possible outcomes of attempting to withdraw from a lottery waitlist.
+     */
     enum class LeaveResult {
         LEFT,
         NOT_JOINED,
@@ -117,7 +128,7 @@ class WaitlistRepository {
      * Checks whether an entrant is already registered for a lottery.
      *
      * @param lotteryId The lottery's Firestore document ID.
-     * @param userId The authenticated entrant's Firebase UID.
+     * @param userId The entrant FID used as the waitlist document ID.
      * @param onResult Receives true if the entrant is registered.
      * @param onFailure Receives any Firestore error.
      */
@@ -141,13 +152,13 @@ class WaitlistRepository {
     }
 
     /**
-     * Removes an entrant from a lottery waitlist.
+     * US 01.02.02: Removes an entrant from a lottery waitlist.
      *
      * Uses a Firestore transaction to remove their registration and
      * decrease the waitlist count together.
      *
      * @param lotteryId The lottery's Firestore document ID.
-     * @param userId The authenticated entrant's Firebase UID.
+     * @param userId The entrant FID used as the waitlist document ID.
      * @param onResult Receives the outcome of the removal.
      * @param onFailure Receives any Firestore error.
      */

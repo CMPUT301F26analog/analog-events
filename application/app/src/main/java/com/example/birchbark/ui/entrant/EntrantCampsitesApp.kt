@@ -22,7 +22,7 @@ import com.example.birchbark.model.Review
 import com.example.birchbark.model.ReviewRepository
 
 /**
- * Picks the most recent open lottery for a campsite, or null if none are currently
+ * US 01.01.06: Picks the most recent open lottery for a campsite, or null if none are currently
  * open for registration at [now].
  *
  * @param lotteries all lotteries associated with the campsite.
@@ -311,6 +311,13 @@ fun EntrantWaitlistSection(
     }
 }
 
+/**
+ * US 01.01.06: Explains why registration is unavailable for a campsite lottery.
+ *
+ * @param lottery the selected lottery, or null when none is available.
+ * @param now the current time in epoch milliseconds.
+ * @return a status message, or null when registration is open.
+ */
 fun lotteryMessage(lottery: Lottery?, now: Long): String? {
     if (lottery == null || lottery.id.isBlank()) return "No lottery for this campsite right now."
     return when (LotteryStatusCalculator.status(lottery, now)) {

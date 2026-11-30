@@ -20,6 +20,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
+/**
+ * US 02.11.01: Compose tests for the reservation rules and cancellation policy agreement.
+ * Checks that confirmation requires agreement and state changes reset or disable the action.
+ */
 @RunWith(AndroidJUnit4::class)
 class ReservationRulesConfirmationTest {
 
@@ -33,6 +37,9 @@ class ReservationRulesConfirmationTest {
         cancellationPolicy = "Cancel at least 48 hours in advance."
     )
 
+    /**
+     * Checks that campsite rules are visible before confirming.
+     */
     @Test
     fun campsiteRulesAreDisplayed() {
         composeRule.setContent {
@@ -46,6 +53,9 @@ class ReservationRulesConfirmationTest {
             .assertTextEquals("No campfires after 10 PM.")
     }
 
+    /**
+     * Checks that cancellation policy text is visible.
+     */
     @Test
     fun cancellationPolicyIsDisplayed() {
         composeRule.setContent {
@@ -59,6 +69,9 @@ class ReservationRulesConfirmationTest {
             .assertTextEquals("Cancel at least 48 hours in advance.")
     }
 
+    /**
+     * Checks that confirmation is disabled before the entrant agrees.
+     */
     @Test
     fun confirmButtonIsInitiallyDisabled() {
         composeRule.setContent {
@@ -72,6 +85,9 @@ class ReservationRulesConfirmationTest {
             .assertIsNotEnabled()
     }
 
+    /**
+     * Checks that agreeing to the rules enables confirmation.
+     */
     @Test
     fun checkingAgreementEnablesConfirmation() {
         composeRule.setContent {
@@ -88,6 +104,9 @@ class ReservationRulesConfirmationTest {
             .assertIsEnabled()
     }
 
+    /**
+     * Checks that withdrawing agreement disables confirmation.
+     */
     @Test
     fun uncheckingAgreementDisablesConfirmation() {
         composeRule.setContent {
@@ -107,6 +126,9 @@ class ReservationRulesConfirmationTest {
             .assertIsNotEnabled()
     }
 
+    /**
+     * Checks that confirming communicates agreement to the parent callback.
+     */
     @Test
     fun confirmingPassesAgreementToParent() {
         var confirmed = false
@@ -135,6 +157,9 @@ class ReservationRulesConfirmationTest {
         assertEquals(1, callCount)
     }
 
+    /**
+     * Checks that an externally disabled form prevents confirmation.
+     */
     @Test
     fun disabledFormPreventsConfirmation() {
         composeRule.setContent {
@@ -152,6 +177,9 @@ class ReservationRulesConfirmationTest {
             .assertIsNotEnabled()
     }
 
+    /**
+     * Checks that changed rules require the entrant to agree again.
+     */
     @Test
     fun changingCampsiteRulesResetsAgreement() {
         var currentCampsite by mutableStateOf(campsite)

@@ -208,7 +208,7 @@ class UserRepository(
     }
 
     /**
-     * Updates name, email, and phone number of an existing profile. Role is not changed here.
+     * US 01.07.03: Updates name, email, and phone number of an existing profile. Role is not changed here.
      * Uses similar structure as [addProfile] and [startListening] functions for help. See [9]
      * in References.md, used for documentation.
      */
@@ -269,8 +269,13 @@ class UserRepository(
     }
 
     /**
-     * Deletes the profile document. Uses similar structure as [addProfile]
+     * US 01.08.01: Deletes the profile document. Uses similar structure as [addProfile]
      * and [startListening] functions for help. See [11] in References.md, used for documentation.
+     *
+     * @param fid the profile document ID.
+     * @param authUid the Firebase Authentication UID of the signed-in user.
+     * @param onSuccess called when the deletion succeeds.
+     * @param onFailure receives identity validation or deletion errors.
      */
     fun removeProfile(
         fid: String,

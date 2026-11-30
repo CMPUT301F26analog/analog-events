@@ -19,6 +19,12 @@ import com.example.birchbark.model.AppNotification
 /**
  * US 01.07.02: Lets an entrant choose how to receive
  * confirmation after successfully cancelling a reservation.
+ *
+ * @param reservation the cancelled reservation.
+ * @param campsiteName the display name used in the receipt.
+ * @param onDismiss closes the confirmation dialog.
+ * @param sendNotification saves the receipt and reports the number sent or an error;
+ *   a fake sender may be supplied by UI tests.
  */
 @Composable
 fun CancellationConfirmationDialog(

@@ -54,6 +54,9 @@ class ReservationReceiptActionsTest {
         location = "Alberta"
     )
 
+    /**
+     * Renders receipt actions with a fake notification sender to simulate delivery outcomes.
+     */
     private fun show(
         sender: (
             AppNotification,
@@ -82,6 +85,9 @@ class ReservationReceiptActionsTest {
         }
     }
 
+    /**
+     * Checks that notification and CSV confirmation options are displayed.
+     */
     @Test
     fun showsBothConfirmationOptions() {
 
@@ -100,6 +106,9 @@ class ReservationReceiptActionsTest {
             .assertIsDisplayed()
     }
 
+    /**
+     * Checks that the sender receives a confirmation for the correct entrant and booking.
+     */
     @Test
     fun sendsCorrectReservationNotification() {
 
@@ -127,6 +136,9 @@ class ReservationReceiptActionsTest {
             .assertIsNotEnabled()
     }
 
+    /**
+     * Checks that opting out of notifications does not remove the CSV option.
+     */
     @Test
     fun optedOutEntrantCanStillDownloadCsv() {
 
@@ -147,6 +159,9 @@ class ReservationReceiptActionsTest {
             .assertIsEnabled()
     }
 
+    /**
+     * Checks that a failed send reports an error and leaves the send action available.
+     */
     @Test
     fun failedNotificationAllowsRetry() {
 

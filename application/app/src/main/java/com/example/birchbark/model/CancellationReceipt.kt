@@ -16,6 +16,9 @@ object CancellationReceipt {
      * @param reservation the cancelled reservation.
      * @param campsiteName the name of the cancelled campsite.
      * @param now current time in epoch milliseconds.
+     *
+     * @return an inbox notification addressed to the entrant, with a stable cancellation ID.
+     * @throws IllegalArgumentException if either reservation date is missing.
      */
     fun buildNotification(
         reservation: Reservation,
@@ -47,6 +50,11 @@ object CancellationReceipt {
 
     /**
      * Builds a CSV containing the cancelled reservation details.
+     *
+     * @param reservation the cancelled reservation.
+     * @param campsiteName the name of its campsite.
+     * @return a CSV with the campsite, booking dates and Cancelled status.
+     * @throws IllegalArgumentException if either reservation date is missing.
      */
     fun buildCsv(
         reservation: Reservation,

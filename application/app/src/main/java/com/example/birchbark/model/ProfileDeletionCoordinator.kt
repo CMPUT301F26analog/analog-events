@@ -8,12 +8,28 @@ import com.google.firebase.firestore.Source
 import android.util.Log
 
 
+/**
+ * US 01.08.01: Coordinates deletion of an entrant profile and waitlist memberships.
+ * Removes memberships before deleting the profile so the waitlist counts are updated.
+ *
+ * @param db Firestore instance used to retrieve lotteries.
+ * @param users repository that deletes the profile.
+ * @param waitlists repository used to check and remove memberships.
+ */
 class ProfileDeletionCoordinator(
     private val db: FirebaseFirestore = FirebaseFirestore.getInstance(),
     private val users: UserRepository = UserRepository(),
     private val waitlists: WaitlistRepository = WaitlistRepository()
 ) {
 
+    /**
+     * Validates that the signed-in user owns the profile, then cleans up the waitlists
+     * before deleting the profile. The steps are asynchronous, not one atomic operation.
+     *
+     * @param profile the current user profile, with both FID and authentication UID.
+     * @param onSuccess called once profile deletion succeeds.
+     * @param onFailure called if identity validation or a cleanup step fails.
+     */
     fun deleteProfile(
         profile: UserProfile,
         onSuccess: () -> Unit,
@@ -82,6 +98,16 @@ class ProfileDeletionCoordinator(
             }
     }
 
+    /**
+     * Checks each lottery in sequence and leaves it if the entrant is registered.
+     * Stops at the first failure instead of deleting the profile after incomplete cleanup.
+     *
+     * @param lotteryIds the lottery documents to check.
+     * @param index the next lottery to process.
+     * @param fid the entrant profile ID.
+     * @param onComplete called when every lottery has been processed.
+     * @param onFailure receives the first lookup or removal error.
+     */
     private fun removeMemberships(
         lotteryIds: List<String>,
         index: Int,

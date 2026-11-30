@@ -30,6 +30,9 @@ class ReservationReceiptTest {
         location = "Alberta"
     )
 
+    /**
+     * Checks that the confirmation has the correct recipient, type and stable document ID.
+     */
     @Test
     fun notificationGoesToEntrant() {
         val notification = ReservationReceipt.buildNotification(
@@ -44,6 +47,9 @@ class ReservationReceiptTest {
         )
     }
 
+    /**
+     * Checks that the confirmation text contains the campsite, dates and guest count.
+     */
     @Test
     fun notificationContainsReservationDetails() {
         val notification = ReservationReceipt.buildNotification(
@@ -57,6 +63,9 @@ class ReservationReceiptTest {
         assertTrue(notification.body.contains("3 guest(s)"))
     }
 
+    /**
+     * Checks the CSV header and booking details.
+     */
     @Test
     fun csvContainsReservationDetails() {
         val csv = ReservationReceipt.buildCsv(
@@ -70,6 +79,9 @@ class ReservationReceiptTest {
         )
     }
 
+    /**
+     * Checks that non-positive or invalid guest counts are rejected.
+     */
     @Test
     fun guestCountMustBePositive() {
         assertEquals(3, ReservationReceipt.parseGuestCount("3"))

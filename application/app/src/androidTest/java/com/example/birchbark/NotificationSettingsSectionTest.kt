@@ -21,12 +21,19 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
+/**
+ * US 01.10.01: Compose tests for the notification preference switch, its initial state,
+ * user interactions and whether the control is disabled during saving.
+ */
 @RunWith(AndroidJUnit4::class)
 class NotificationSettingsSectionTest {
 
     @get:Rule
     val composeRule = createComposeRule()
 
+    /**
+     * Checks that the notification preference label is visible.
+     */
     @Test
     fun notificationLabelIsDisplayed() {
         composeRule.setContent {
@@ -40,6 +47,9 @@ class NotificationSettingsSectionTest {
             .assertIsDisplayed()
     }
 
+    /**
+     * Checks that an enabled preference renders the switch on.
+     */
     @Test
     fun switchStartsOnWhenEnabled() {
         composeRule.setContent {
@@ -52,6 +62,9 @@ class NotificationSettingsSectionTest {
         composeRule.onNode(isToggleable()).assertIsOn()
     }
 
+    /**
+     * Checks that a disabled preference renders the switch off.
+     */
     @Test
     fun switchStartsOffWhenDisabled() {
         composeRule.setContent {
@@ -64,6 +77,9 @@ class NotificationSettingsSectionTest {
         composeRule.onNode(isToggleable()).assertIsOff()
     }
 
+    /**
+     * Checks that turning the switch off updates the preference state.
+     */
     @Test
     fun turningNotificationsOffUpdatesSwitch() {
         var savedValue: Boolean? = null
@@ -90,6 +106,9 @@ class NotificationSettingsSectionTest {
         }
     }
 
+    /**
+     * Checks that turning the switch on updates the preference state.
+     */
     @Test
     fun turningNotificationsOnUpdatesSwitch() {
         var savedValue: Boolean? = null
@@ -116,6 +135,9 @@ class NotificationSettingsSectionTest {
         }
     }
 
+    /**
+     * Checks that the disabled switch cannot change the preference.
+     */
     @Test
     fun switchCannotBeUsedWhileSaving() {
         composeRule.setContent {
@@ -131,6 +153,9 @@ class NotificationSettingsSectionTest {
             .assertIsOn()
     }
 
+    /**
+     * Checks that the switch is enabled when interaction is allowed.
+     */
     @Test
     fun switchIsInteractiveWhenAllowed() {
         composeRule.setContent {
