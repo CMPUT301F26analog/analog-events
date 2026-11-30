@@ -250,7 +250,7 @@ fun EntrantApp(
             EntrantLotteryItem(lottery, camp, allCamps, extraCount, res, label, kind, msg, action)
         }
     }
-        // END TBD
+    // END TBD
 
     val name = listOf(currentProfile.firstName, currentProfile.lastName) // changed to var TBD
         .filter { it.isNotBlank() }
@@ -265,7 +265,12 @@ fun EntrantApp(
 
         NotificationInboxScreen(
             fid = currentProfile.fid,
-            onBack = { viewingNotifications = false }
+            onBack = { viewingNotifications = false },
+            onOpenReservations = {
+                viewingNotifications = false
+                tab = EntrantTab.PROFILE
+                profilePage = ProfilePage.RESERVATIONS
+            }
         )
         return
     }
