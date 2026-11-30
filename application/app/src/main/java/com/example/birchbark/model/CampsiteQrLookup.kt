@@ -9,7 +9,7 @@ import com.google.firebase.firestore.Source
  * another Firestore implementation. Only QR reads require the server explicitly.
  *
  * @Note See #[RW-15], #[RW-16], #[RW-17], #[RW-18] in References.md
- * @Note See #[RW+91] in LLM.md
+ * @Note See #192 and #193 in LLM.md
  *
  * @param repository existing campsite persistence implementation.
  */

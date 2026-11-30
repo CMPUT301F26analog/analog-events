@@ -35,7 +35,7 @@ import kotlinx.coroutines.withContext
  * The unique QR payload is derived from the campsite ID created at registration;
  * the bitmap is rendered only when this route (screen) is opened.
  *
- * @Note See #[RW+91] in LLM.md
+ * @Note See #192 and #193 in LLM.md
  *
  * @param campsite the owner's existing, registered campsite.
  * @param onBack returns to its details.

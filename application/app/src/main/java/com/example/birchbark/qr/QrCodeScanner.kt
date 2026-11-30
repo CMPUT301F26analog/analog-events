@@ -2,7 +2,7 @@ package com.example.birchbark.qr
 
 /** US 01.12.01
  *
- * @Note See #[RW+91] in LLM.md
+ * @Note See #192 and #193 in LLM.md
  *
  *  Sealed result interface for a single scanner request.
  **/

@@ -6,7 +6,7 @@ package com.example.birchbark.model
  * Sealed result of validating and resolving a scanned campsite URI (that is, QR code).
  *
  * @Note See #[RW-15], #[RW-16], #[RW-17], #[RW-18] in References.md
- * @Note See #[RW+91] in LLM.md
+ * @Note See #192 and #193 in LLM.md
  **/
 sealed interface CampsiteQrResult {
     /** @property campsite the current campsite returned by the data source. */

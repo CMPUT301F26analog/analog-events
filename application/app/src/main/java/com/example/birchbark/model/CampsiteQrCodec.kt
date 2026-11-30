@@ -8,7 +8,7 @@ package com.example.birchbark.model
  * identifies a campsite, not a user, and grants no access permissions.
  *
  * @Note See #[RW-15], #[RW-16], #[RW-17], #[RW-18] in References.md
- * @Note See #[RW+91] in LLM.md
+ * @Note See #192 and #193 in LLM.md
  */
 class CampsiteQrCodec {
     private val prefix = "birchbark://campsite/"
