@@ -54,9 +54,11 @@ private enum class AdminSection {
  *
  * @param adminName Name displayed in the header; defaults to the signed-in user's name.
  * @param imageBytes the profile image for header shared across roles for a user.
+ * @param onProfileClick opens the signed-in user's profile from the welcome header.
  */
 @Composable
-fun AdminBrowseScreen(adminName: String = currentAdminName(), imageBytes: ByteArray? = null) {
+fun AdminBrowseScreen(adminName: String = currentAdminName(), imageBytes: ByteArray? = null,
+                      onProfileClick: (() -> Unit)? = null) {
     // Saves the selected tab when the screen is recreated, such as after rotation.
     var selectedSection by rememberSaveable { mutableStateOf(AdminSection.CAMPSITES) }
 
@@ -152,7 +154,7 @@ fun AdminBrowseScreen(adminName: String = currentAdminName(), imageBytes: ByteAr
                 .padding(padding)
         ) {
             // Displays the admin's initials and name at the top of the screen and profile picture
-            UserHeader(name = adminName, imageBytes = imageBytes)
+            UserHeader(name = adminName, imageBytes = imageBytes, onProfileClick = onProfileClick)
 
             // Uses the remaining screen space to show the currently selected section.
             Box(

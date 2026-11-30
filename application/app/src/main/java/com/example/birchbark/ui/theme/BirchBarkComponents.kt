@@ -129,6 +129,7 @@ fun Avatar(
  *   (until the notifications screen exists).
  * @param imageBytes optional raw photo bytes passed to [Avatar].
  * @param hasUnreadNotifications when true, displays a dot badge on the notifications bell.
+ * @param onProfileClick opens the current user's profile when the avatar or welcome name is tapped.
  */
 @Composable
 fun UserHeader(
@@ -136,7 +137,8 @@ fun UserHeader(
     modifier: Modifier = Modifier,
     onNotificationsClick: (() -> Unit)? = null,
     imageBytes: ByteArray? = null,
-    hasUnreadNotifications: Boolean = false
+    hasUnreadNotifications: Boolean = false,
+    onProfileClick: (() -> Unit)? = null
 ) {
     Row(
         modifier = modifier
@@ -144,11 +146,21 @@ fun UserHeader(
             .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Avatar(name, imageBytes = imageBytes)
-        Spacer(modifier = Modifier.width(10.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text("Welcome", color = BirchBarkColors.MutedText)
-            Text(name, color = BirchBarkColors.Cream)
+       // group the avatar and welcome text into one profile action
+        Row(
+            modifier = Modifier.weight(1f).then(
+                if (onProfileClick != null) {
+                    Modifier.clickable(onClickLabel = "Open my profile", onClick = onProfileClick)
+                } else Modifier
+            ),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Avatar(name, imageBytes = imageBytes)
+            Spacer(modifier = Modifier.width(10.dp))
+            Column {
+                Text("Welcome", color = BirchBarkColors.MutedText)
+                Text(name, color = BirchBarkColors.Cream)
+            }
         }
         if (onNotificationsClick != null) {
             Box(
@@ -339,13 +351,16 @@ fun PhotoCard(
  * @param onClick called when the card is tapped.
  * @param modifier modifier from the parent layout (tests can add a testTag here).
  * @param bottomEnd something shown at the bottom right, like a status marker.
+ *
  */
 @Composable
 fun CampsiteCard(
     campsite: Campsite,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    bottomEnd: @Composable () -> Unit = {}
+    bottomEnd: @Composable () -> Unit = {},
+    hasUnreadNotifications: Boolean = false,
+    onProfileClick: (() -> Unit)? = null
 ) {
     PhotoCard(
         modifier = modifier,
