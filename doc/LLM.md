@@ -5971,3 +5971,295 @@ composeRule.runOnIdle {
     assertEquals("owner", selectedRole)
 }
 ```
+
+
+---
+
+## Prompt #192 
+
+| Field | Details |
+|---|---|
+| Promptee | Riley Whitford |
+| Agent | ChatGPT |
+| Model | GPT-6 Astra |
+| Date | 11-28-2026 |
+
+### Prompt
+
+Chat, we are creating a campsite booking application. The application allows for entrants, owners, and admins all to perform various functionality. Some of the major features are a lottery system, message system, QR code system, and booking system all in the app.
+
+The app is made in Android Studio with the Kotlin language. 
+
+First lets work on utilizing a camera, scanning a QR code, and generating a QR code (as a campsite owner). We want to reduce coupling (this can be through interfacing). We want to reuse classes if possible (could be through abstraction). We want to reference this article as our primary resource: 
+
+https://blair49.medium.com/how-to-add-qr-code-generation-and-scanning-in-your-android-app-7baff15bd7c6
+
+If you are unsure of something, do NOT assume. Ask me for clarification.
+
+### Answer
+
+Your selected article is:
+
+How to Add QR Code Generation and Scanning in an Android App — Blair Fernandes, May 21, 2023
+
+The article uses two libraries:
+Library	Responsibility
+com.google.zxing:core	Encoding and decoding QR data.
+com.journeyapps:zxing-android-embedded	Android camera-based barcode scanning.
+
+For generation, the article uses MultiFormatWriter, BarcodeFormat.QR_CODE, a BitMatrix, and an Android Bitmap.
+
+For scanning, it launches a camera activity using IntentIntegrator and retrieves the scanned contents through onActivityResult(). 
+Medium
+
+Necessary adaptation for Jetpack Compose
+There is one important difference between the article and our application: its scanning API is deprecated.
+
+The JourneyApps library now recommends ScanContract and ScanOptions instead of IntentIntegrator. Android's Compose Activity Result API allows us to integrate these through rememberLauncherForActivityResult(). 
+GitHub+1
+
+Article's implementation	Proposed BirchBark implementation
+MultiFormatWriter	Retain
+BarcodeFormat.QR_CODE	Retain
+BitMatrix	Retain
+Android Bitmap	Retain
+ImageView	Compose Image
+IntentIntegrator	ScanOptions
+onActivityResult()	ScanContract and rememberLauncherForActivityResult()
+
+This also follows an existing pattern in CampsiteGalleryScreen.kt, which already uses rememberLauncherForActivityResult() for selecting campsite photos.
+
+JourneyApps documents the following dependency for Android SDK 24 and above:
+implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+
+
+It also includes ZXing Core transitively. We can declare Core explicitly if appropriate for the project's dependency configuration. 
+GitHub
+
+
+We can keep the article as our primary implementation resource, with the official library documentation supporting the API changes.
+1. Proposed software architecture
+Given your preference for low coupling, abstraction, and class reuse, I would separate the functionality into four responsibilities:
+Responsibility	Purpose
+QR encoding and decoding	Determines what information a BirchBark QR code contains.
+QR image generation	Converts information into a scannable image.
+QR scanning	Handles the camera and returns scanned information.
+Campsite retrieval	Retrieves the corresponding campsite using the existing repository.
+
+Neither the scanner nor the generator should need to know what a Campsite, Lottery, or UserProfile is.
+1.1. Proposed package structure
+The following would be an extension of the existing project structure, not a replacement.
+com.example.birchbark
+
+ model
+
+ Campsite.kt
+
+ CampsiteRepository.kt
+
+ CampsiteQrCodec.kt
+ New
+
+ qr
+
+QrCodeGenerator.kt
+New
+ZXingQrCodeGenerator.kt
+New
+QrCodeScanner.kt
+New
+ZXingQrCodeScanner.kt
+New
+QrScanResult.kt
+New
+
+ ui
+
+ owner
+
+CampsiteQrCodeScreen.kt
+New
+CampsiteDetailsScreen.kt
+Modify
+OwnerCampsitesApp.kt
+Modify
+
+ entrant
+
+EntrantCampsitesApp.kt
+Modify
+SearchCampsitesScreen.kt
+Modify
+
+
+
+
+New file
+Modified file
+Existing file
+
+
+This is a proposed structure. We can consolidate some of these files if their implementations are sufficiently small.
+1.2. Interfaces and polymorphism
+For example, we could define the following interface for QR generation:
+interface QrCodeGenerator {
+
+    fun generate(
+        data: String,
+        size: Int
+    ): Bitmap
+}
+
+
+The ZXing implementation would implement that interface:
+class ZXingQrCodeGenerator : QrCodeGenerator {
+
+    override fun generate(
+        data: String,
+        size: Int
+    ): Bitmap {
+        // ZXing implementation
+    }
+}
+
+
+Likewise, we could abstract the scanner:
+interface QrCodeScanner {
+
+    fun scan()
+}
+
+
+The concrete scanner implementation would manage the Activity Result launcher, with results delivered through a callback supplied when the scanner is created.
+
+The benefit is that if we eventually replace ZXing with another library, the application-specific screens and campsite models do not need to change substantially.
+2.3. UML class diagram
+Proposed dependencies. The application interfaces with QR functionality without depending directly on ZXing in its presentation logic.
+The CampsiteQrCodec would contain pure Kotlin logic. It would have no dependency on Android, Firebase, or ZXing, making it straightforward to unit test.
+
+We can use a narrow repository interface or inject a campsite-loading function if we need to mock retrieval during testing, without refactoring the entire existing CampsiteRepository.
+3. What should the QR code contain?
+There are several approaches available.
+Approach	Example QR contents	Considerations
+Firestore document ID	a7Kp92Xb3mL8qT5nR2vC	Simple, but has no application identifier.
+Custom URI	birchbark://campsite/a7Kp92Xb3mL8qT5nR2vC	Identifies the application, resource type, and campsite.
+HTTPS URL	https://example.com/campsite/abc123	Can support external links but requires additional infrastructure for verified Android App Links.
+Serialized campsite	JSON containing campsite details	Larger QR code and potentially outdated information.
+
+I recommend the custom URI approach.
+
+For example:
+birchbark://campsite/a7Kp92Xb3mL8qT5nR2vC
+
+
+This also allows us to extend the QR system in the future, should the application require QR codes for other resources.
+
+The CampsiteQrCodec would handle constructing and validating this format.
+3.1. Should we store QR code images in Firebase?
+My recommendation is not to store the actual image.
+
+The QR code can be regenerated locally from the campsite's existing Firestore ID.
+
+This would provide several advantages:
+- No additional Firestore collection.
+- No additional image storage requirements.
+- No additional database writes for QR generation.
+- Editing campsite details does not invalidate previously distributed QR codes.
+- Existing campsites can also have QR codes generated.
+- Deleted campsites no longer resolve when retrieved from Firestore, provided the lookup verifies current server data.
+However, the acceptance criteria explicitly require automatic generation upon registration. We need to agree on whether automatically establishing the QR payload at registration and rendering its image when requested satisfies that requirement, or whether the bitmap itself must be generated at registration.
+4. Proposed application workflow
+Owner workflow
+Register campsite
+Firestore assigns unique ID
+Construct QR payload
+Generate QR image
+View QR code
+Entrant workflow
+Tap Scan QR Code
+Open camera scanner
+Decode and validate data
+Retrieve campsite by ID
+Open campsite details
+For the entrant, we should distinguish between an invalid QR code, a deleted or nonexistent campsite, a network error, denied camera permission, an unavailable camera, and a cancelled scan.
+
+The QR code should not bypass authentication, role restrictions, or existing Firestore security rules.
+5. Testing requirements
+Following the existing application's pattern of separating testable logic from Firestore and Compose:
+Test	Expected result
+Encode valid campsite ID	Valid BirchBark QR payload.
+Decode valid QR payload	Original campsite ID returned.
+Decode unrelated QR code	Rejected.
+Decode empty or malformed payload	Rejected.
+Generate QR codes for different campsites	Different encoded contents.
+Generate QR repeatedly for the same campsite	Same encoded contents.
+Scan existing campsite	Opens existing campsite details.
+Scan deleted campsite	Displays an error after verifying the database.
+Cancel scanning	Returns to the previous screen.
+Deny camera permission	Handles denial without crashing.
+Register campsite	QR code becomes available automatically.
+Edit campsite details	Previously generated QR remains valid.
+
+---
+
+## Prompt #193 
+
+| Field | Details |
+|---|---|
+| Promptee | Riley Whitford |
+| Agent | ChatGPT |
+| Model | GPT-6 Astra |
+| Date | 11-28-2026 |
+
+### Prompt
+
+Here are my QR system design decisions:
+What should the QR code contain?
+Custom BirchBark URI
+
+When should the QR image be generated?
+Generate locally when viewed
+
+Where should entrants access the QR scanner?
+Dedicated navigation tab
+
+What should owners be able to do with their QR code?
+View, save and share
+
+What type of camera interface should we use?
+JourneyApps built-in scanner
+
+Should QR codes work outside BirchBark?
+External scanner support
+
+Additional requirements: When generating the relevant code, follow Kotlin KDocs. Each file should have the appropriate header describing what the file does, what user story it links too, what are the parameters and return values for functions. Define it it is concrete, abstract, or an interface, etc. When making test cases, there should be one that tests the functionality (do the functions work as tests, like stubs). And one test file that is more unit testing (testing the UI and the navigability).
+
+### Answer
+
+Supporting external scanners introduces another entry point into BirchBark. We will need to implement Android deep linking, allowing the application to receive a URI such as:
+birchbark://campsite/a7Kp92Xb3mL8qT5nR2vC
+
+
+This requires changes to AndroidManifest.xml and MainActivity.kt.
+
+One limitation is that not every phone's native camera application recognizes custom URI schemes. Third-party scanners that dispatch custom URI intents can open BirchBark, but universal native camera compatibility would require a different approach, generally using verified HTTPS Android App Links.
+
+```C
+Code prompts were supplied here
+```
+
+---
+
+## Prompt #194 
+
+| Field | Details |
+|---|---|
+| Promptee | Riley Whitford |
+| Agent | ChatGPT |
+| Model | GPT-6 Astra |
+| Date | 11-28-2026 |
+
+### Prompt
+
+
+### Answer
