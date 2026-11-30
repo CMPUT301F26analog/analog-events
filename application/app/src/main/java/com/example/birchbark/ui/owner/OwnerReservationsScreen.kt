@@ -211,7 +211,9 @@ fun OwnerReservationsList(
         ScreenTitle("Reservations")
 
         //pill tabs in the admin bottom bar's colours: gold when selected
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
             TabButton("Active", OwnerReservationTab.ACTIVE, selectedTab, "ownerActiveTab") { selectedTab = it }
             TabButton("Past", OwnerReservationTab.PAST, selectedTab, "ownerPastTab") { selectedTab = it }
             TabButton("Cancelled", OwnerReservationTab.CANCELLED, selectedTab, "ownerCancelledTab") { selectedTab = it }

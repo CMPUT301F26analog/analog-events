@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import com.example.birchbark.ui.theme.ChipKind
@@ -195,7 +196,9 @@ fun EntrantReservationsScreen(
         } else {
             ScreenTitle("My Reservations")
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
                 //the selected tab is the disabled one, and its disabled colours are the gold "selected" look
                 TabButton(
                     text = "Active",
