@@ -214,10 +214,12 @@ fun OwnerCampsitesApp(ownerId: String, ownerName: String = "", imageBytes: ByteA
                 }
             )
 
-            OwnerNoticePage.SENT -> SentNotificationsScreen(
-                ownerId = ownerId,
-                onBack = { noticePage = OwnerNoticePage.INBOX }
-            )
+            OwnerNoticePage.SENT -> Box(Modifier.testTag("ownerSentNotificationsScreen")) {
+                SentNotificationsScreen(
+                    ownerId = ownerId,
+                    onBack = { noticePage = OwnerNoticePage.INBOX }
+                )
+            }
 
             null -> Unit
         }
