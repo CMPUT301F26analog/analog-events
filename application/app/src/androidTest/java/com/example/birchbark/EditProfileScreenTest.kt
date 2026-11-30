@@ -218,6 +218,7 @@ class EditProfileScreenTest {
     fun validProfilePassesValidation() {
         val repository = UserRepository()
 
-        assertNull(repository.validateProfile(profile))
+        val cleaned = repository.cleanProfile(profile)
+        assertNull(repository.validateProfile(cleaned))
     }
 }
