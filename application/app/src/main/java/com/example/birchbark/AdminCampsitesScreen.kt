@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,6 +64,11 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.semantics.Role
 import com.example.birchbark.model.Lottery
 import com.example.birchbark.model.RegistrationChecker
+import com.example.birchbark.ui.theme.GlyphIcon
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
 
 /**
  * Loads and displays campsites for an admin to browse, filter, inspect, and remove
@@ -227,7 +234,11 @@ fun AdminCampsitesScreen() {
                     onClick = {
                         draftFilters = appliedFilters
                         showFilters = true
-                    }) { Text("Filter", color = Gold) } }
+                    }) { Icon(
+                    painter = painterResource(R.drawable.ic_filter_tune),
+                    contentDescription = "Filter campsites",
+                    tint = Gold
+                ) } }
 
             // Shows different content depending on whether loading succeeded or found results.
             if (isLoading) {
@@ -619,17 +630,25 @@ private fun CampsiteCard(
                 text = campsite.location,
                 style = MaterialTheme.typography.bodyMedium,
                 color = Cream)
+
+            val detailsInteraction = remember { MutableInteractionSource() }
+            val detailsPressed by detailsInteraction.collectIsPressedAsState()
+
             Button(
                 onClick = onDetailsClick,
+                interactionSource = detailsInteraction,
                 modifier = Modifier
                     .testTag("campsite-details-${campsite.name}")
                     .align(Alignment.End)
-                    .padding(top = 12.dp),
+                    .padding(top = 12.dp)
+                    .width(48.dp)
+                    .height(28.dp),
+                contentPadding = PaddingValues(0.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Gold,
-                    contentColor = DarkGreen
-                ))
-            { Text("→") } } } } }
+                    containerColor = if (detailsPressed) Gold else DarkGreen.copy(alpha = 0.75f),
+                    contentColor = if (detailsPressed) Color.Black else Gold
+                )
+            ) { GlyphIcon("→", modifier = Modifier.offset(y = (-6).dp)) } } } } }
 
 
 /**
