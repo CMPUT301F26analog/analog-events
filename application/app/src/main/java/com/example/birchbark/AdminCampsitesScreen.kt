@@ -5,7 +5,7 @@ import android.graphics.BitmapFactory
 import android.util.Base64
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.foundation.layout.ColumnScope
+
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
 import androidx.compose.ui.platform.testTag
@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -61,7 +63,11 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.semantics.Role
 import com.example.birchbark.model.Lottery
-
+import com.example.birchbark.ui.theme.GlyphIcon
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
 
 /**
  * Loads and displays campsites for an admin to browse, filter, inspect, and remove
@@ -173,7 +179,7 @@ fun AdminCampsitesScreen() {
             !lottery.drawn &&
                     now >= lottery.registrationStart &&
                     now < lottery.registrationEnd
-         }
+        }
         .flatMap { it.campsiteIds }
         .toSet()
 
@@ -231,7 +237,11 @@ fun AdminCampsitesScreen() {
                     onClick = {
                         draftFilters = appliedFilters
                         showFilters = true
-                    }) { Text("Filter", color = Gold) } }
+                    }) { Icon(
+                    painter = painterResource(R.drawable.ic_filter_tune),
+                    contentDescription = "Filter campsites",
+                    tint = Gold
+                ) } }
 
             // Shows different content depending on whether loading succeeded or found results.
             if (isLoading) {
@@ -250,19 +260,16 @@ fun AdminCampsitesScreen() {
                 )
             }
             else {
-                LazyRow(
+                AdminCampsiteBrowseContent(
+                    campsites = visibleCampsites,
+                    onCampsiteSelected = { selectedCampsite = it },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1f),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                        horizontal = 20.dp,
-                        vertical = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    // Creates one card for each campsite that passed the filters.
-                    items(visibleCampsites) { campsite ->
-                        CampsiteCard(campsite) {
-                            selectedCampsite = campsite } } } } } }
+                        .weight(1f)
+                )
+            }
+        }
+    }
 
     // Shows the filter dialog while the admin chooses campsite search options.
     if (showFilters) {
@@ -554,35 +561,7 @@ private fun AdminCampsiteDetailsFlow(
         )
     }
 }
-/**
- * Displays campsite cards for admin browsing without loading data from Firebase.
- *
- * @param campsites campsites to display.
- * @param onCampsiteSelected called when the admin opens a campsite's details.
- */
-@Composable
-internal fun ColumnScope.AdminCampsiteBrowseContent(
-    campsites: List<CampsitePreview>,
-    onCampsiteSelected: (CampsitePreview) -> Unit
-) {
-    LazyRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .weight(1f),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(
-            horizontal = 20.dp,
-            vertical = 12.dp
-        ),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        items(campsites) { campsite ->
-            CampsiteCard(campsite) {
-                onCampsiteSelected(campsite)
-            }
-        }
-    }
-}
+
 /**
  * Displays a campsite photo when one is available, with its rating, name, location, and details action.
  *
@@ -651,17 +630,25 @@ private fun CampsiteCard(
                 text = campsite.location,
                 style = MaterialTheme.typography.bodyMedium,
                 color = Cream)
+
+            val detailsInteraction = remember { MutableInteractionSource() }
+            val detailsPressed by detailsInteraction.collectIsPressedAsState()
+
             Button(
                 onClick = onDetailsClick,
+                interactionSource = detailsInteraction,
                 modifier = Modifier
                     .testTag("campsite-details-${campsite.name}")
                     .align(Alignment.End)
-                    .padding(top = 12.dp),
+                    .padding(top = 12.dp)
+                    .width(48.dp)
+                    .height(28.dp),
+                contentPadding = PaddingValues(0.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Gold,
-                    contentColor = DarkGreen
-                ))
-            { Text("→") } } } } }
+                    containerColor = if (detailsPressed) Gold else DarkGreen.copy(alpha = 0.75f),
+                    contentColor = if (detailsPressed) Color.Black else Gold
+                )
+            ) { GlyphIcon("→", modifier = Modifier.offset(y = (-6).dp)) } } } } }
 
 
 /**
@@ -720,6 +707,26 @@ private data class CampsiteFilters(
     val minRating: String = "",
     val activeLotteryOnly: Boolean = false
 )
+
+/** Renders campsite cards independently so tests can supply sample data without Firebase. */
+@Composable
+internal fun AdminCampsiteBrowseContent(
+    campsites: List<CampsitePreview>,
+    onCampsiteSelected: (CampsitePreview) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    LazyRow(
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        items(campsites) { campsite ->
+            CampsiteCard(campsite) { onCampsiteSelected(campsite) }
+        }
+    }
+}
+
 private val DarkGreen = Color(0xFF1B3232)
 private val TealCard = Color(0xFF244746)
 private val Gold = Color(0xFFD6A266)
@@ -730,8 +737,9 @@ private val Cream = Color(0xFFFFFBF5)
  */
 @Preview(showBackground = true)
 @Composable
-internal fun AdminCampsitesScreenPreview() {
+private fun AdminCampsitesScreenPreview() {
     BirchBarkTheme {
         AdminCampsitesScreen()
     }
 }
+

@@ -165,7 +165,7 @@ fun ReviewScreen(
             }
         }
 
-        // See [TBD 5] in LLM.md
+        // See #171 in LLM.md
         errors.forEach {
             Text(it, color = MaterialTheme.colorScheme.error)
         }

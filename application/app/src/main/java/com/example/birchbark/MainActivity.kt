@@ -217,25 +217,23 @@ private fun RoleHome(
             .statusBarsPadding()
     ) {
 
-        // allow owner or admin to select and edit their profile
-        if (selected == "owner" || selected == "admin") {  // selected == 'entrant'
-            TextButton(
-                onClick = { viewingProfile = true }
-            ) {
-                Text("My Profile")
-            }
-        }
-
+        // keep the role switch directly below the system status bar
         if (roles.size > 1) {
-
-            Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 20.dp),
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("${selected.replaceFirstChar { it.uppercase() }} mode",
-                    style = MaterialTheme.typography.titleMedium)
-                TextButton(onClick = { onQrClosed(); activeRole = null }) { Text("Switch role") }
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    "${selected.replaceFirstChar { it.uppercase() }} mode",
+                    style = MaterialTheme.typography.titleMedium
+                )
+                TextButton(onClick = { onQrClosed(); activeRole = null }) {
+                    Text("Switch role")
+                }
             }
         }
+
         Box(modifier = Modifier.weight(1f)) {
             key(selected) {
                 when (selected) {
@@ -272,12 +270,14 @@ private fun RoleHome(
                     "owner" -> OwnerCampsitesApp(
                         ownerId = profile.fid,
                         imageBytes = photo,
+                        onProfileClick = { viewingProfile = true },
                         ownerName = listOf(profile.firstName, profile.lastName)
                             .filter { it.isNotBlank() }.joinToString(" ")
                     )
                     "admin" -> key(adminRefresh) {
                         AdminBrowseScreen(
                             imageBytes = photo,
+                            onProfileClick = { viewingProfile = true },
                             adminName = listOf(profile.firstName, profile.lastName)
                                 .filter { it.isNotBlank() }.joinToString(" ").ifBlank { "Admin" }
                         )

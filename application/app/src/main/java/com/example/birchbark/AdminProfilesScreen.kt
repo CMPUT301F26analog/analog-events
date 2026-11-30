@@ -1,5 +1,5 @@
 package com.example.birchbark
-import androidx.compose.foundation.layout.ColumnScope
+
 import androidx.compose.ui.platform.testTag
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
@@ -208,12 +208,17 @@ fun AdminProfilesScreen() {
                     modifier = Modifier.padding(20.dp)
                 )
             }
-            else {AdminProfileBrowseContent(
-                profiles = sortedProfiles,
-                onProfileSelected = { selectedProfile = it }
-            )
-               }}}
-
+            else {
+                AdminProfileBrowseContent(
+                    profiles = sortedProfiles,
+                    onProfileSelected = { selectedProfile = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                )
+            }
+        }
+    }
 
     // Shows the filter dialog while the admin is choosing profile filters.
     if (showFilters) {
@@ -382,32 +387,50 @@ fun AdminProfilesScreen() {
     // This dialog asks one more time before deleting the profile from Firebase.
     // profile is the profile selected in the details dialog for removal.
     profileToDelete?.let { profile ->
-        AdminProfileDeleteConfirmationDialog(
-            profileName = profile.name,
-            deleteError = deleteError,
-            onCancel = {
+        AlertDialog(
+            onDismissRequest = {
                 profileToDelete = null
-                deleteError = null
-            },
-            onDelete = {
-                Firebase.firestore
-                    .collection("users")
-                    .document(profile.userId)
-                    .delete()
-                    .addOnSuccessListener {
-                        profiles = profiles.filterNot {
-                            it.userId == profile.userId
-                        }
+                deleteError = null },
+            containerColor = ProfileCardColor,
+            title = {
+                Text("Delete profile?", color = ProfileCream) },
+            text = {
+                Column {
+                    Text("Delete ${profile.name} from the profiles?",
+                        color = ProfileCream)
+                    // If Firebase gives an error, it shows up here.
+                    deleteError?.let { error ->
+                        Text(error, color = ProfileCream) } } },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        // Deletes the user's document from the Firestore users collection.
+                        Firebase.firestore
+                            .collection("users")
+                            .document(profile.userId)
+                            .delete()
+                            .addOnSuccessListener {
+                                // The profile disappears from the screen after Firebase says it worked.
+                                profiles = profiles.filterNot {
+                                    it.userId == profile.userId
+                                }
+                                profileToDelete = null
+                                deleteError = null
+                            }
+                            .addOnFailureListener { error ->
+                                // Keeps the dialog open and shows the error if the delete fails.
+                                deleteError =
+                                    error.localizedMessage ?: "Could not delete profile." } }) {
+                    Text("Delete", color = ProfileGold) } },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        // Cancel closes the dialog and does not delete the profile.
                         profileToDelete = null
-                        deleteError = null
-                    }
-                    .addOnFailureListener { error ->
-                        deleteError =
-                            error.localizedMessage ?: "Could not delete profile."
-                    }
-            }
-        )
-    }}
+                        deleteError = null }) {
+                    Text("Cancel", color = ProfileCream) } }) }
+
+}
 
 /**
  * Displays a read-only dropdown field for choosing a profile filter or sort option.
@@ -488,11 +511,11 @@ private fun ProfileCard(
         contentAlignment = Alignment.Center) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally) {
-                      val profileBitmap = remember(profile.imageData) {
-            profile.imageData?.let { bytes ->
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+            val profileBitmap = remember(profile.imageData) {
+                profile.imageData?.let { bytes ->
+                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                }
             }
-        }
             if (profileBitmap != null) {
                 Image(
                     bitmap = profileBitmap.asImageBitmap(),
@@ -577,41 +600,40 @@ private data class ProfileFilters(
     val sortOrder: String = "A–Z"
 )
 
-private val ProfileBackground = Color(0xFF1B3232)
-private val ProfileCardColor = Color(0xFF244746)
-private val ProfileTeal = Color(0xFF168F83)
-private val ProfileGold = Color(0xFFD6A266)
-private val ProfileCream = Color(0xFFFFFBF5)
-//Previews the admin profiles screen in Android Studio.
-// It uses the screen's normal default state without needing a signed-in Firebase user.
-@Preview(showBackground = true)
+/** Renders profile cards independently so tests can supply sample data without Firebase. */
 @Composable
-private fun AdminProfilesScreenPreview() {
-    BirchBarkTheme { AdminProfilesScreen() } }
-/**
- * Shows the confirmation dialog before an admin deletes a profile.
- *
- * @param profileName name shown in the confirmation message.
- * @param deleteError optional error shown if deletion fails.
- * @param onDelete called when the admin confirms deletion.
- * @param onCancel called when the admin cancels or dismisses the dialog.
- */
+internal fun AdminProfileBrowseContent(
+    profiles: List<ProfilePreview>,
+    onProfileSelected: (ProfilePreview) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    LazyRow(
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        items(profiles) { profile ->
+            ProfileCard(profile) { onProfileSelected(profile) }
+        }
+    }
+}
 @Composable
 internal fun AdminProfileDeleteConfirmationDialog(
     profileName: String,
-    deleteError: String? = null,
     onDelete: () -> Unit,
     onCancel: () -> Unit
 ) {
     AlertDialog(
         onDismissRequest = onCancel,
-        containerColor = ProfileCardColor,
-        title = { Text("Delete profile?", color = ProfileCream) },
+        title = {
+            Text("Delete profile?", color = ProfileCream)
+        },
         text = {
-            Column {
-                Text("Delete $profileName from the profiles?", color = ProfileCream)
-                deleteError?.let { Text(it, color = ProfileCream) }
-            }
+            Text(
+                "Delete $profileName from the profiles?",
+                color = ProfileCream
+            )
         },
         confirmButton = {
             TextButton(
@@ -628,36 +650,19 @@ internal fun AdminProfileDeleteConfirmationDialog(
             ) {
                 Text("Cancel", color = ProfileCream)
             }
-        }
+        },
+        containerColor = ProfileCardColor
     )
 }
-/**
- * Displays profile cards for admin browsing without loading profiles from Firebase.
- *
- * @param profiles profiles to display.
- * @param onProfileSelected called when the admin opens a profile's details.
- */
-@Composable
-internal fun ColumnScope.AdminProfileBrowseContent(
-    profiles: List<ProfilePreview>,
-    onProfileSelected: (ProfilePreview) -> Unit
-) {
-    LazyRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .weight(1f),
-        contentPadding = PaddingValues(
-            horizontal = 20.dp,
-            vertical = 12.dp
-        ),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        items(profiles) { profile ->
-            ProfileCard(profile) {
-                onProfileSelected(profile)
-            }
-        }
 
-      }
-    }
+private val ProfileBackground = Color(0xFF1B3232)
+private val ProfileCardColor = Color(0xFF244746)
+private val ProfileTeal = Color(0xFF168F83)
+private val ProfileGold = Color(0xFFD6A266)
+private val ProfileCream = Color(0xFFFFFBF5)
+//Previews the admin profiles screen in Android Studio.
+// It uses the screen's normal default state without needing a signed-in Firebase user.
+@Preview(showBackground = true)
+@Composable
+private fun AdminProfilesScreenPreview() {
+    BirchBarkTheme { AdminProfilesScreen() } }

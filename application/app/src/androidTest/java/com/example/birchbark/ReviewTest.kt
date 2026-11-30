@@ -10,7 +10,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// See [TBD 2] in LLM.md
+// See #142 in LLM.md
 
 /**
  * Unit tests for reviews: the validator, the rating maths, and that an invalid

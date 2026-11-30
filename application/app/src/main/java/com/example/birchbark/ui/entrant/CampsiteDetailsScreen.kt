@@ -99,7 +99,7 @@ fun CampsiteDetailsScreen(
     onSelectCampsite: (Campsite) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    // See [TBD 10] in LLM.md
+    // See #157 in LLM.md
     var selectedSection by remember { mutableStateOf(DetailsSection.DESCRIPTION) }
     var repoImages by remember(campsite.id) { mutableStateOf(emptyList<CampsiteImage>()) }
     androidx.compose.runtime.LaunchedEffect(campsite.id) {
@@ -312,7 +312,7 @@ fun CampsiteDetailsScreen(
     }
 }
 
-// See [TBD 9] in LLM.md
+// See #158 in LLM.md
 /**
  * Displays a card showing the [campsite]'s location name, formatted coordinates, and an
  * interactive [com.example.birchbark.ui.owner.CampsiteMap] when valid coordinates are available.

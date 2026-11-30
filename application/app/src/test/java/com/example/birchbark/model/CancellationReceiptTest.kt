@@ -24,6 +24,9 @@ class CancellationReceiptTest {
         )
     )
 
+    /**
+     * Checks the cancellation notification recipient, type and stable document ID.
+     */
     @Test
     fun notificationGoesToEntrant() {
         val notification = CancellationReceipt.buildNotification(
@@ -38,6 +41,9 @@ class CancellationReceiptTest {
         )
     }
 
+    /**
+     * Checks that the receipt includes the campsite name and cancelled booking dates.
+     */
     @Test
     fun notificationContainsReservationDetails() {
         val notification = CancellationReceipt.buildNotification(
@@ -49,6 +55,9 @@ class CancellationReceiptTest {
         assertTrue(notification.body.contains("Dec 5, 2026"))
     }
 
+    /**
+     * Checks that the CSV has the expected booking details and cancellation status.
+     */
     @Test
     fun csvContainsCancellationDetails() {
         val csv = CancellationReceipt.buildCsv(

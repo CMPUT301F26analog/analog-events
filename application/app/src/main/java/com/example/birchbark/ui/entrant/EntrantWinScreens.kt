@@ -290,6 +290,7 @@ fun toListItems(reservations: List<Reservation>, campsites: Map<String, Campsite
  * @property isSaving true while confirming or declining, so buttons can't be tapped twice.
  * @property confirmingDecline true while the "are you sure" dialog for declining is open.
  * @property confirmed true once the reservation is saved; shows the confirmation (US 01.05.01).
+ * @property guestCountText the entrant's guest-count input for the receipt (US 01.05.02).
  */
 data class PickDatesUiState(
     val lottery: Lottery? = null,
@@ -318,6 +319,8 @@ data class PickDatesUiState(
  * ([ReservationRulesConfirmation]) before confirming. They can decline
  * instead, after an "are you sure" dialog. Once saved, Eliza's
  * [ReservationConfirmationScreen] shows what was booked (US 01.05.01).
+ * US 01.05.02: validates the guest count and passes the confirmed booking details
+ * to the notification and CSV receipt actions.
  *
  * US 01.04.02 (added by Yash): if the lottery had more than one campsite, the
  * winner first picks which campsite they want, then picks dates for that one.
@@ -577,6 +580,8 @@ private fun loadBookings(
 /**
  * Draws the pick dates screen from [state]. Has no logic of its own, so UI
  * tests can pass in any state without Firestore.
+ *
+ * @param onGuestCountChange updates the guest-count field used in the reservation receipt (US 01.05.02).
  */
 @Composable
 fun PickDatesContent(

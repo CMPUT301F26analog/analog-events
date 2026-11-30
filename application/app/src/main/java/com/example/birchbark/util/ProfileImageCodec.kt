@@ -1,6 +1,6 @@
 package com.example.birchbark.util
 
-// See [TBD 6] in LLM.md
+// See #155 in LLM.md
 
 import android.content.ContentResolver
 import android.graphics.Bitmap

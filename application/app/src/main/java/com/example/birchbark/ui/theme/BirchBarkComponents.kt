@@ -51,7 +51,7 @@ import androidx.compose.foundation.layout.offset
 import com.example.birchbark.model.CampsiteImage
 import com.example.birchbark.model.ImageRepository
 
-// See [TBD 6] in LLM.md
+// See #151 in LLM.md
 
 /**
  * Makes initials from the first letters of up to two words
@@ -129,6 +129,7 @@ fun Avatar(
  *   (until the notifications screen exists).
  * @param imageBytes optional raw photo bytes passed to [Avatar].
  * @param hasUnreadNotifications when true, displays a dot badge on the notifications bell.
+ * @param onProfileClick opens the current user's profile when the avatar or welcome name is tapped.
  */
 @Composable
 fun UserHeader(
@@ -136,7 +137,8 @@ fun UserHeader(
     modifier: Modifier = Modifier,
     onNotificationsClick: (() -> Unit)? = null,
     imageBytes: ByteArray? = null,
-    hasUnreadNotifications: Boolean = false
+    hasUnreadNotifications: Boolean = false,
+    onProfileClick: (() -> Unit)? = null
 ) {
     Row(
         modifier = modifier
@@ -144,11 +146,21 @@ fun UserHeader(
             .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Avatar(name, imageBytes = imageBytes)
-        Spacer(modifier = Modifier.width(10.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text("Welcome", color = BirchBarkColors.MutedText)
-            Text(name, color = BirchBarkColors.Cream)
+       // group the avatar and welcome text into one profile action
+        Row(
+            modifier = Modifier.weight(1f).then(
+                if (onProfileClick != null) {
+                    Modifier.clickable(onClickLabel = "Open my profile", onClick = onProfileClick)
+                } else Modifier
+            ),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Avatar(name, imageBytes = imageBytes)
+            Spacer(modifier = Modifier.width(10.dp))
+            Column {
+                Text("Welcome", color = BirchBarkColors.MutedText)
+                Text(name, color = BirchBarkColors.Cream)
+            }
         }
         if (onNotificationsClick != null) {
             Box(
@@ -237,7 +249,7 @@ fun PhotoPlaceholder(modifier: Modifier = Modifier) {
     )
 }
 
-// See [TBD 11] on LLM.md
+// See #152 on LLM.md
 /**
  * A big rounded card with a photo behind it, chips along the top and text along
  * the bottom. Used for campsites and reservations, like the cards in the mockup.
@@ -339,13 +351,16 @@ fun PhotoCard(
  * @param onClick called when the card is tapped.
  * @param modifier modifier from the parent layout (tests can add a testTag here).
  * @param bottomEnd something shown at the bottom right, like a status marker.
+ *
  */
 @Composable
 fun CampsiteCard(
     campsite: Campsite,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    bottomEnd: @Composable () -> Unit = {}
+    bottomEnd: @Composable () -> Unit = {},
+    hasUnreadNotifications: Boolean = false,
+    onProfileClick: (() -> Unit)? = null
 ) {
     PhotoCard(
         modifier = modifier,
@@ -420,7 +435,7 @@ fun EmptyState(title: String, hint: String, modifier: Modifier = Modifier) {
     }
 }
 
-// See [TBD 7] in LLM.md
+// See #153 in LLM.md
 /**
  * Loads and displays an image from either a Base64-encoded string or a remote URL.
  *

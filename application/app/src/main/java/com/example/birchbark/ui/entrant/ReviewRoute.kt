@@ -73,7 +73,7 @@ fun ReviewRoute(
         })
     }
 
-    // See [TBD 6] in LLM.md
+    // See #170 in LLM.md
     ReviewScreen(
         campsiteName = campsite.name,
         existing = existing,
