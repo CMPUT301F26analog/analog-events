@@ -103,6 +103,7 @@ fun AdminCampsitesScreen() {
                     // Uses the Firestore field names to fill in the campsite card details.
                     CampsitePreview(
                         campsiteId = document.id,
+                        coverImageId = document.getString("coverImageId"),
                         name = name,
                         location = document.getString("location") ?: "",
                         rating = if (ratingCount > 0) ratingTotal / ratingCount else 0.0,
@@ -116,13 +117,15 @@ fun AdminCampsitesScreen() {
                 // Loads uploaded images and attaches the first matching campsite photo.
                 ImageRepository().getAllImages(object : ImageRepository.ListCallback {
                     override fun onLoaded(imagesFromFirestore: List<CampsiteImage>) {
-                        val imageDataByCampsite = imagesFromFirestore
+                        val imagesByCampsite = imagesFromFirestore
                             .filter { it.campsiteId.isNotBlank() && it.data.isNotBlank() }
                             .groupBy { it.campsiteId }
-                            .mapValues { (_, images) -> images.first().data }
 
                         campsites = campsites.map { campsite ->
-                            campsite.copy(imageData = imageDataByCampsite[campsite.campsiteId])
+                            val photos = imagesByCampsite[campsite.campsiteId].orEmpty()
+                            val cover = ImageRepository.selectedCover(photos, campsite.coverImageId)
+                                ?: photos.firstOrNull()?.data
+                            campsite.copy(imageData = cover)
                         }
                     }
 
@@ -640,6 +643,7 @@ private fun CampsiteCard(
  * @property keywords searchable tags used by the keyword filter.
  * @property currentCapacity current capacity value used by capacity filters and details.
  * @property imageData Base64 image data for this campsite, if an uploaded photo is available.
+ * @property coverImageId selected gallery photo for this campsite.
  */
 private data class CampsitePreview(
     val campsiteId: String,
@@ -649,7 +653,8 @@ private data class CampsitePreview(
     val ownerId: String,
     val keywords: String = "",
     val currentCapacity: Int = 0,
-    val imageData: String? = null
+    val imageData: String? = null,
+    val coverImageId: String? = null
 )
 
 /**

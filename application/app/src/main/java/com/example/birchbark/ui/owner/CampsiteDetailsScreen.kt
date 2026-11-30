@@ -351,6 +351,7 @@ fun CampsiteDetailsContent(
         //photo header with the name and location, like the admin and entrant cards
         PhotoCard(
             height = 220.dp,
+            coverImageId = campsite.coverImageId,
             imageUrl = campsite.allImages().firstOrNull(),
             campsiteId = campsite.id,
             topRow = {

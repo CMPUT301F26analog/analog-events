@@ -12,6 +12,7 @@ import java.time.LocalDate
  * @property cancelled Whether the reservation has been cancelled. Defaults to `false`.
  * @property campsiteId Optional Firestore ID of the reserved campsite, used to load its gallery photo.
  * @property imageUrl Optional URL of the thumbnail image for the campsite.
+ * @property coverImageId selected gallery photo for the reservation's campsite
  */
 data class ReservationListItem(
     val id: String,
@@ -20,7 +21,8 @@ data class ReservationListItem(
     val endDate: LocalDate,
     val cancelled: Boolean = false,
     val campsiteId: String? = null,
-    val imageUrl: String? = null
+    val imageUrl: String? = null,
+    val coverImageId: String? = null
 )
 
 /**

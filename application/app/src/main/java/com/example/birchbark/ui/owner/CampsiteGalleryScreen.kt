@@ -78,6 +78,9 @@ fun CampsiteGalleryScreen(
     var adding by remember { mutableStateOf(false) }
     //bumped every time a photo is added or removed so the list loads again
     var reloadCount by remember { mutableStateOf(0) }
+    // variables to update cover image and save cover image for owner
+    var coverImageId by remember(campsite.id) { mutableStateOf(campsite.coverImageId) }
+    var savingCover by remember(campsite.id) { mutableStateOf(false) }
 
     //stops the spinner and shows what went wrong
     fun showProblem(text: String) {
@@ -157,6 +160,8 @@ fun CampsiteGalleryScreen(
             images = list,
             adding = adding,
             message = message,
+            coverImageId = coverImageId,
+            savingCover = savingCover,
             onAddClick = {
                 photoPicker.launch(
                     PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
@@ -173,7 +178,23 @@ fun CampsiteGalleryScreen(
                     }
                 })
             },
-            onBack = onBack
+            onSetCover = { image ->
+                savingCover = true
+                message = null
+                repository.setCoverImage(
+                    campsiteId = campsite.id,
+                    imageId = image.id,
+                    onSaved = {
+                        coverImageId = image.id
+                        savingCover = false
+                    },
+                    onError = { error ->
+                        savingCover = false
+                        showProblem(error.localizedMessage ?: "Couldn't save the cover photo.")
+                    }
+                )
+            },
+            onBack = onBack,
         )
     }
 }
@@ -190,6 +211,9 @@ fun CampsiteGalleryScreen(
  * @param onAddClick called when the owner taps Add image.
  * @param onRemove called with the photo the owner wants to remove.
  * @param onBack called when the owner taps Back.
+ * @param coverImageId ID of the current campsite cover.
+ * @param savingCover true while the cover selection is being saved.
+ * @param onSetCover saves the opened photo as the campsite cover.
  */
 @Composable
 fun CampsiteGalleryContent(
@@ -199,6 +223,9 @@ fun CampsiteGalleryContent(
     message: String?,
     onAddClick: () -> Unit,
     onRemove: (CampsiteImage) -> Unit,
+    coverImageId: String? = null,
+    savingCover: Boolean = false,
+    onSetCover: ((CampsiteImage) -> Unit)? = null,
     onBack: () -> Unit
 ) {
     //the photo the owner tapped to see bigger, or null to show the grid
@@ -218,6 +245,23 @@ fun CampsiteGalleryContent(
                 image = openedImage,
                 modifier = Modifier.fillMaxWidth().testTag("bigImage")
             )
+            // functionality and button to allow owner to choose which photo to set as
+            // card photo
+            if (onSetCover != null) {
+                val isCover = openedImage.id == coverImageId
+                OutlinedButton(
+                    onClick = { onSetCover(openedImage) },
+                    enabled = !savingCover && !isCover,
+                    modifier = Modifier.fillMaxWidth().testTag("setCoverImageButton")
+                ) {
+                    Text(if (isCover) "Current cover" else "Use as cover")
+                }
+            }
+
+            if (message != null) {
+                Text(message, color = MaterialTheme.colorScheme.error)
+            }
+
             OutlinedButton(
                 onClick = {
                     onRemove(openedImage)

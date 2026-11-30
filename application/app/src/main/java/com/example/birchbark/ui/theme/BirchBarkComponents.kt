@@ -48,6 +48,8 @@ import kotlinx.coroutines.withContext
 import java.net.URL
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.offset
+import com.example.birchbark.model.CampsiteImage
+import com.example.birchbark.model.ImageRepository
 
 // See [TBD 6] in LLM.md
 
@@ -249,11 +251,13 @@ fun PhotoPlaceholder(modifier: Modifier = Modifier) {
  * @param imageUrl
  * @param campsiteId
  * @param topEnd
+ * @param coverImageId selected gallery photo for this campsite card.
  */
 @Composable
 fun PhotoCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    coverImageId: String? = null,
     height: Dp = 190.dp,
     imageUrl: String? = null,
     campsiteId: String? = null,
@@ -262,23 +266,28 @@ fun PhotoCard(
     bottomStart: @Composable ColumnScope.() -> Unit,
     bottomEnd: @Composable () -> Unit = {}
 ) {
-    var fetchedImageData by remember(campsiteId, imageUrl) { mutableStateOf<String?>(null) }
+    // Updated to allow passing the ID throught the already existing calls. This allows us to
+    // set the coverimage as owners, and create fallbacks.
+    var fetchedImageData by remember(campsiteId, coverImageId, imageUrl) {
+        mutableStateOf<String?>(null)
+    }
+    val fallbackUrl = imageUrl?.takeIf { it.isNotBlank() }
 
-    LaunchedEffect(campsiteId, imageUrl) {
-        if (imageUrl.isNullOrBlank() && !campsiteId.isNullOrBlank()) {
-            com.example.birchbark.model.ImageRepository().getImagesForCampsite(
-                campsiteId,
-                object : com.example.birchbark.model.ImageRepository.ListCallback {
-                    override fun onLoaded(images: List<com.example.birchbark.model.CampsiteImage>) {
-                        fetchedImageData = images.firstOrNull()?.data
-                    }
-                    override fun onError(error: Exception) {}
+    LaunchedEffect(campsiteId, coverImageId, imageUrl) {
+        if (!campsiteId.isNullOrBlank() && (coverImageId != null || fallbackUrl == null)) {
+            ImageRepository().getImagesForCampsite(campsiteId, object : ImageRepository.ListCallback {
+                override fun onLoaded(images: List<CampsiteImage>) {
+                    fetchedImageData = ImageRepository.selectedCover(images, coverImageId)
+                        ?: fallbackUrl
+                                ?: images.firstOrNull { it.data.isNotBlank() }?.data
                 }
-            )
+
+                override fun onError(error: Exception) {}
+            })
         }
     }
 
-    val resolvedImage = imageUrl?.takeIf { it.isNotBlank() } ?: fetchedImageData
+    val resolvedImage = fetchedImageData ?: fallbackUrl
 
     Box(
         modifier = modifier
@@ -341,6 +350,7 @@ fun CampsiteCard(
     PhotoCard(
         modifier = modifier,
         onClick = onClick,
+        coverImageId = campsite.coverImageId,
         imageUrl = campsite.allImages().firstOrNull(),
         campsiteId = campsite.id,
         topRow = { StatusChip(campsite.ratingLabel()) },

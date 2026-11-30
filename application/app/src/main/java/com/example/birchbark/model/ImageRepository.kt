@@ -24,6 +24,12 @@ class ImageRepository {
          * documents can't go over 1 MB, so this leaves room for the other fields.
          */
         const val MAX_IMAGE_SIZE = 900_000
+
+        /**
+         * Returns the selected gallery photo when it is still available.
+         **/
+        fun selectedCover(images: List<CampsiteImage>, coverImageId: String?): String? =
+            images.firstOrNull { it.id == coverImageId && it.data.isNotBlank() }?.data
     }
 
     /** Receives the result of [addImage]. Exactly one function is called. */
@@ -128,6 +134,33 @@ class ImageRepository {
                 callback.onLoaded(images.sortedBy { it.createdAt })
             }
             .addOnFailureListener { error -> callback.onError(error) }
+    }
+
+    /**
+     * Sets the campsite cover after verifying that the selected photo still belongs to it.
+     *
+     * @param campsiteId campsite that is being edited for home cover image card
+     * @param imageId image used for the cover card
+     * @param onSaved save button unit recall
+     * @param onError exception handling for image
+     **/
+    fun setCoverImage(
+        campsiteId: String,
+        imageId: String,
+        onSaved: () -> Unit,
+        onError: (Exception) -> Unit
+    ) {
+        val photo = db.collection("images").document(imageId)
+        val campsite = db.collection("campsites").document(campsiteId)
+
+        db.runTransaction { transaction ->
+            check(transaction.get(photo).getString("campsiteId") == campsiteId) {
+                "This photo is no longer in the campsite gallery."
+            }
+            transaction.update(campsite, "coverImageId", imageId)
+            Unit
+        }.addOnSuccessListener { onSaved() }
+            .addOnFailureListener { onError(it) }
     }
 
     /**
