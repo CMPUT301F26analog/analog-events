@@ -108,7 +108,7 @@ private data class EntrantLotteryItem(
     val actionLabel: String?
 )
 
-// See [TBD 3] in LLM.md
+// See #159 in LLM.md
 /**
  * Represents a generic, immutable tuple of four values.
  *
@@ -192,7 +192,7 @@ fun EntrantApp(
         mutableStateOf(false)
     }
 
-    // See [TBD 5] in LLM.md (end marker is // END TBD)
+    // See #160 in LLM.md
     var browseInitialCampsite by remember { mutableStateOf<Campsite?>(null) }
     var refreshTrigger by remember { mutableIntStateOf(0) }
     var loadingData by remember { mutableStateOf(true) }
@@ -200,28 +200,24 @@ fun EntrantApp(
     var lotteriesById by remember { mutableStateOf<Map<String, Lottery>>(emptyMap()) }
     var waitlistLotteryIds by remember { mutableStateOf<List<String>>(emptyList()) }
     var rawReservations by remember { mutableStateOf<List<Reservation>>(emptyList()) }
-
     LaunchedEffect(currentProfile.fid, refreshTrigger) {
         if (currentProfile.fid.isBlank()) {
             loadingData = false
             return@LaunchedEffect
         }
         loadingData = true
-
         CampsiteRepository().getAllCampsites(object : CampsiteRepository.ListCallback {
             override fun onLoaded(campsites: List<Campsite>) {
                 campsitesById = campsites.associateBy { it.id }
             }
             override fun onError(error: Exception) {}
         })
-
         FirebaseFirestore.getInstance().collection("lotteries").get()
             .addOnSuccessListener { snapshot ->
                 lotteriesById = snapshot.documents.mapNotNull { doc ->
                     doc.toObject(Lottery::class.java)?.copy(id = doc.id)
                 }.associateBy { it.id }
             }
-
         WaitlistRepository().getWaitlistLotteryIdsForEntrant(
             userId = currentProfile.fid,
             onResult = { ids ->
@@ -230,19 +226,16 @@ fun EntrantApp(
             },
             onFailure = { loadingData = false }
         )
-
         ReservationRepository().getReservationsForEntrant(
             entrantId = currentProfile.fid,
             onResult = { list -> rawReservations = list },
             onFailure = {}
         )
     }
-
     val lotteryItems = remember(waitlistLotteryIds, rawReservations, lotteriesById, campsitesById) {
         val now = System.currentTimeMillis()
         val resByLottery = rawReservations.associateBy { it.lotteryId }
         val allLotteryIds = (waitlistLotteryIds + resByLottery.keys).distinct()
-
         allLotteryIds.mapNotNull { lotteryId ->
             val lottery = lotteriesById[lotteryId] ?: return@mapNotNull null
             val res = resByLottery[lotteryId]
@@ -292,18 +285,16 @@ fun EntrantApp(
                     viewCampsiteAction
                 )
             }
-
             EntrantLotteryItem(lottery, camp, allCamps, extraCount, res, label, kind, msg, action)
         }
     }
-    // END TBD
 
-    val name = listOf(currentProfile.firstName, currentProfile.lastName) // changed to var TBD
+    val name = listOf(currentProfile.firstName, currentProfile.lastName)
         .filter { it.isNotBlank() }
         .joinToString(" ")
         .ifBlank { "Entrant" }
 
-    // See [TBD 2] in LLM.md
+    // See #161 in LLM.md
     val photo = remember(currentProfile.profileImage) { currentProfile.profileImage?.toBytes() }
     // US 01.03.01, 01.03.02: displays the entrant's inbox.
     if (viewingNotifications) {
@@ -320,7 +311,7 @@ fun EntrantApp(
         )
         return
     }
-    // See [TBD 1] in LLM.md
+    // See #162 in LLM.md
     Scaffold(
         containerColor = BirchBarkColors.DarkGreen,
         //MainActivity already leaves room for the status bar
@@ -400,7 +391,7 @@ fun EntrantApp(
     }
 }
 
-// See [TBD 2] in LLM.md
+// See #163 in LLM.md
 /** The bottom navigation bar, styled like the admin one (gold selected tab). */
 @Composable
 private fun EntrantBottomBar(
@@ -451,7 +442,7 @@ private fun EntrantBottomBar(
     }
 }
 
-// See [TBD 6] in LLM.md
+// See #164 in LLM.md
 /** The Home tab, \"Your Lotteries\" in the mockup. Displays the entrant's joined lotteries and
  * their status badges." */
 @Composable
@@ -587,7 +578,7 @@ private fun YourLotteries(
     }
 }
 
-// See [TBD 3] in LLM.md
+// See #165 in LLM.md
 /**
  * Shows the profile menu and its pages. System back returns to the menu.
  *

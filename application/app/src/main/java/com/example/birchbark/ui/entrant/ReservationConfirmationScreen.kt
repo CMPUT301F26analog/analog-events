@@ -22,7 +22,7 @@ import com.example.birchbark.ui.theme.birchBarkButtonColors
  * US 01.05.01: the confirmation the entrant sees after confirming a reservation.
  * Shows the campsite name and the dates that were booked.
  *
- * See [TBD 1] in LLM.md
+ * See #168 in LLM.md
  * v v v
  * It takes plain text instead of a reservation, because the reservation saved by
  * the draw only has the campsite's ID and may not have dates, while the reservation

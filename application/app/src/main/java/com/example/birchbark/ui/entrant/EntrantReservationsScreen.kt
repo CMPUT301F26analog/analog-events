@@ -303,7 +303,7 @@ private fun TabButton(
     }
 }
 
-// See [TBD 4] in LLM.md
+// See #166 in LLM.md
 /**
  * Works out the status marker for a reservation. The words are in capitals so
  * they don't clash with the "Active" and "Past" tab buttons.

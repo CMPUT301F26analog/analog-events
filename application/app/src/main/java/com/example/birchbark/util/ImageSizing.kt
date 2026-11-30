@@ -1,6 +1,6 @@
 package com.example.birchbark.util
 
-// See [TBD 7] in LLM.md
+// See #154 in LLM.md
 
 /**
  * A square cut out of an image.

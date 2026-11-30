@@ -34,7 +34,7 @@ object ReviewCalculator {
             count += 1
         }
 
-        // See [TBD 3] in LLM.md
+        // See #148 in LLM.md
         return campsite.copy(
             ratingTotal = total.coerceAtLeast(0),
             ratingCount = count.coerceAtLeast(0)

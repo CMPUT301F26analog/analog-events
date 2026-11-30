@@ -15,7 +15,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-// See [TBD 4] in LLM.md
+// See #143 in LLM.md
 
 /**
  * Intent tests for the campground reviews list screen (ReviewsScreen).

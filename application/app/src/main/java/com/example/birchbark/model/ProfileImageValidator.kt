@@ -9,7 +9,7 @@ object ProfileImageValidator {
     /**
      * The biggest image allowed, in bytes. A 256 pixel square JPEG is usually
      * 15 to 40 KB, so this leaves plenty of room, and stays far under Firestore's
-     * 1 MB limit for a whole document. See [TBD 5] in LLM.md
+     * 1 MB limit for a whole document. See #147 in LLM.md
      */
     const val MAX_BYTES = 200_000
 

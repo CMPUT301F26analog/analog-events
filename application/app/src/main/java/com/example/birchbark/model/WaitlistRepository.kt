@@ -215,7 +215,7 @@ class WaitlistRepository {
             }
     }
 
-    // See [TBD 1] for LLM.md
+    // See #150 for LLM.md
     /**
      * Asynchronously retrieves a list of lottery IDs for which the specified entrant has an
      * entry in the lottery's `waitlist` subcollection.
