@@ -67,7 +67,7 @@ fun OwnerWaitlistScreen(
             }
         })
     }
-
+    // See #131 in LLM.md
     //US 02.10.01: check the message, then send one notification per entrant
     fun sendMessage() {
         val lottery = waitlistLottery ?: return
