@@ -241,9 +241,10 @@ class ReviewRepository {
             transaction.update(
                 campsiteRef,
                 "ratingTotal", updatedCampsite.ratingTotal,
-                "ratingCount", updatedCampsite.ratingCount
+                "ratingCount", updatedCampsite.ratingCount,
+                // need moderated entrantId to actually find in firestore
+                "moderatedRatingEntrantId", review.entrantId
             )
-
             Pair(remaining, updatedCampsite)
 
         }.addOnSuccessListener { (remaining, campsite) ->
