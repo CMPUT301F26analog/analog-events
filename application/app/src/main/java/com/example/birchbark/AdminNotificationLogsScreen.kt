@@ -97,17 +97,11 @@ fun AdminNotificationLogsContent(notifications: List<AppNotification>, names: Ma
             .background(LogBackground)
             .padding(horizontal = 16.dp)
     ) {
-        Text(
-            "Notification Logs",
-            color = LogCream,
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.testTag("notificationLogsTitle")
-        )
         Spacer(modifier = Modifier.height(8.dp))
 
         if (notifications.isEmpty()) {
             Text(
-                "No notifications have been sent yet",
+                "No notification transactions to show.",
                 color = LogMuted,
                 modifier = Modifier.testTag("noNotificationLogs")
             )

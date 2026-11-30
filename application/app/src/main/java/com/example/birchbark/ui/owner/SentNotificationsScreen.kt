@@ -268,9 +268,7 @@ internal fun OwnerNotificationComposer(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         ScreenBackButton(onBack = { back() }, enabled = !sending)
-        }
         ScreenTitle("New notification")
-
         when {
             selectedSite != null -> {
                 Text("Booked entrants · ${selectedSite.name}", color = BirchBarkColors.Cream)
@@ -354,4 +352,6 @@ internal fun OwnerNotificationComposer(
                 }
             }
         }
+    }
+
     }

@@ -158,18 +158,6 @@ fun MessageCenter(
             }
         }
 
-        //owners switch between messages and sent notifications with pills instead of a side rail
-        if (side == MessageSide.OWNER) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Pill("Messages", page == Page.INBOX, enabled = !busy) {
-                    page = Page.INBOX; id = null; error = null; draft = ""
-                }
-                Pill("Notifications", false, enabled = onNotifications != null && !busy) {
-                    onNotifications?.invoke()
-                }
-            }
-        }
-
         Column(
             Modifier.weight(1f).fillMaxWidth()
                 .then(if (page == Page.COMPOSE) Modifier.verticalScroll(rememberScrollState()) else Modifier),
