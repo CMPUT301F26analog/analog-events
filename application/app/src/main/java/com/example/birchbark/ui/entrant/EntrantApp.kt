@@ -335,6 +335,11 @@ fun EntrantApp(
                 UserHeader(
                     name = name,
                     imageBytes = photo,
+                    onProfileClick = {
+                        messageBookingId = null
+                        tab = EntrantTab.PROFILE
+                        profilePage = ProfilePage.EDIT
+                    },
                     hasUnreadNotifications = hasUnreadNotifications,
                     onNotificationsClick = {
                         viewingNotifications = true

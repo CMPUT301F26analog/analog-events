@@ -234,12 +234,6 @@ private fun RoleHome(
             }
         }
 
-        // allow owners and admins to edit their profile
-        if (selected == "owner" || selected == "admin") {
-            TextButton(onClick = { viewingProfile = true }) {
-                Text("My Profile")
-            }
-        }
         Box(modifier = Modifier.weight(1f)) {
             key(selected) {
                 when (selected) {
@@ -276,12 +270,14 @@ private fun RoleHome(
                     "owner" -> OwnerCampsitesApp(
                         ownerId = profile.fid,
                         imageBytes = photo,
+                        onProfileClick = { viewingProfile = true },
                         ownerName = listOf(profile.firstName, profile.lastName)
                             .filter { it.isNotBlank() }.joinToString(" ")
                     )
                     "admin" -> key(adminRefresh) {
                         AdminBrowseScreen(
                             imageBytes = photo,
+                            onProfileClick = { viewingProfile = true },
                             adminName = listOf(profile.firstName, profile.lastName)
                                 .filter { it.isNotBlank() }.joinToString(" ").ifBlank { "Admin" }
                         )

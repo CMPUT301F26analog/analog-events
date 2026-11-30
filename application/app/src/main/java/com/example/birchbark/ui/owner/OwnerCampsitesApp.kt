@@ -77,9 +77,11 @@ private enum class OwnerNoticePage { INBOX, NEW, SENT }
  * @param ownerId the owner's ID, passed to the list and register screens.
  * @param ownerName shown in the header above the bottom-bar screens.
  * @param imageBytes saved profile photo shown in the owner header.
+ * @param onProfileClick opens the signed-in user's profile from the welcome header.
  */
 @Composable
-fun OwnerCampsitesApp(ownerId: String, ownerName: String = "", imageBytes: ByteArray? = null) {
+fun OwnerCampsitesApp(ownerId: String, ownerName: String = "", imageBytes: ByteArray? = null,
+                      onProfileClick: (() -> Unit)? = null) {
     //which bottom-bar section is showing
     var tab by rememberSaveable { mutableStateOf(OwnerTab.CAMPSITES) }
 
@@ -316,7 +318,8 @@ fun OwnerCampsitesApp(ownerId: String, ownerName: String = "", imageBytes: ByteA
                         name = ownerName,
                         imageBytes = imageBytes,
                         hasUnreadNotifications = hasUnreadNotices || pendingInviteCount > 0,
-                        onNotificationsClick = { noticePage = OwnerNoticePage.INBOX }
+                        onNotificationsClick = { noticePage = OwnerNoticePage.INBOX },
+                        onProfileClick = onProfileClick,
                     )
                 }
                 Box(modifier = Modifier.weight(1f)) {
