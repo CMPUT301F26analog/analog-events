@@ -22,6 +22,15 @@ import com.example.birchbark.model.Campsite
 import com.example.birchbark.model.Lottery
 import com.example.birchbark.ui.screens.EditLotteryRoute
 import com.example.birchbark.waitlist.OwnerWaitlistScreen
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import com.example.birchbark.model.FirestoreMessageRepository
 
 // See #112 in LLM.md
 
@@ -61,6 +70,26 @@ private enum class OwnerTab { CAMPSITES, BOOKINGS, MESSAGES, SENT }
 fun OwnerCampsitesApp(ownerId: String, ownerName: String = "", imageBytes: ByteArray? = null) {
     //which bottom-bar section is showing
     var tab by rememberSaveable { mutableStateOf(OwnerTab.CAMPSITES) }
+
+    var hasUnreadMessages by remember(ownerId) { mutableStateOf(false) }
+
+    DisposableEffect(ownerId) {
+        if (ownerId.isBlank()) {
+            hasUnreadMessages = false
+            onDispose {}
+        } else {
+            val sub = FirestoreMessageRepository().inbox(
+                ownerId,
+                MessageSide.OWNER,
+                { conversations ->
+                    hasUnreadMessages = conversations.any { it.unread(ownerId) }
+                },
+                {}
+            )
+            onDispose { sub.cancel() }
+        }
+    }
+
     //the reservation whose messages to open, when coming from Bookings
     var threadId by rememberSaveable { mutableStateOf<String?>(null) }
     //null or false means that screen isn't open
@@ -176,7 +205,14 @@ fun OwnerCampsitesApp(ownerId: String, ownerName: String = "", imageBytes: ByteA
                     OwnerTabItem("▦", "Bookings", OwnerTab.BOOKINGS, tab, "owner-bookings-tab") {
                         tab = it; threadId = null
                     }
-                    OwnerTabItem("✉", "Messages", OwnerTab.MESSAGES, tab, "owner-messages-tab") {
+                    OwnerTabItem(
+                        icon = "✉",
+                        label = "Messages",
+                        tab = OwnerTab.MESSAGES,
+                        selected = tab,
+                        tag = "owner-messages-tab",
+                        hasUnread = hasUnreadMessages
+                    ) {
                         tab = it; threadId = null
                     }
                     OwnerTabItem("▤", "Sent", OwnerTab.SENT, tab, "owner-sent-tab") {
@@ -237,13 +273,34 @@ private fun RowScope.OwnerTabItem(
     tab: OwnerTab,
     selected: OwnerTab,
     tag: String,
+    hasUnread: Boolean = false,
     onSelect: (OwnerTab) -> Unit
 ) {
     NavigationBarItem(
         modifier = Modifier.testTag(tag),
         selected = selected == tab,
         onClick = { onSelect(tab) },
-        icon = { GlyphIcon(icon) },
+        icon = {
+            Box {
+                GlyphIcon(icon)
+                if (hasUnread) {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .align(Alignment.TopEnd)
+                            .offset(x = 2.dp, y = 2.dp)
+                            .border(
+                                width = 1.5.dp,
+                                color = BirchBarkColors.DarkGreen,
+                                shape = CircleShape
+                            )
+                            .clip(CircleShape)
+                            .background(BirchBarkColors.Gold)
+                            .testTag("ownerUnreadMessagesDot")
+                    )
+                }
+            }
+        },
         label = { Text(label) },
         colors = NavigationBarItemDefaults.colors(
             selectedIconColor = BirchBarkColors.DarkGreen,

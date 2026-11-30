@@ -46,7 +46,8 @@ import androidx.compose.ui.graphics.ImageBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.URL
-
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.offset
 
 // See [TBD 6] in LLM.md
 
@@ -149,19 +150,24 @@ fun UserHeader(
         }
         if (onNotificationsClick != null) {
             Box(
+                contentAlignment = Alignment.Center,
                 modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(BirchBarkColors.TealCard)
                     .clickable(onClick = onNotificationsClick)
-                    .padding(8.dp)
                     .testTag("notificationsButton")
             ) {
-                GlyphIcon("࿄", BirchBarkColors.Cream)
+                Text("࿄", color = BirchBarkColors.Cream)
                 if (hasUnreadNotifications) {
                     Box(
                         modifier = Modifier
-                            .size(8.dp)
+                            .size(9.dp)
                             .align(Alignment.TopEnd)
+                            .offset(x = (-7).dp, y = 7.dp)
+                            .border(1.5.dp, BirchBarkColors.TealCard, CircleShape)
                             .clip(CircleShape)
-                            .background(Color(0xFFE05A47))
+                            .background(BirchBarkColors.Gold)
                             .testTag("unreadNotificationsDot")
                     )
                 }

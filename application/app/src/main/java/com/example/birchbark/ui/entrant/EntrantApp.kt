@@ -47,7 +47,6 @@ import com.example.birchbark.ui.theme.ScreenTitle
 import com.example.birchbark.ui.theme.UserHeader
 import com.example.birchbark.ui.notifications.NotificationSettingsScreen
 import com.example.birchbark.ui.qr.QrScanScreen
-import com.example.birchbark.ui.screens.BlankEntrantScreen
 import com.example.birchbark.ui.screens.PolicyScreen
 import com.example.birchbark.ui.theme.BirchBarkColors
 import com.example.birchbark.ui.theme.GlyphIcon
@@ -74,6 +73,13 @@ import com.example.birchbark.ui.theme.birchBarkButtonColors
 import com.example.birchbark.util.Time
 import com.example.birchbark.util.ratingLabel
 import com.google.firebase.firestore.FirebaseFirestore
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 
 
 /**
@@ -157,6 +163,25 @@ fun EntrantApp(
                 onFailure = {}
             )
             onDispose { listener.remove() }
+        }
+    }
+
+    var hasUnreadMessages by remember(currentProfile.fid) { mutableStateOf(false) }
+
+    androidx.compose.runtime.DisposableEffect(currentProfile.fid) {
+        if (currentProfile.fid.isBlank()) {
+            hasUnreadMessages = false
+            onDispose {}
+        } else {
+            val sub = com.example.birchbark.model.FirestoreMessageRepository().inbox(
+                currentProfile.fid,
+                MessageSide.ENTRANT,
+                { conversations ->
+                    hasUnreadMessages = conversations.any { it.unread(currentProfile.fid) }
+                },
+                {}
+            )
+            onDispose { sub.cancel() }
         }
     }
 
@@ -303,6 +328,7 @@ fun EntrantApp(
         bottomBar = {
             EntrantBottomBar(
                 selected = tab,
+                hasUnreadMessages = hasUnreadMessages,
                 onSelect = {
                     messageBookingId = null
                     tab = it
@@ -377,7 +403,11 @@ fun EntrantApp(
 // See [TBD 2] in LLM.md
 /** The bottom navigation bar, styled like the admin one (gold selected tab). */
 @Composable
-private fun EntrantBottomBar(selected: EntrantTab, onSelect: (EntrantTab) -> Unit) {
+private fun EntrantBottomBar(
+    selected: EntrantTab,
+    onSelect: (EntrantTab) -> Unit,
+    hasUnreadMessages: Boolean = false
+) {
     NavigationBar(containerColor = BirchBarkColors.DarkGreen) {
         for (tab in EntrantTab.entries) {
             NavigationBarItem(
@@ -385,10 +415,28 @@ private fun EntrantBottomBar(selected: EntrantTab, onSelect: (EntrantTab) -> Uni
                 selected = selected == tab,
                 onClick = { onSelect(tab) },
                 icon = {
-                    GlyphIcon(
-                        tab.icon,
-                        color = if (selected == tab) BirchBarkColors.DarkGreen else BirchBarkColors.MutedText
-                    )
+                    Box {
+                        GlyphIcon(
+                            tab.icon,
+                            color = if (selected == tab) BirchBarkColors.DarkGreen else BirchBarkColors.MutedText
+                        )
+                        if (tab == EntrantTab.MESSAGES && hasUnreadMessages) {
+                            Box(
+                                modifier = Modifier
+                                    .size(8.dp)
+                                    .align(Alignment.TopEnd)
+                                    .offset(x = 2.dp, y = 2.dp)
+                                    .border(
+                                        width = 1.5.dp,
+                                        color = BirchBarkColors.DarkGreen,
+                                        shape = CircleShape
+                                    )
+                                    .clip(CircleShape)
+                                    .background(BirchBarkColors.Gold)
+                                    .testTag("unreadMessagesDot")
+                            )
+                        }
+                    }
                 },
                 label = { Text(tab.label) },
                 colors = NavigationBarItemDefaults.colors(
