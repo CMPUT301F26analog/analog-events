@@ -10,21 +10,30 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import android.text.format.DateUtils
 import com.example.birchbark.model.*
+import com.example.birchbark.ui.notifications.DaySeparator
+import com.example.birchbark.ui.notifications.FeedDays
+import com.example.birchbark.ui.notifications.MessageBubble
+import com.example.birchbark.ui.theme.Avatar
 import com.example.birchbark.ui.theme.BirchBarkColors
+import com.example.birchbark.ui.theme.ChipKind
+import com.example.birchbark.ui.theme.EmptyState
+import com.example.birchbark.ui.theme.ScreenTitle
+import com.example.birchbark.ui.theme.StatusChip
 import com.example.birchbark.util.datesLabelOrNull
 import kotlinx.coroutines.delay
-import java.text.DateFormat
-import java.util.Date
+import java.time.LocalDate
 
 /**
  * Destinations within the participant Message Center. SENT follows a confirmed write.
@@ -42,6 +51,7 @@ private enum class Page { INBOX, COMPOSE, THREAD, SENT }
  * Listens to the selected booking so an open conversation becomes read-only when sending closes.
  *
  * @Note See #[RW-2-LLM] in LLM.md
+ * @Note Restyled to look like a messaging app, see #135 in LLM.md
  *
  * @param fid installation FID of the registered participant.
  * @param side role selected in navigation.
@@ -129,39 +139,58 @@ fun MessageCenter(
     }
     BackHandler { back() }
 
-    Column(Modifier.fillMaxSize().background(BirchBarkColors.DarkGreen).padding(12.dp)) {
-        TextButton(onClick = { back() }, enabled = !busy) { Text("← Back") }
+    Column(
+        Modifier.fillMaxSize().background(BirchBarkColors.DarkGreen).padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        //header: back, title, and a gold New button
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Message Center", Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall,
-                color = BirchBarkColors.Cream)
-            TextButton(enabled = page != Page.COMPOSE && !busy, onClick = {
-                id = null; siteId = null; draft = ""; error = null; page = Page.COMPOSE
-            }) { Text("✎ New") }
+            TextButton(onClick = { back() }, enabled = !busy) {
+                Text("←", color = BirchBarkColors.Cream, style = MaterialTheme.typography.headlineSmall)
+            }
+            ScreenTitle("Messages", Modifier.weight(1f))
+            if (page != Page.COMPOSE) {
+                Button(
+                    onClick = { id = null; siteId = null; draft = ""; error = null; page = Page.COMPOSE },
+                    enabled = !busy,
+                    shape = RoundedCornerShape(50),
+                    colors = goldButton()
+                ) { Text("✎ New", fontWeight = FontWeight.Bold) }
+            }
         }
-        Row(Modifier.weight(1f)) {
-            if (side == MessageSide.OWNER) {
-                Column(Modifier.width(82.dp)) {
-                    TextButton(onClick = { page = Page.INBOX; id = null; error = null; draft = "" },
-                        enabled = !busy) { Text("Messages", style = MaterialTheme.typography.labelSmall) }
-                    TextButton(enabled = onNotifications != null && !busy, onClick = { onNotifications?.invoke() }) {
-                        Text("Notifications", style = MaterialTheme.typography.labelSmall)
-                    }
+
+        //owners switch between messages and sent notifications with pills instead of a side rail
+        if (side == MessageSide.OWNER) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Pill("Messages", page == Page.INBOX, enabled = !busy) {
+                    page = Page.INBOX; id = null; error = null; draft = ""
+                }
+                Pill("Notifications", false, enabled = onNotifications != null && !busy) {
+                    onNotifications?.invoke()
                 }
             }
-            Column(Modifier.fillMaxSize().then(if (page == Page.COMPOSE) Modifier.verticalScroll(rememberScrollState()) else Modifier), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                when (page) {
-                    Page.INBOX -> Inbox(inbox, side, fid) {
-                        id = it; page = Page.THREAD; draft = ""; error = null
-                    }
-                    Page.SENT -> {
-                        Text("MESSAGE SENT!", color = BirchBarkColors.Teal)
-                        TextButton(onClick = { page = Page.THREAD }) { Text("View conversation") }
-                    }
-                    Page.COMPOSE, Page.THREAD -> {
-                        val composing = page == Page.COMPOSE
-                        if (composing) {
-                            val active = choices.orEmpty().filter { it.reservation.acceptsMessages(now) }
-                            if (choices == null && error == null) LinearProgressIndicator()
+        }
+
+        Column(
+            Modifier.weight(1f).fillMaxWidth()
+                .then(if (page == Page.COMPOSE) Modifier.verticalScroll(rememberScrollState()) else Modifier),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            when (page) {
+                Page.INBOX -> Inbox(inbox, side, fid) {
+                    id = it; page = Page.THREAD; draft = ""; error = null
+                }
+                Page.SENT -> SentCard { page = Page.THREAD }
+                Page.COMPOSE, Page.THREAD -> {
+                    val composing = page == Page.COMPOSE
+                    if (composing) {
+                        val active = choices.orEmpty().filter { it.reservation.acceptsMessages(now) }
+                        MessageCard {
+                            Text("New message", style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold, color = BirchBarkColors.Cream)
+                            if (choices == null && error == null) {
+                                LinearProgressIndicator(Modifier.fillMaxWidth(), color = BirchBarkColors.Gold)
+                            }
                             val sites = active.distinctBy { it.reservation.campsiteId }
                             Picker(sites.find { it.reservation.campsiteId == siteId }?.siteName ?: "Campsite",
                                 sites, { it.siteName }, !busy) { siteId = it.reservation.campsiteId; id = null }
@@ -169,20 +198,37 @@ fun MessageCenter(
                                 active.filter { it.reservation.campsiteId == siteId }, {
                                     "${it.label(side)} · ${it.reservation.datesLabelOrNull().orEmpty()}"
                                 }, siteId != null && !busy) { id = it.id }
-                            Text("Recipient: " + (choice?.label(side) ?: "Select a booking"))
-                            if (choices != null && active.isEmpty()) Text("No active confirmed bookings.")
-                        } else {
-                            Text(summary?.label(side) ?: choice?.label(side) ?: "Reservation conversation",
-                                style = MaterialTheme.typography.titleMedium)
-                            History(history, fid, summary?.entrantName ?: booking?.entrantName.orEmpty(),
-                                summary?.siteName ?: choice?.siteName.orEmpty(), Modifier.weight(1f))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("To  ", color = BirchBarkColors.MutedText)
+                                StatusChip(choice?.label(side) ?: "Select a booking",
+                                    if (choice != null) ChipKind.ACTIVE else ChipKind.NEUTRAL)
+                            }
+                            if (choices != null && active.isEmpty()) {
+                                Text("No active confirmed bookings.", color = BirchBarkColors.MutedText)
+                            }
                         }
-                        val canSend = booking?.acceptsMessages(now) == true
-                        if ((selected == null && composing) || canSend) {
+                    } else {
+                        ThreadHeader(summary?.label(side) ?: choice?.label(side) ?: "Reservation conversation",
+                            summary?.siteName ?: choice?.siteName.orEmpty())
+                        History(history, fid, summary?.entrantName ?: booking?.entrantName.orEmpty(),
+                            summary?.siteName ?: choice?.siteName.orEmpty(), Modifier.weight(1f))
+                    }
+                    val canSend = booking?.acceptsMessages(now) == true
+                    if ((selected == null && composing) || canSend) {
+                        //chat-style input bar: rounded field with a gold send button beside it
+                        Row(verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedTextField(draft, { draft = it; attempt = null }, enabled = !busy, maxLines = 4,
-                                label = { Text(if (composing) "Message" else "Reply to message") },
-                                modifier = Modifier.fillMaxWidth())
-                            Button(enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
+                                placeholder = { Text(if (composing) "Message" else "Reply to message") },
+                                shape = RoundedCornerShape(24.dp),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = BirchBarkColors.Gold,
+                                    unfocusedBorderColor = BirchBarkColors.AvatarGreen,
+                                    focusedContainerColor = BirchBarkColors.TealCard,
+                                    unfocusedContainerColor = BirchBarkColors.TealCard
+                                ),
+                                modifier = Modifier.weight(1f))
+                            Button(enabled = !busy, shape = RoundedCornerShape(50), colors = goldButton(), onClick = {
                                 if (selected == null || draft.isBlank()) {
                                     error = "Select a valid recipient and enter a non-empty message."
                                 } else {
@@ -194,26 +240,61 @@ fun MessageCenter(
                                         busy = false; attempt = null; draft = ""; page = Page.SENT
                                     }, { busy = false; failed(it) })
                                 }
-                            }) { Text(if (busy) "Sending…" else if (composing) "Send Message" else "Send Reply") }
-                        } else if (!bookingLoaded) {
-                            LinearProgressIndicator()
-                        } else {
-                            Text(when (booking?.status) {
+                            }) { Text(if (busy) "…" else "Send", fontWeight = FontWeight.Bold) }
+                        }
+                    } else if (!bookingLoaded) {
+                        LinearProgressIndicator(Modifier.fillMaxWidth(), color = BirchBarkColors.Gold)
+                    } else {
+                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            StatusChip(when (booking?.status) {
                                 ReservationStatus.CANCELLED -> "Read-only · booking cancelled"
                                 ReservationStatus.REJECTED -> "Read-only · booking rejected"
                                 ReservationStatus.CONFIRMED -> "Read-only · checkout has passed"
                                 else -> "Read-only · booking is no longer active"
-                            })
+                            }, ChipKind.PAST)
                         }
                     }
                 }
             }
         }
         error?.let {
-            Text(it, color = MaterialTheme.colorScheme.error)
-            TextButton(onClick = { error = null; retry++ }) { Text("Refresh") }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.weight(1f))
+                TextButton(onClick = { error = null; retry++ }) { Text("Refresh", color = BirchBarkColors.Gold) }
+            }
         }
     }
+}
+
+/** Gold button colours, matching the rest of the app. */
+@Composable
+private fun goldButton() = ButtonDefaults.buttonColors(
+    containerColor = BirchBarkColors.Gold,
+    contentColor = BirchBarkColors.DarkGreen
+)
+
+/** A rounded teal card that holds a group of rows. */
+@Composable
+private fun MessageCard(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(BirchBarkColors.TealCard).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        content = content
+    )
+}
+
+/** One pill tab; gold when selected, like the owner reservations tabs. */
+@Composable
+private fun Pill(label: String, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        shape = RoundedCornerShape(50),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = if (selected) BirchBarkColors.Gold else BirchBarkColors.TealCard,
+            contentColor = if (selected) BirchBarkColors.DarkGreen else BirchBarkColors.Cream
+        )
+    ) { Text(label, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal) }
 }
 
 /**
@@ -223,7 +304,15 @@ fun MessageCenter(
 private fun <T> Picker(title: String, options: List<T>, label: (T) -> String, enabled: Boolean, pick: (T) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        OutlinedButton(enabled = enabled && options.isNotEmpty(), onClick = { expanded = true }) { Text(title) }
+        OutlinedButton(
+            enabled = enabled && options.isNotEmpty(),
+            onClick = { expanded = true },
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(title, Modifier.weight(1f), color = BirchBarkColors.Cream, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("▾", color = BirchBarkColors.Gold, style = MaterialTheme.typography.titleLarge)
+        }
         DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
             options.forEach { item ->
                 DropdownMenuItem(text = { Text(label(item)) }, onClick = { expanded = false; pick(item) })
@@ -239,40 +328,99 @@ private fun <T> Picker(title: String, options: List<T>, label: (T) -> String, en
 @Composable
 private fun Inbox(rows: List<ConversationSummary>?, side: MessageSide, fid: String, open: (String) -> Unit) {
     when {
-        rows == null -> CircularProgressIndicator()
-        rows.isEmpty() -> Text("No conversations yet. Choose New to message a confirmed booking.")
-        else -> LazyColumn {
+        rows == null -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(color = BirchBarkColors.Gold)
+        }
+        rows.isEmpty() -> EmptyState("No conversations yet", "Tap ✎ New to message a confirmed booking.",
+            Modifier.fillMaxWidth())
+        else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(rows, key = { it.id }) { row ->
                 val name = row.label(side)
-                Row(Modifier.fillMaxWidth().clickable { open(row.id) }.padding(vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(32.dp).clip(CircleShape).background(BirchBarkColors.AvatarGreen),
-                        contentAlignment = Alignment.Center) { Text(name.take(1).uppercase()) }
-                    Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
-                        Text(name)
-                        Text(row.siteName + " · " + DateUtils.getRelativeTimeSpanString(row.sentAt))
-                        Text(row.preview, maxLines = 1, overflow = TextOverflow.Ellipsis, color = BirchBarkColors.MutedText)
+                val unread = row.unread(fid)
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(BirchBarkColors.TealCard)
+                        .clickable { open(row.id) }.padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Avatar(name, size = 44.dp)
+                    Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(name, Modifier.weight(1f), color = BirchBarkColors.Cream, maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                fontWeight = if (unread) FontWeight.Bold else FontWeight.SemiBold)
+                            Text(DateUtils.getRelativeTimeSpanString(row.sentAt).toString(),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (unread) BirchBarkColors.Gold else BirchBarkColors.MutedText)
+                        }
+                        Text(row.siteName, style = MaterialTheme.typography.labelMedium, color = BirchBarkColors.Gold,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(row.preview, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            color = if (unread) BirchBarkColors.Cream else BirchBarkColors.MutedText,
+                            fontWeight = if (unread) FontWeight.SemiBold else FontWeight.Normal)
                     }
-                    Text(if (row.unread(fid)) "✉ Unread" else "✉ Read", style = MaterialTheme.typography.labelSmall)
+                    //gold dot for unread, like a messaging app
+                    if (unread) Box(Modifier.size(10.dp).background(BirchBarkColors.Gold, CircleShape))
                 }
             }
         }
     }
 }
 
+/** The strip at the top of an open conversation: who it's with and which campsite. */
+@Composable
+private fun ThreadHeader(name: String, site: String) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(BirchBarkColors.TealCard).padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Avatar(name)
+        Column(Modifier.padding(start = 12.dp)) {
+            Text(name, color = BirchBarkColors.Cream, fontWeight = FontWeight.Bold, maxLines = 1,
+                overflow = TextOverflow.Ellipsis)
+            if (site.isNotBlank()) {
+                Text(site, style = MaterialTheme.typography.labelMedium, color = BirchBarkColors.Gold)
+            }
+        }
+    }
+}
+
+/** Shown after a send succeeds, with a way back into the conversation. */
+@Composable
+private fun SentCard(onView: () -> Unit) {
+    MessageCard {
+        Text("✓ Message sent", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+            color = BirchBarkColors.Gold)
+        Button(onClick = onView, shape = RoundedCornerShape(50), colors = goldButton()) {
+            Text("View conversation", fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
 /**
- * Displays messages in chronological order, aligns each entry by sender and scrolls to the latest entry.
+ * Displays messages in chronological order as chat bubbles grouped by day, mine on the right,
+ * and scrolls to the latest entry.
  **/
 @Composable
 private fun History(messages: List<ReservationMessage>, fid: String, entrant: String, site: String, modifier: Modifier) {
     val list = rememberLazyListState()
-    LaunchedEffect(messages.lastOrNull()?.id) { if (messages.isNotEmpty()) list.scrollToItem(messages.lastIndex) }
-    LazyColumn(modifier, state = list, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        items(messages, key = { it.id }) { m ->
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = if (m.sender == fid) Alignment.End else Alignment.Start) {
-                Text(if (m.ownerSent) "$site management" else entrant, style = MaterialTheme.typography.labelLarge)
-                Text(DateFormat.getDateTimeInstance().format(Date(m.sentAt)), style = MaterialTheme.typography.labelSmall)
-                Text(m.body)
+    val days = FeedDays.byDay(messages, { it.sentAt })
+    val today = LocalDate.now()
+    //one separator per day plus one row per message
+    val rowCount = days.size + messages.size
+    LaunchedEffect(messages.lastOrNull()?.id) { if (rowCount > 0) list.scrollToItem(rowCount - 1) }
+    LazyColumn(modifier.fillMaxWidth(), state = list, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        days.forEach { (day, dayMessages) ->
+            item(key = "day-$day") { DaySeparator(FeedDays.dayLabel(dayMessages.first().sentAt, today)) }
+            items(dayMessages, key = { it.id }) { m ->
+                val mine = m.sender == fid
+                MessageBubble(
+                    fromMe = mine,
+                    header = null,
+                    title = if (mine) "You" else if (m.ownerSent) "$site management" else entrant,
+                    body = m.body,
+                    footer = null,
+                    time = FeedDays.timeLabel(m.sentAt)
+                )
             }
         }
     }
