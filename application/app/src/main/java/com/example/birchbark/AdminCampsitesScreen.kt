@@ -58,7 +58,8 @@ import com.example.birchbark.ui.theme.BirchBarkTheme
 
 /**
  * Loads and displays campsites for an admin to browse, filter, inspect, and remove
- * (US 03.01.01, US 03.04.01).
+ * (US 03.01.01, US 03.04.01). Admins can also moderate ratings and written reviews
+ * (US 03.09.01, US 03.10.01), and the displayed rating refreshes after removal.
  *
  * Campsite photos are loaded from the `images` collection and matched by `campsiteId`.
  * The screen tracks loading, errors, filter state, and the selected campsite locally.
@@ -294,14 +295,26 @@ fun AdminCampsitesScreen() {
             onDeleted = {
                 campsites = campsites.filterNot { it.campsiteId == campsite.campsiteId }
                 selectedCampsite = null
+            },
+            onRatingChanged = { rating ->
+                campsites = campsites.map {
+                    if (it.campsiteId == campsite.campsiteId) {
+                        it.copy(rating = rating)
+                    } else {
+                        it
+                    }
+                }
+
+                selectedCampsite = selectedCampsite?.copy(rating = rating)
             }
         )
     }
 }
 
 /**
- * US 01.12.01, US 03.01.01, US 03.04.01: adapts a QR-resolved campsite to the
- * existing admin details and delete-confirmation UI. No entrant actions are exposed.
+ * US 01.12.01, US 03.01.01, US 03.04.01, US 03.09.01, US 03.10.01:
+ * Adapts a QR-resolved campsite to the shared admin details, deletion and
+ * rating/review moderation UI. No entrant actions are exposed.
  * See prompt #042 in LLM.md (confirmed campsite removal).
  * @param campsite current campsite returned from the server.
  * @param onClose returns to the admin's previous screen.
@@ -329,20 +342,34 @@ fun AdminScannedCampsiteDetails(
 }
 
 /**
- * Shared existing admin details and confirmed deletion flow.
+ * US 03.01.01, US 03.04.01, US 03.09.01, US 03.10.01:
+ * Shared admin campsite details, confirmed deletion and rating/review moderation flow.
  * See prompts #034 and #042 in LLM.md (owner profile lookup and confirmed campsite removal).
  * @param campsite preview of the selected campsite.
  * @param onClose closes the details without deletion.
  * @param onDeleted called after the server confirms deletion.
+ * @param onRatingChanged receives the updated overall rating after rating removal.
  */
 @Composable
 private fun AdminCampsiteDetailsFlow(
     campsite: CampsitePreview,
     onClose: () -> Unit,
-    onDeleted: () -> Unit
+    onDeleted: () -> Unit,
+    onRatingChanged: (Double) -> Unit = {}
 ) {
     val finishDeletion = onDeleted
     var confirming by remember(campsite.campsiteId) { mutableStateOf(false) }
+
+    var showingReviews by remember(campsite.campsiteId) {
+        mutableStateOf(false)
+    }
+    var ratingsMode by remember(campsite.campsiteId) {
+        mutableStateOf(false)
+    }
+    var displayedRating by remember(campsite.campsiteId) {
+        mutableStateOf(campsite.rating)
+    }
+
     var deleting by remember(campsite.campsiteId) { mutableStateOf(false) }
     var deleteError by remember(campsite.campsiteId) { mutableStateOf<String?>(null) }
     var ownerName by remember(campsite.campsiteId) {
@@ -374,6 +401,22 @@ private fun AdminCampsiteDetailsFlow(
         }
     }
 
+    if (showingReviews) {
+        AdminReviewsRoute(
+            campsiteId = campsite.campsiteId,
+            campsiteName = campsite.name,
+            ratingsMode = ratingsMode,
+            onClose = {
+                showingReviews = false
+            },
+            onRatingChanged = { rating ->
+                displayedRating = rating
+                onRatingChanged(rating)
+            }
+        )
+        return
+    }
+
     if (!confirming) {
         AlertDialog(
             onDismissRequest = onClose,
@@ -383,8 +426,28 @@ private fun AdminCampsiteDetailsFlow(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Location: ${campsite.location}", color = Cream)
                     Text("Owner: $ownerName", color = Cream)
-                    Text("Rating: ★ ${campsite.rating}", color = Gold)
+                    Text("Rating: ★ $displayedRating", color = Gold)
                     Text("Current capacity: ${campsite.currentCapacity}", color = Cream)
+
+                    TextButton(
+                        modifier = Modifier.testTag("admin-view-reviews"),
+                        onClick = {
+                            ratingsMode = false
+                            showingReviews = true
+                        }
+                    ) {
+                        Text("View reviews", color = Gold)
+                    }
+
+                    TextButton(
+                        modifier = Modifier.testTag("admin-view-ratings"),
+                        onClick = {
+                            ratingsMode = true
+                            showingReviews = true
+                        }
+                    ) {
+                        Text("View ratings", color = Gold)
+                    }
                 }
             },
             dismissButton = {
