@@ -24,12 +24,14 @@ import androidx.compose.ui.unit.dp
  * @param enabled the current notification preference.
  * @param onEnabledChange called when the user changes the switch.
  * @param interactive false while the preference is loading or saving.
+ * @param label the setting displayed beside the switch.
  */
 @Composable
 fun NotificationSettingsSection(
     enabled: Boolean,
     onEnabledChange: (Boolean) -> Unit,
-    interactive: Boolean = true
+    interactive: Boolean = true,
+    label: String = "Enable in-app notifications"
 ) {
     Row(
         modifier = Modifier
@@ -38,7 +40,7 @@ fun NotificationSettingsSection(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text("Enable Notifications")
+        Text(label)
 
         Switch(
             checked = enabled,
