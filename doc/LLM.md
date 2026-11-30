@@ -4294,26 +4294,8 @@ When the owner has no related campsites, lotteries, reservations, bookings, or w
 > Claude wrote MessageBubble, DaySeparator and a FeedDays helper for day and time labels, redrew NotificationInboxScreen and SentNotificationsContent as day-grouped chat bubbles with the newest at the bottom, kept the existing test tags, and added unit tests for FeedDays.
 
 ---
-## Prompt #119 (Akshat)
 
-| Field | Details |
-|:------|:--------|
-| **Promptee** | Akshat Singh Chana |
-| **Agent** | Claude |
-| **Model** | Claude Opus 5.5 |
-| **Date** | 11-29-2026 |
-
-### Prompt
-
-> AuthenticatorTest.checkForAccountWorks fails with PERMISSION_DENIED. Find out why and fix it.
-
-### Answer
-
-> Claude found the test read the users document before any sign-in, which the users rule rejects, and added an anonymous sign-in before the read, matching what Authenticator does.
-
----
-
-## Prompt #120 (Yash)
+## Prompt #119 (Yash)
 
 | Field | Details |
 |:------|:--------|
@@ -4340,7 +4322,7 @@ override fun isValid(lottery: Lottery): Boolean {
 
 ---
 
-## Prompt #121 (Yash)
+## Prompt #120 (Yash)
 
 | Field | Details |
 |:------|:--------|
@@ -4365,7 +4347,7 @@ if (CurrentLottery.pick(lotteries) != null) {
 
 ---
 
-## Prompt #122 (Yash)
+## Prompt #121 (Yash)
 
 | Field | Details |
 |:------|:--------|
@@ -4393,7 +4375,7 @@ Checkbox(
 
 ---
 
-## Prompt #123 (Yash)
+## Prompt #122 (Yash)
 
 | Field | Details |
 |:------|:--------|
@@ -4417,7 +4399,7 @@ campsiteIds = ownerCampsites.map { it.id }
 
 ---
 
-## Prompt #124 (Yash)
+## Prompt #123 (Yash)
 
 | Field | Details |
 |:------|:--------|
@@ -4445,7 +4427,7 @@ while (quality >= MIN_QUALITY) {
 
 ---
 
-## Prompt #125 (Yash)
+## Prompt #124 (Yash)
 
 | Field | Details |
 |:------|:--------|
@@ -4470,7 +4452,7 @@ val picker = rememberLauncherForActivityResult(
 
 ---
 
-## Prompt #126 (Yash)
+## Prompt #125 (Yash)
 
 | Field | Details |
 |:------|:--------|
@@ -4496,7 +4478,7 @@ AndroidView(
 
 ---
 
-## Prompt #127 (Yash)
+## Prompt #126 (Yash)
 
 | Field | Details |
 |:------|:--------|
@@ -4520,7 +4502,7 @@ settings.userAgentValue = USER_AGENT
 
 ---
 
-## Prompt #128 (Yash)
+## Prompt #127 (Yash)
 
 | Field | Details |
 |:------|:--------|
@@ -4547,7 +4529,7 @@ update = { map ->
 
 ---
 
-## Prompt #129 (Yash)
+## Prompt #128 (Yash)
 
 | Field | Details |
 |:------|:--------|
@@ -4573,7 +4555,7 @@ override fun onNotFound() {
 
 ---
 
-## Prompt #130 (Yash)
+## Prompt #129 (Yash)
 
 | Field | Details |
 |:------|:--------|
@@ -4596,7 +4578,7 @@ update { if (it.campsite == null || it.campsite.id == campsiteId) it.copy(bookin
 
 ---
 
-## Prompt #131 (Yash)
+## Prompt #130 (Yash)
 
 | Field | Details |
 |:------|:--------|
@@ -4622,7 +4604,7 @@ batch.update(
 
 ---
 
-## Prompt #132 (Yash)
+## Prompt #131 (Yash)
 
 | Field | Details |
 |:------|:--------|
@@ -4649,7 +4631,7 @@ if (problem != null) {
 
 ---
 
-## Prompt #133 (Yash)
+## Prompt #132 (Yash)
 
 | Field | Details |
 |:------|:--------|
@@ -4672,7 +4654,7 @@ if (problem != null) {
 
 ---
 
-## Prompt #134 (Yash)
+## Prompt #133 (Yash)
 
 | Field | Details |
 |:------|:--------|
@@ -4695,5 +4677,24 @@ batch.update(lotteryRef, "campsiteIds", FieldValue.arrayUnion(invite.campsiteId)
 batch.update(inviteRef, "status", InviteStatus.ACCEPTED.name)
 batch.commit()
 ```
+
+---
+
+## Prompt #134 (Akshat)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Akshat Singh Chana |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-29-2026 |
+
+### Prompt
+
+> AuthenticatorTest.checkForAccountWorks fails with PERMISSION_DENIED. Find out why and fix it.
+
+### Answer
+
+> Claude found the test read the users document before any sign-in, which the users rule rejects, and added an anonymous sign-in before the read, matching what Authenticator does.
 
 ---
