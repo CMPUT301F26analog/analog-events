@@ -5410,3 +5410,571 @@ Text(glyph, color = color, fontSize = 24.sp, lineHeight = 28.sp, modifier = modi
 > Suggested iterating over errors to display each message in MaterialTheme.colorScheme.error and rendering successMessage in BirchBarkColors.Gold when non-null. I added these message blocks to ReviewScreen.kt.
 
 ---
+## Prompt #172 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Map the admin browse and removal tests to their user stories.
+
+### Answer
+
+```kotlin
+// US 03.01.01: Admin removes registered campsites.
+// US 03.02.01: Admin removes profiles.
+// US 03.04.01: Admin browses campsites.
+// US 03.05.01: Admin browses profiles.
+// US 03.11.01: Admin can act as an owner and/or entrant.
+```
+
+---
+
+## Prompt #173 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Add a test tag to the admin campsite delete button so my Compose test can find it.
+
+### Answer
+
+```kotlin
+IconButton(
+    modifier = Modifier.testTag("adminQrDeleteButton"),
+    onClick = { showDeleteConfirmation = true }
+) {
+    // Delete icon
+}
+```
+
+---
+
+## Prompt #174 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Write the Compose test steps to open the campsite deletion confirmation and cancel it.
+
+### Answer
+
+```kotlin
+composeRule.onNodeWithTag("adminQrDeleteButton").performClick()
+composeRule.onNodeWithText("Delete campsite?").assertIsDisplayed()
+composeRule.onNodeWithText("Cancel").performClick()
+composeRule.onNodeWithText("Whistlers Campground").assertIsDisplayed()
+
+composeRule.runOnIdle {
+    assertFalse(deletionReported)
+}
+```
+
+---
+
+## Prompt #175 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Add stable test tags to the Admin Profile deletion dialog buttons.
+
+### Answer
+
+```kotlin
+TextButton(
+    modifier = Modifier.testTag("admin-profile-delete-confirm"),
+    onClick = onDelete
+) {
+    Text("Delete")
+}
+
+TextButton(
+    modifier = Modifier.testTag("admin-profile-delete-cancel"),
+    onClick = onCancel
+) {
+    Text("Cancel")
+}
+```
+
+---
+
+## Prompt #176 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Extract the admin profile browse LazyRow into a composable that accepts profiles and a selection callback.
+
+### Answer
+
+```kotlin
+@Composable
+internal fun ColumnScope.AdminProfileBrowseContent(
+    profiles: List<ProfilePreview>,
+    onProfileSelected: (ProfilePreview) -> Unit
+) {
+    LazyRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .weight(1f),
+        contentPadding = PaddingValues(
+            horizontal = 20.dp,
+            vertical = 12.dp
+        ),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        items(profiles) { profile ->
+            ProfileCard(profile) {
+                onProfileSelected(profile)
+            }
+        }
+    }
+}
+```
+
+---
+
+## Prompt #177 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Replace the profile list LazyRow in AdminProfilesScreen with the extracted browse composable.
+
+### Answer
+
+```kotlin
+AdminProfileBrowseContent(
+    profiles = sortedProfiles,
+    onProfileSelected = { selectedProfile = it }
+)
+```
+
+---
+
+## Prompt #178 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Show the basic Compose instrumentation test setup for AndroidJUnit4.
+
+### Answer
+
+```kotlin
+@RunWith(AndroidJUnit4::class)
+class AdminCampsiteDeletionConfirmationTest {
+
+    @get:Rule
+    val composeRule = createComposeRule()
+}
+```
+
+---
+
+## Prompt #179 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Create a campsite sample for the deletion confirmation UI test.
+
+### Answer
+
+```kotlin
+val campsite = Campsite(
+    id = "campsite-1",
+    ownerId = "owner-1",
+    name = "Whistlers Campground",
+    location = "Jasper",
+    maxOccupancy = 4
+)
+```
+
+---
+
+## Prompt #180 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Render the campsite deletion details composable in the test.
+
+### Answer
+
+```kotlin
+composeRule.setContent {
+    BirchBarkTheme {
+        AdminScannedCampsiteDetails(
+            campsite = campsite,
+            onClose = {},
+            onDeleted = { deletionReported = true }
+        )
+    }
+}
+```
+
+---
+
+## Prompt #181 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Check that the campsite deletion dialog appears and canceling does not delete it.
+
+### Answer |
+
+```kotlin
+composeRule.onNodeWithTag("adminQrDeleteButton").performClick()
+composeRule.onNodeWithText("Delete campsite?").assertIsDisplayed()
+composeRule.onNodeWithText("Cancel").performClick()
+composeRule.onNodeWithText("Whistlers Campground").assertIsDisplayed()
+
+composeRule.runOnIdle {
+    assertFalse(deletionReported)
+}
+```
+
+---
+
+## Prompt #182 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+What tag should the campsite delete button use so the UI test can find it?
+
+### Answer
+
+```kotlin
+Modifier.testTag("adminQrDeleteButton")
+```
+
+---
+
+## Prompt #183 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Show how to replace the profile browse LazyRow call with the extracted content composable.
+
+### Answer
+
+```kotlin
+AdminProfileBrowseContent(
+    profiles = sortedProfiles,
+    onProfileSelected = { selectedProfile = it }
+)
+```
+
+---
+
+## Prompt #184 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Make the profile browse content accessible to the Android test source set.
+
+### Answer
+
+```kotlin
+internal data class ProfilePreview(
+    // Profile preview fields
+)
+
+internal fun ColumnScope.AdminProfileBrowseContent(
+    profiles: List<ProfilePreview>,
+    onProfileSelected: (ProfilePreview) -> Unit
+) {
+    // Browse content
+}
+```
+
+---
+
+## Prompt #185 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Why does `Modifier.weight(1f)` give an internal access error in the extracted content?
+
+### Answer
+
+```kotlin
+// Keep the ColumnScope receiver:
+internal fun ColumnScope.AdminProfileBrowseContent(/* parameters */) {
+    // Use Modifier.weight(1f) inside the ColumnScope.
+}
+
+// Remove this explicit import if present:
+// import androidx.compose.foundation.layout.weight
+```
+
+---
+
+## Prompt #186 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Render a role picker with the roles assigned to the admin profile.
+
+### Answer |
+
+```kotlin
+RoleSelectionScreen(
+    roles = listOf("admin", "owner", "entrant"),
+    onSelect = { selectedRole = it }
+)
+```
+
+---
+
+## Prompt #187 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Test that selecting Owner reports the owner role.
+
+### Answer |
+
+```kotlin
+composeRule.onNodeWithText("Owner").performClick()
+
+composeRule.runOnIdle {
+    assertEquals("owner", selectedRole)
+}
+```
+
+---
+
+## Prompt #188 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Test that selecting Entrant reports the entrant role.
+
+### Answer |
+
+```kotlin
+composeRule.onNodeWithText("Entrant").performClick()
+
+composeRule.runOnIdle {
+    assertEquals("entrant", selectedRole)
+}
+```
+
+---
+
+## Prompt #189 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Show the assertion for a role-selection screen test.
+
+### Answer |
+
+```kotlin
+composeRule.onNodeWithText("Choose your role").assertIsDisplayed()
+composeRule.onNodeWithText("Owner").assertIsDisplayed()
+composeRule.onNodeWithText("Entrant").assertIsDisplayed()
+```
+
+---
+
+## Prompt #190 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+What callback assertion should I use after selecting a role?
+
+### Answer |
+
+```kotlin
+var selectedRole: String? = null
+
+composeRule.runOnIdle {
+    assertEquals("owner", selectedRole)
+}
+```
+
+---
+
+## Prompt #191 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Write a test KDoc citation placeholder for the role selection test.
+
+### Answer |
+
+```kotlin
+/**
+ * UI tests for choosing a role assigned to an admin profile.
+ *
+ * Covers the role-selection part of US 03.11.01.
+ *
+ * LLM assistance: see doc/LLM.md, Prompt [TBD].
+ */
+```
+## Prompt #191 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Write a Compose test that checks selecting Owner sends the owner role through the selection callback.
+
+### Answer
+
+```kotlin
+var selectedRole: String? = null
+
+composeRule.setContent {
+    RoleSelectionScreen(
+        roles = listOf("admin", "owner", "entrant"),
+        onSelect = { selectedRole = it }
+    )
+}
+
+composeRule.onNodeWithText("Owner").performClick()
+
+composeRule.runOnIdle {
+    assertEquals("owner", selectedRole)
+}
+```
