@@ -1,3 +1,5 @@
+
+
 package com.example.birchbark
 
 import androidx.compose.ui.test.assertIsDisplayed
@@ -111,7 +113,7 @@ class CampsiteDetailsTest {
     fun details_backButtonGoesBack() {
         var backs = 0
         showDetails(whistlers, onBack = { backs++ })
-        composeRule.onNodeWithText("Back").performClick()
+        composeRule.onNodeWithText("< Back").performClick()
         assertEquals(1, backs)
     }
 }

@@ -129,7 +129,7 @@ class CampsiteGalleryTest {
     fun gallery_backButtonGoesBack() {
         var backTapped = false
         showGallery(listOf(lakePhoto), onBack = { backTapped = true })
-        composeRule.onNodeWithText("Back").performClick()
+        composeRule.onNodeWithText("< Back").performClick()
         assertTrue(backTapped)
     }
 

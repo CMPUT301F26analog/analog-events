@@ -107,7 +107,7 @@ class ReviewsScreenTest {
         var wentBack = false
         show(onBack = { wentBack = true })
 
-        composeRule.onNodeWithText("Back").performClick()
+        composeRule.onNodeWithText("< Back").performClick()
         assertTrue(wentBack)
     }
 
