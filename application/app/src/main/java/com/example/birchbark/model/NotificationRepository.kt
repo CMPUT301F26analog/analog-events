@@ -143,6 +143,58 @@ class NotificationRepository {
     ) {
         loadWhere("recipientId", recipientId, onResult, onFailure)
     }
+
+    /**
+     * Sends an owner notice once to each entrant with a current or upcoming
+     * confirmed reservation at [campsite]. Reports the number actually sent.
+     */
+    fun sendToBookedEntrants(
+        ownerId: String,
+        campsite: Campsite,
+        text: String,
+        onResult: (Int) -> Unit,
+        onFailure: (Exception) -> Unit
+    ) {
+        val body = text.trim()
+        if (ownerId.isBlank() || campsite.ownerId != ownerId ||
+            body.length !in 1..WaitlistMessage.MAX_LENGTH
+        ) {
+            onFailure(IllegalArgumentException("Choose your campsite and enter a valid message."))
+            return
+        }
+
+        // Resolve the audience when Send is tapped so recent cancellations are excluded.
+        db.collection("reservations")
+            .whereEqualTo("campsiteId", campsite.id)
+            .get(com.google.firebase.firestore.Source.SERVER)
+            .addOnSuccessListener { snapshot ->
+                val now = System.currentTimeMillis()
+                val recipients = snapshot.toObjects(Reservation::class.java)
+                    .filter { it.acceptsMessages(now) }
+                    .map { it.entrantId }
+                    .filter { it.isNotBlank() }
+                    .distinct()
+
+                if (recipients.isEmpty()) {
+                    onFailure(IllegalStateException("No active bookings for ${campsite.name}."))
+                    return@addOnSuccessListener
+                }
+
+                val notices = recipients.map { entrantId ->
+                    AppNotification(
+                        recipientId = entrantId,
+                        senderId = ownerId,
+                        type = NotificationType.OWNER_MESSAGE,
+                        title = "Message from ${campsite.name}",
+                        body = body,
+                        createdAt = now
+                    )
+                }
+                send(notices, onResult, onFailure)
+            }
+            .addOnFailureListener { onFailure(it) }
+    }
+
     /**
      * US 01.03.01, 01.03.02: Observes an entrant's inbox
      * in real time, newest first.

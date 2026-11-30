@@ -170,6 +170,7 @@ fun MyCampsitesList(
  * Draws the owner's campsites as photo cards (the same card the entrant and
  * admin lists use), with Register at the top. If the list is empty it shows
  * a message telling the owner to register one.
+ * The owner opens lottery invitations and notification history from the header bell.
  *
  * @param campsites the campsites to show.
  * @param onCampsiteClick called with the campsite the owner tapped.
@@ -202,24 +203,6 @@ fun MyCampsitesList(
                 modifier = Modifier.testTag("registerButton")
             ) {
                 Text("+ Register")
-            }
-        }
-
-        //less used links; Bookings, Messages and Sent are also in the bottom bar
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            //US 02.04.08: invites from other owners to join their lottery
-            TextButton(
-                onClick = onInvitesClick,
-                modifier = Modifier.testTag("invitesButton")
-            ) {
-                Text("Lottery invites", color = BirchBarkColors.Gold)
-            }
-            //US 02.10.02: everything the owner has sent
-            TextButton(
-                onClick = onSentClick,
-                modifier = Modifier.testTag("sentNotificationsButton")
-            ) {
-                Text("Sent notifications", color = BirchBarkColors.Gold)
             }
         }
 
