@@ -53,6 +53,7 @@ import com.example.birchbark.model.ReservationRepository
 import android.util.Log
 import com.example.birchbark.model.LotteryInviteRepository
 import com.example.birchbark.model.OwnerWaitlistRepository
+import com.example.birchbark.ui.theme.ScreenBackButton
 
 /**
  * US 02.01.04 View campsite details. The owner's campsite details screen from
@@ -90,6 +91,7 @@ import com.example.birchbark.model.OwnerWaitlistRepository
  * @param onGalleryClick called with the campsite when the owner taps View Gallery (US 02.01.02).
  * @param onQrClick called with the campsite when the owner taps View QR Code (US 02.02.01).
  * @param onInviteClick called with the current lottery when the owner taps Invite Another Owner (US 02.04.08).
+ * @param onViewWaitlist opens the selected lottery waitlist (US 02.09.01).
  */
 @Composable
 fun CampsiteDetailsScreen(
@@ -182,14 +184,11 @@ fun CampsiteDetailsScreen(
     val lotteryList = lotteries
 
     if (error != null) {
-        Column(
-            modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
+        Box(
+            modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)
         ) {
-            Text(error)
-            Spacer(modifier = Modifier.height(12.dp))
-            OutlinedButton(onClick = onBack) { Text("Back") }
+            ScreenBackButton(onBack = onBack)
+            Text(error, modifier = Modifier.align(Alignment.Center))
         }
     } else if (shown == null) {
         //still loading
@@ -318,6 +317,8 @@ fun CampsiteDetailsScreen(
  * @param bookedDatesText the campsite's booked date ranges, one per line (US 02.06.01).
  * @param onQrClick optional action for viewing the campsite QR code (US 02.02.01).
  * @param onWithdrawCampsite removes the displayed invited campsite from its lottery.
+ * @param canViewWaitlist true when a lottery waitlist can be viewed (US 02.09.01).
+ * @param onViewWaitlist called when the owner taps View Waitlist.
  */
 @Composable
 fun CampsiteDetailsContent(
@@ -346,7 +347,7 @@ fun CampsiteDetailsContent(
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        TextButton(onClick = onBack) { Text("‹ Back", color = BirchBarkColors.Gold) }
+        ScreenBackButton(onBack = onBack)
 
         //photo header with the name and location, like the admin and entrant cards
         PhotoCard(

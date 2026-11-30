@@ -16,7 +16,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.ByteArrayOutputStream
 
-// See [TBD 10] in LLM.md
+// See #139 in LLM.md
 
 /**
  * Intent tests for the profile photo section.

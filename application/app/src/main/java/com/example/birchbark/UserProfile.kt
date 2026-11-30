@@ -40,7 +40,7 @@ data class UserProfile(
     val roles: List<String> = emptyList(),
     val authUid: String = "",
     val registrationComplete: Boolean = false,
-    val profileImage: Blob? = null          // See [TBD 1] in LLM.md
+    val profileImage: Blob? = null          // See #156 in LLM.md
 ) {
 
 }

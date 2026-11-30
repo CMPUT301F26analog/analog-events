@@ -4745,3 +4745,1212 @@ Text(glyph, color = color, fontSize = 24.sp, lineHeight = 28.sp, modifier = modi
 ```
 
 ---
+
+## Prompt #137 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-25-2026 |
+
+### Prompt
+
+> Can you help me write Jetpack Compose UI tests for PolicyScreen and PolicyMenuItem using createComposeRule() to verify that the policy title, all sections from AppPolicy, the back button, and the menu navigation flow work properly? Here is my PolicyScreen and AppPolicy code: [INSERT CODE]
+
+### Answer
+
+> Provided Compose UI test methods using createComposeRule(), onNodeWithText(), onNodeWithTag(), and performScrollTo() to test the policy screen rendering, scrolling through AppPolicy.sections, and toggling between PolicyMenuItem and PolicyScreen. I adjusted the test tags and integrated the suite into PolicyScreenTest.kt.
+
+---
+
+## Prompt #138 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-27-2026 |
+
+### Prompt
+
+> How can I write instrumented Android tests for ProfileImageCodec.encode without relying on real gallery images or Firestore? I want to test cropping wide/tall photos into squares, not enlarging small images, file size limits, and handling invalid or missing files. Here is ProfileImageCodec: [INSERT CODE]
+
+### Answer
+
+> Suggested generating temporary solid-color Bitmap PNG files in context.cacheDir via InstrumentationRegistry to pass as Uri inputs into ProfileImageCodec.encode(), along with test assertions for square dimensions, MAX_BYTES size limits, and null returns on non-image or missing files. I implemented the helper functions and assertions in ProfileImageCodecTest.kt.
+
+---
+
+## Prompt #139 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-27-2026 |
+
+### Prompt
+
+> Can you help me write Compose UI tests for ProfilePhotoSection covering states with and without a profile photo, choosing/changing/removing a photo, disabled buttons while working = true, and displaying status/error messages? Here is ProfilePhotoSection: [INSERT CODE]
+
+### Answer
+
+> Generated a Compose UI test suite creating an in-memory ByteArray JPEG bitmap and testing node visibility and click callbacks across profileInitials, profileImage, choosePhotoButton, removePhotoButton, and photoMessage. I finalized the test cases and helper show() wrapper in ProfilePhotoSectionTest.kt.
+
+---
+
+## Prompt #140 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-29-2026 |
+
+### Prompt
+
+> Can you write Compose UI intent tests for ReservationConfirmationScreen to verify it displays the confirmation message, campsite name, multi-day and single-day date labels, and triggers onDone when "Done" is clicked? Here is the screen code: [INSERT CODE]
+
+### Answer
+
+> Outlined createComposeRule() tests verifying displayed text nodes for "Reservation confirmed", the campsite name, formatted datesLabel strings for multi-day and single-day stays, and the "Done" button click callback. I adapted the test dates and integrated them into ReservationConfirmationScreenTest.kt.
+
+---
+
+## Prompt #141 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-26-2026 |
+
+### Prompt
+
+> Can you help me write Compose UI tests for ReviewScreen to check star selection/clearing, posting a rating only, review only, or both, editing an existing review, loading/saving states, and disabling inputs when canReview is false? Here is ReviewScreen: [INSERT CODE]
+
+### Answer
+
+> Provided Compose test cases using onNodeWithTag (star-1 through star-5, reviewField, postReviewButton) to assert star symbol updates (★/☆), button enablement rules, pre-populated existing reviews, and disabled states for ineligible users. I refined the assertions and added them to ReviewScreenTest.kt.
+
+---
+
+## Prompt #142 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-26-2026 |
+
+### Prompt
+
+> Can you help me write JUnit unit tests for ReviewValidator, ReviewCalculator, and ReviewRepository to test review length/rating validation, campsite average rating recalculations (adding, updating, removing ratings), and rejecting invalid reviews before hitting Firestore? Here are those classes: [INSERT CODE]
+
+### Answer
+
+> Provided unit tests covering boundary cases for ReviewValidator (1–5 stars, 500-character trimmed limit, required IDs), ReviewCalculator.update() math without negative totals, and a RecordingCallback helper to verify ReviewRepository.saveReview and checkCanReview fail fast on invalid input. I implemented and organized the tests in ReviewTest.kt.
+
+---
+
+## Prompt #143 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-26-2026 |
+
+### Prompt
+
+> Can you write Compose UI tests for ReviewsScreen to test displaying the overall rating, review cards (including anonymous fallback when entrantName is blank), empty/loading/error states, and navigation callbacks? Here is ReviewsScreen: [INSERT CODE]
+
+### Answer
+
+> Outlined Compose UI tests asserting the overall rating header, rendered star strings (★★★★☆), "Anonymous Camper" fallback text, empty/loading/error messages, and click handlers for "Write or Edit Your Review" and "Back", plus a blank-ID check for ReviewRepository.getAllReviews. I finalized the test suite in ReviewsScreenTest.kt.
+
+---
+
+## Prompt #144 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-26-2026 |
+
+### Prompt
+
+> Can you help me write unit tests for datesLabel() and Reservation.datesLabelOrNull() to verify single-day stays, multi-day stays across month boundaries, making sure endOfDay doesn't roll over to the next day, and returning null when dates are missing? Here is the utility code: [INSERT CODE]
+
+### Answer
+
+> Provided JUnit test cases testing datesLabel with Time.startOfDay and Time.endOfDay across single-day and cross-month date ranges, as well as Reservation.datesLabelOrNull() when startDate or endDate is null. I added the tests to ReservationLabelsTest.kt.
+
+---
+
+## Prompt #145 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-27-2026 |
+
+### Prompt
+
+> Can you help me write JUnit unit tests for ImageSizing (sampleSize, squareCrop, outputSide), ProfileImageValidator, and ProfileImageRepository.setImage to verify image downsampling math, center-cropping, byte size limits, and early validation rejection? Here is the code: [INSERT CODE]
+
+### Answer
+
+> Generated unit tests verifying power-of-two downsampling in ImageSizing.sampleSize, center-crop coordinates in squareCrop, max-side capping in outputSide, byte-limit validation in ProfileImageValidator, and callback verification using a RecordingCallback in ProfileImageRepository. I integrated and refined the test methods in ProfileImageTest.kt.
+
+---
+
+## Prompt #146 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-27-2026 |
+
+### Prompt
+
+> How should I structure a ProfileImageRepository in Kotlin to save and delete a user's profile picture as a Firestore Blob on their users/{fid} document without overwriting their name or email, while keeping validation testable without Firebase?
+
+### Answer
+
+> Recommended lazy-initializing FirebaseFirestore.getInstance() so validation fails fast in unit tests, using .update("profileImage", Blob.fromBytes(image)) to modify only that field, FieldValue.delete() for removal, and callback interfaces (SaveCallback, RemoveCallback) to report results asynchronously. I implemented the full repository, KDoc comments, and error handling in ProfileImageRepository.kt.
+
+---
+
+## Prompt #147 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-27-2026 |
+
+### Prompt
+
+> What is a safe byte limit for storing compressed 256x256 JPEG profile images directly inside a Firestore document, and how should I validate the image bytes before saving?
+
+### Answer
+
+> Suggested setting MAX_BYTES = 200_000 (200 KB) to comfortably fit 15–40 KB square JPEGs while staying well below Firestore's 1 MB document size cap, and returning a list of validation error strings for blank user IDs, empty byte arrays, or oversized files. I wrote ProfileImageValidator.kt with these checks.
+
+---
+
+## Prompt #148 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-26-2026 |
+
+### Prompt
+
+> How can I safely update a campsite's ratingTotal and ratingCount when a user adds, edits, or removes a rating so that old ratings aren't double-counted and totals never drop below zero?
+
+### Answer
+
+> Provided a pure function pattern that subtracts oldRating (and decrements count) if present, adds newRating (and increments count) if present, and clamps both values using .coerceAtLeast(0) before returning a copied Campsite object. I integrated this logic into ReviewCalculator.kt.
+
+---
+
+## Prompt #149 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-26-2026 |
+
+### Prompt
+
+> How do I atomically save or update a user's review in a campsites/{campsiteId}/reviews/{entrantId} subcollection while simultaneously recalculating the parent campsite's ratingTotal and ratingCount in Firestore?
+
+### Answer
+
+> Outlined using db.runTransaction to read the campsite and any existing review document first, compute the new rating totals via ReviewCalculator, write the review document, and conditionally update the campsite's rating fields in a single atomic transaction. I implemented ReviewRepository.kt along with the query and moderation methods.
+
+---
+
+## Prompt #150 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-29-2026 |
+
+### Prompt
+
+> How can I write a method in WaitlistRepository to fetch all lottery IDs where a given userId currently has an entry in the lottery's waitlist subcollection using asynchronous Firestore callbacks?
+
+### Answer
+
+> Provided an implementation that fetches all documents in the lotteries collection, queries waitlist/{userId} on each lottery reference, tracks completion across parallel listeners using a counter and synchronized list, and invokes onResult once all checks finish. I added getWaitlistLotteryIdsForEntrant to WaitlistRepository.kt.
+
+---
+
+## Prompt #151 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-27-2026 |
+
+### Prompt
+
+> Can you help me update my Avatar and UserHeader Jetpack Compose components to decode and display optional ByteArray profile photo bytes instead of initials, and add an unread notification dot badge to the bell icon? Here is my current theme component code: [INSERT CODE]
+
+### Answer
+
+> Showed how to decode imageBytes using remember(imageBytes) with BitmapFactory.decodeByteArray(...).asImageBitmap(), render a circular cropped Image when non-null with a fallback to the initials Box, and layer a gold unread badge Box at Alignment.TopEnd inside UserHeader. I integrated these updates into the theme components.
+
+---
+
+## Prompt #152 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-25-2026 |
+
+### Prompt
+
+> How can I update PhotoCard so that if a campsiteId and coverImageId are passed in, it asynchronously fetches the campsite's gallery images from ImageRepository and displays the owner's selected cover image with a fallback to imageUrl? Here is PhotoCard: [INSERT CODE]
+
+### Answer
+
+> Suggested adding a LaunchedEffect(campsiteId, coverImageId, imageUrl) inside PhotoCard that calls ImageRepository().getImagesForCampsite() when needed and resolves the cover via ImageRepository.selectedCover(images, coverImageId) before passing it to RemotePhoto. I updated PhotoCard and CampsiteCard accordingly.
+
+---
+
+## Prompt #153 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-27-2026 |
+
+### Prompt
+
+> Can you write a RemotePhoto composable that accepts either a Base64-encoded image string or an HTTP(S) URL, decodes or downloads it off the main thread, and falls back to PhotoPlaceholder while loading or on failure?
+
+### Answer
+
+> Provided a RemotePhoto composable using LaunchedEffect(imageUrl) and withContext(Dispatchers.IO) to first attempt ImageUtils.base64ToImageBitmap() and fall back to URL(imageUrl).openStream() with BitmapFactory.decodeStream(), displaying PhotoPlaceholder whenever the bitmap is null. I added RemotePhoto to the theme components.
+
+---
+
+## Prompt #154 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-27-2026 |
+
+### Prompt
+
+> Can you help me write pure Kotlin helper functions for calculating power-of-two inSampleSize downsampling, centered square crop coordinates, and capped output dimensions so I can unit test profile image math without Android dependencies?
+
+### Answer
+
+> Outlined the Crop data class and ImageSizing object with sampleSize() (halving until the shorter side would drop below targetSide), squareCrop() (centering a square using the shorter dimension), and outputSide() (minOf(side, maxSide)). I created ImageSizing.kt with these functions.
+
+---
+
+## Prompt #155 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-27-2026 |
+
+### Prompt
+
+> How do I convert a user-selected image Uri in Android into a compressed 256x256 square JPEG ByteArray while respecting EXIF camera rotation and avoiding OutOfMemoryError on large photos?
+
+### Answer
+
+> Provided a four-step pipeline using BitmapFactory.Options (inJustDecodeBounds = true followed by inSampleSize), ExifInterface with Matrix.postRotate() to fix orientation, Bitmap.createBitmap() for center-cropping, and Bitmap.compress(Bitmap.CompressFormat.JPEG, 80, out). I implemented ProfileImageCodec.kt using ImageSizing.
+
+---
+
+## Prompt #156 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-27-2026 |
+
+### Prompt
+
+> What Firestore-compatible data type should I add to my UserProfile data class to store a compressed profile image directly on the user document? Here is UserProfile: [INSERT CODE]
+
+### Answer
+
+> Recommended adding val profileImage: Blob? = null using com.google.firebase.firestore.Blob, which Firestore natively serializes and deserializes as binary data on the document. I added the property and updated the KDoc in UserProfile.kt.
+
+---
+
+## Prompt #157 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-29-2026 |
+
+### Prompt
+
+> How can I add a multi-image gallery carousel with circular thumbnail previews, a photo counter chip, and next/previous arrows inside PhotoCard on CampsiteDetailsScreen while prioritizing the owner's coverImageId? Here is my current CampsiteDetailsScreen: [INSERT CODE]
+
+### Answer
+
+> Outlined fetching gallery photos via ImageRepository().getImagesForCampsite() inside LaunchedEffect, ordering the deduplicated list with ImageRepository.selectedCover() first, and adding circular RemotePhoto thumbnails to topEnd, an index counter StatusChip to topRow, and wrap-around navigation buttons to bottomEnd. I integrated the gallery controls into CampsiteDetailsScreen.kt.
+
+---
+
+## Prompt #158 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-29-2026 |
+
+### Prompt
+
+> Can you help me add a "Location" tab to CampsiteDetailsScreen that displays a CampsiteMapAndCoordinatesCard with formatted latitude/longitude text and our CampsiteMap composable when coordinates are valid, or a fallback message when they aren't?
+
+### Answer
+
+> Provided the CampsiteMapAndCoordinatesCard composable checking MapUtils.isValidLocation(), rendering MapUtils.locationText() alongside CampsiteMap, and showing "Map location not set for this campsite." otherwise. I wired the new DetailsSection.LOCATION tab into CampsiteDetailsScreen.kt.
+
+---
+
+## Prompt #159 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-25-2026 |
+
+### Prompt
+
+> Kotlin's standard library only has Pair and Triple—what's a clean way to destructure four UI fields (status label, chip kind, status message, and action label) inside a when block in EntrantApp?
+
+### Answer
+
+> Suggested defining a lightweight private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D) so the when expression can cleanly return and destructure all four values at once. I added Quad to EntrantApp.kt.
+
+---
+
+## Prompt #160 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-25-2026 |
+
+### Prompt
+
+> How can I load an entrant's active waitlist entries and reservations from Firestore in EntrantApp and combine them with Campsite and Lottery data into a unified list of EntrantLotteryItem states (Won, Reserved, Declined, Cancelled, Lost, Waitlist, Waiting)?
+
+### Answer
+
+> Outlined fetching campsites, lotteries, waitlist IDs, and entrant reservations inside a LaunchedEffect, then merging them in a remember block that maps each lottery's ReservationStatus or LotteryStatusCalculator state to display labels, ChipKind colors, and actions. I implemented the data-loading and mapping pipeline in EntrantApp.kt.
+
+---
+
+## Prompt #161 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-27-2026 |
+
+### Prompt
+
+> How do I convert currentProfile.profileImage (a Firestore Blob?) into a ByteArray? efficiently inside EntrantApp without re-converting on every recomposition?
+
+### Answer
+
+> Recommended wrapping currentProfile.profileImage?.toBytes() inside remember(currentProfile.profileImage) so the byte array is only extracted when the Blob reference changes. I added this to EntrantApp.kt.
+
+---
+
+## Prompt #162 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-25-2026 |
+
+### Prompt
+
+> Can you help me structure the main Scaffold in EntrantApp with EntrantBottomBar, a conditional UserHeader (hidden on the Profile tab), and tab switching between Home, Browse, Scan, Messages, and Profile? Here is my tab enum: [INSERT CODE]
+
+### Answer
+
+> Provided the Scaffold layout wiring EntrantBottomBar, rendering UserHeader when tab != EntrantTab.PROFILE, and switching tab content inside a weighted Box while resetting profilePage and messageBookingId on tab changes. I integrated the Scaffold into EntrantApp.kt.
+
+---
+
+## Prompt #163 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-25-2026 |
+
+### Prompt
+
+> How can I build EntrantBottomBar using Material 3 NavigationBar with our BirchBarkColors gold selection styling and a gold notification dot badge on the Messages tab when hasUnreadMessages is true?
+
+### Answer
+
+> Outlined EntrantBottomBar iterating over EntrantTab.entries with NavigationBarItemDefaults.colors() styled in Gold and DarkGreen, layering a bordered circular Box badge at Alignment.TopEnd over the GlyphIcon for EntrantTab.MESSAGES. I added EntrantBottomBar to EntrantApp.kt.
+
+---
+
+## Prompt #164 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-25-2026 |
+
+### Prompt
+
+> Can you help me build the YourLotteries composable for the entrant Home tab, including loading and empty states, PhotoCard items with status chips and action buttons, and an AlertDialog picker when a lottery covers multiple campsites?
+
+### Answer
+
+> Provided YourLotteries with a CircularProgressIndicator, EmptyState, LazyColumn of PhotoCard entries, and a pickCampsiteFor state driving an AlertDialog that lists each participating campsite button when tapping a multi-campsite lottery. I implemented and styled YourLotteries in EntrantApp.kt.
+
+---
+
+## Prompt #165 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-25-2026 |
+
+### Prompt
+
+> How should I structure ProfileTab in EntrantApp so system back navigation steps back from editing a review to the reviews list, and from any subpage back to ProfilePage.MENU?
+
+### Answer
+
+> Suggested using BackHandler(enabled = page != ProfilePage.MENU) to clear editingReviewItem first if non-null and otherwise call onPage(ProfilePage.MENU), paired with a when (page) router for Edit Profile, Reservations, Settings, Reviews, and Policy. I implemented ProfileTab in EntrantApp.kt.
+
+---
+
+## Prompt #166 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-25-2026 |
+
+### Prompt
+
+> Can you write a helper function statusOf() for EntrantReservationsScreen that maps a ReservationListItem to its uppercase badge label (CANCELLED, PAST, ACTIVE) and corresponding ChipKind based on today?
+
+### Answer
+
+> Provided a concise when expression checking item.cancelled first, then item.endDate.isBefore(today), and defaulting to "ACTIVE" to ChipKind.ACTIVE. I added statusOf() to EntrantReservationsScreen.kt.
+
+---
+
+## Prompt #167 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-27-2026 |
+
+### Prompt
+
+> How do I wire ActivityResultContracts.PickVisualMedia in Jetpack Compose with ProfileImageCodec.encode on Dispatchers.IO and ProfileImageRepository callbacks to handle adding, changing, and removing a user's profile photo?
+
+### Answer
+
+> Provided ProfilePhotoEditor using rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()), launching a coroutine with withContext(Dispatchers.IO) to encode the picked Uri, and updating working, message, isError, and onImageChanged inside SaveCallback and RemoveCallback. I integrated ProfilePhotoEditor into ProfilePhotoSection.kt.
+
+---
+
+## Prompt #168 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-25-2026 |
+
+### Prompt
+
+> Can you give me a simple Jetpack Compose screen for ReservationConfirmationScreen that displays "Reservation confirmed", the campsite name, the formatted date range, an optional slot for receipt actions, and a full-width "Done" button?
+
+### Answer
+
+> Outlined a centered, scrollable Column displaying the confirmation header, campsite title, booked dates string, receiptActions composable slot, and a birchBarkButtonColors() "Done" button. I added it to ReservationConfirmationScreen.kt.
+
+---
+
+## Prompt #169 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-25-2026 |
+
+### Prompt
+
+> How should I style the agreement checkbox and confirm button in ReservationRulesConfirmation so the checkbox resets if the campsite rules change and the "Confirm Reservation" button stays disabled until checked?
+
+### Answer
+
+> Suggested keying remember(campsite.id, campsite.rules, campsite.cancellationPolicy) for the agreed boolean state, styling the Checkbox with BirchBarkColors.Gold and BirchBarkColors.Cream, and setting enabled = agreed && enabled on the confirm Button. I integrated this into ReservationRulesConfirmation.kt.
+
+---
+
+## Prompt #170 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-26-2026 |
+
+### Prompt
+
+> How can I connect ReviewScreen to ReviewRepository in ReviewRoute so that submitting a rating or review saves it, builds a success message showing the campsite's updated average rating, and notifies the parent screen via onCampsiteUpdated?
+
+### Answer
+
+> Provided the onSubmit handler in ReviewRoute that constructs a Review, calls repository.saveReview(), formats the updated campsite.ratingLabel() into successMessage (distinguishing "Review posted" vs. "Review updated"), and invokes onCampsiteUpdated(campsite). I added this to ReviewRoute.kt.
+
+---
+
+## Prompt #171 (Eliza)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Eliza Lazar |
+| **Agent** | Gemini |
+| **Model** | Gemini |
+| **Date** | 11-29-2026 |
+
+### Prompt
+
+> How should I render validation error messages and save confirmation feedback below the submit button in ReviewScreen using our theme colors?
+
+### Answer
+
+> Suggested iterating over errors to display each message in MaterialTheme.colorScheme.error and rendering successMessage in BirchBarkColors.Gold when non-null. I added these message blocks to ReviewScreen.kt.
+
+---
+## Prompt #172 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Map the admin browse and removal tests to their user stories.
+
+### Answer
+
+```kotlin
+// US 03.01.01: Admin removes registered campsites.
+// US 03.02.01: Admin removes profiles.
+// US 03.04.01: Admin browses campsites.
+// US 03.05.01: Admin browses profiles.
+// US 03.11.01: Admin can act as an owner and/or entrant.
+```
+
+---
+
+## Prompt #173 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Add a test tag to the admin campsite delete button so my Compose test can find it.
+
+### Answer
+
+```kotlin
+IconButton(
+    modifier = Modifier.testTag("adminQrDeleteButton"),
+    onClick = { showDeleteConfirmation = true }
+) {
+    // Delete icon
+}
+```
+
+---
+
+## Prompt #174 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Write the Compose test steps to open the campsite deletion confirmation and cancel it.
+
+### Answer
+
+```kotlin
+composeRule.onNodeWithTag("adminQrDeleteButton").performClick()
+composeRule.onNodeWithText("Delete campsite?").assertIsDisplayed()
+composeRule.onNodeWithText("Cancel").performClick()
+composeRule.onNodeWithText("Whistlers Campground").assertIsDisplayed()
+
+composeRule.runOnIdle {
+    assertFalse(deletionReported)
+}
+```
+
+---
+
+## Prompt #175 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Add stable test tags to the Admin Profile deletion dialog buttons.
+
+### Answer
+
+```kotlin
+TextButton(
+    modifier = Modifier.testTag("admin-profile-delete-confirm"),
+    onClick = onDelete
+) {
+    Text("Delete")
+}
+
+TextButton(
+    modifier = Modifier.testTag("admin-profile-delete-cancel"),
+    onClick = onCancel
+) {
+    Text("Cancel")
+}
+```
+
+---
+
+## Prompt #176 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Extract the admin profile browse LazyRow into a composable that accepts profiles and a selection callback.
+
+### Answer
+
+```kotlin
+@Composable
+internal fun ColumnScope.AdminProfileBrowseContent(
+    profiles: List<ProfilePreview>,
+    onProfileSelected: (ProfilePreview) -> Unit
+) {
+    LazyRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .weight(1f),
+        contentPadding = PaddingValues(
+            horizontal = 20.dp,
+            vertical = 12.dp
+        ),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        items(profiles) { profile ->
+            ProfileCard(profile) {
+                onProfileSelected(profile)
+            }
+        }
+    }
+}
+```
+
+---
+
+## Prompt #177 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Replace the profile list LazyRow in AdminProfilesScreen with the extracted browse composable.
+
+### Answer
+
+```kotlin
+AdminProfileBrowseContent(
+    profiles = sortedProfiles,
+    onProfileSelected = { selectedProfile = it }
+)
+```
+
+---
+
+## Prompt #178 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Show the basic Compose instrumentation test setup for AndroidJUnit4.
+
+### Answer
+
+```kotlin
+@RunWith(AndroidJUnit4::class)
+class AdminCampsiteDeletionConfirmationTest {
+
+    @get:Rule
+    val composeRule = createComposeRule()
+}
+```
+
+---
+
+## Prompt #179 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Create a campsite sample for the deletion confirmation UI test.
+
+### Answer
+
+```kotlin
+val campsite = Campsite(
+    id = "campsite-1",
+    ownerId = "owner-1",
+    name = "Whistlers Campground",
+    location = "Jasper",
+    maxOccupancy = 4
+)
+```
+
+---
+
+## Prompt #180 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Render the campsite deletion details composable in the test.
+
+### Answer
+
+```kotlin
+composeRule.setContent {
+    BirchBarkTheme {
+        AdminScannedCampsiteDetails(
+            campsite = campsite,
+            onClose = {},
+            onDeleted = { deletionReported = true }
+        )
+    }
+}
+```
+
+---
+
+## Prompt #181 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Check that the campsite deletion dialog appears and canceling does not delete it.
+
+### Answer |
+
+```kotlin
+composeRule.onNodeWithTag("adminQrDeleteButton").performClick()
+composeRule.onNodeWithText("Delete campsite?").assertIsDisplayed()
+composeRule.onNodeWithText("Cancel").performClick()
+composeRule.onNodeWithText("Whistlers Campground").assertIsDisplayed()
+
+composeRule.runOnIdle {
+    assertFalse(deletionReported)
+}
+```
+
+---
+
+## Prompt #182 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+What tag should the campsite delete button use so the UI test can find it?
+
+### Answer
+
+```kotlin
+Modifier.testTag("adminQrDeleteButton")
+```
+
+---
+
+## Prompt #183 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Show how to replace the profile browse LazyRow call with the extracted content composable.
+
+### Answer
+
+```kotlin
+AdminProfileBrowseContent(
+    profiles = sortedProfiles,
+    onProfileSelected = { selectedProfile = it }
+)
+```
+
+---
+
+## Prompt #184 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Make the profile browse content accessible to the Android test source set.
+
+### Answer
+
+```kotlin
+internal data class ProfilePreview(
+    // Profile preview fields
+)
+
+internal fun ColumnScope.AdminProfileBrowseContent(
+    profiles: List<ProfilePreview>,
+    onProfileSelected: (ProfilePreview) -> Unit
+) {
+    // Browse content
+}
+```
+
+---
+
+## Prompt #185 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Why does `Modifier.weight(1f)` give an internal access error in the extracted content?
+
+### Answer
+
+```kotlin
+// Keep the ColumnScope receiver:
+internal fun ColumnScope.AdminProfileBrowseContent(/* parameters */) {
+    // Use Modifier.weight(1f) inside the ColumnScope.
+}
+
+// Remove this explicit import if present:
+// import androidx.compose.foundation.layout.weight
+```
+
+---
+
+## Prompt #186 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Render a role picker with the roles assigned to the admin profile.
+
+### Answer |
+
+```kotlin
+RoleSelectionScreen(
+    roles = listOf("admin", "owner", "entrant"),
+    onSelect = { selectedRole = it }
+)
+```
+
+---
+
+## Prompt #187 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Test that selecting Owner reports the owner role.
+
+### Answer |
+
+```kotlin
+composeRule.onNodeWithText("Owner").performClick()
+
+composeRule.runOnIdle {
+    assertEquals("owner", selectedRole)
+}
+```
+
+---
+
+## Prompt #188 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Test that selecting Entrant reports the entrant role.
+
+### Answer |
+
+```kotlin
+composeRule.onNodeWithText("Entrant").performClick()
+
+composeRule.runOnIdle {
+    assertEquals("entrant", selectedRole)
+}
+```
+
+---
+
+## Prompt #189 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Show the assertion for a role-selection screen test.
+
+### Answer |
+
+```kotlin
+composeRule.onNodeWithText("Choose your role").assertIsDisplayed()
+composeRule.onNodeWithText("Owner").assertIsDisplayed()
+composeRule.onNodeWithText("Entrant").assertIsDisplayed()
+```
+
+---
+
+## Prompt #190 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+What callback assertion should I use after selecting a role?
+
+### Answer |
+
+```kotlin
+var selectedRole: String? = null
+
+composeRule.runOnIdle {
+    assertEquals("owner", selectedRole)
+}
+```
+
+---
+
+## Prompt #191 (Anahita)
+
+| Field | Details |
+|---|---|
+| Promptee | Anahita Houshyar |
+| Agent | ChatGPT |
+| Model | GPT-6 (Codex) |
+| Date | 11-30-2026 |
+
+### Prompt
+
+Write a Compose test that checks selecting Owner sends the owner role through the selection callback.
+
+### Answer
+
+```kotlin
+var selectedRole: String? = null
+
+composeRule.setContent {
+    RoleSelectionScreen(
+        roles = listOf("admin", "owner", "entrant"),
+        onSelect = { selectedRole = it }
+    )
+}
+
+composeRule.onNodeWithText("Owner").performClick()
+
+composeRule.runOnIdle {
+    assertEquals("owner", selectedRole)
+}
+```

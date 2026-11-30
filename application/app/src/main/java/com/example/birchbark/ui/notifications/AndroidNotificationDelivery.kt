@@ -15,6 +15,8 @@ import com.example.birchbark.model.AppNotification
  * US 01.03.01, 01.03.02: Displays notifications through Android.
  *
  * Stores delivered notification IDs locally to prevent duplicate alerts.
+ *
+ * @param context Android context used for system notifications and local preferences.
  */
 class AndroidNotificationDelivery(context: Context) {
 
@@ -27,6 +29,9 @@ class AndroidNotificationDelivery(context: Context) {
 
     private val channelId = "birchbark_notifications"
 
+    /**
+     * Creates the system notification channel on Android versions that require channels.
+     */
     private fun createChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
 
@@ -44,6 +49,12 @@ class AndroidNotificationDelivery(context: Context) {
         }
     }
 
+    /**
+     * Displays an unread notification if system notifications are allowed and this
+     * recipient/notification ID has not already been delivered on the device.
+     *
+     * @param notification the inbox item to display as an Android alert.
+     */
     fun show(notification: AppNotification) {
 
         if (notification.read || notification.id.isBlank()) return

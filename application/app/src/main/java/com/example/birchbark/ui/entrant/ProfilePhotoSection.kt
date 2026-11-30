@@ -1,6 +1,6 @@
 package com.example.birchbark.ui.entrant
 
-// Photo picker: see [TBD 1] in References.md
+// Photo picker: see #15 in References.md
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -111,7 +111,7 @@ fun ProfilePhotoSection(
  * system photo picker (no storage permission needed), shrinks the picked photo
  * with [ProfileImageCodec], and saves it with [ProfileImageRepository].
  *
- * See [TBD 3] in LLM.md
+ * See #167 in LLM.md
  *
  * @param fid the entrant's FID, i.e. their document ID in the "users" collection.
  * @param name the entrant's name, for the initials.

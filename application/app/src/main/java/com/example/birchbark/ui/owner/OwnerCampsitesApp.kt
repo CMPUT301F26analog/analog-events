@@ -51,6 +51,7 @@ import com.google.firebase.firestore.FirebaseFirestore
  * Invite Another Owner opens
  * the invite screen and Lottery Invites opens the owner's invites (US 02.04.08).
  * Sent Notifications opens everything the owner has sent (US 02.10.02).
+ * View Waitlist opens the selected lottery's waitlist (US 02.09.01).
  *
  * The home screens (Campsites, Bookings, Messages, Sent) sit under a bottom
  * bar like the admin side; the other screens open full screen on top of them.
@@ -76,9 +77,11 @@ private enum class OwnerNoticePage { INBOX, NEW, SENT }
  * @param ownerId the owner's ID, passed to the list and register screens.
  * @param ownerName shown in the header above the bottom-bar screens.
  * @param imageBytes saved profile photo shown in the owner header.
+ * @param onProfileClick opens the signed-in user's profile from the welcome header.
  */
 @Composable
-fun OwnerCampsitesApp(ownerId: String, ownerName: String = "", imageBytes: ByteArray? = null) {
+fun OwnerCampsitesApp(ownerId: String, ownerName: String = "", imageBytes: ByteArray? = null,
+                      onProfileClick: (() -> Unit)? = null) {
     //which bottom-bar section is showing
     var tab by rememberSaveable { mutableStateOf(OwnerTab.CAMPSITES) }
 
@@ -315,7 +318,8 @@ fun OwnerCampsitesApp(ownerId: String, ownerName: String = "", imageBytes: ByteA
                         name = ownerName,
                         imageBytes = imageBytes,
                         hasUnreadNotifications = hasUnreadNotices || pendingInviteCount > 0,
-                        onNotificationsClick = { noticePage = OwnerNoticePage.INBOX }
+                        onNotificationsClick = { noticePage = OwnerNoticePage.INBOX },
+                        onProfileClick = onProfileClick,
                     )
                 }
                 Box(modifier = Modifier.weight(1f)) {

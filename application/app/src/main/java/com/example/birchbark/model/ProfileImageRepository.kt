@@ -4,7 +4,7 @@ import com.google.firebase.firestore.Blob
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 
-// See [TBD 4] in LLM.md
+// See #146 in LLM.md
 
 /**
  * Saves and removes an entrant's profile image. The image is a small square

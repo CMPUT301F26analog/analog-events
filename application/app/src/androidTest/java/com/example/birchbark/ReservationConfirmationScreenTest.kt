@@ -15,7 +15,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
 
-// See [TBD 3] in LLM.md
+// See #140 in LLM.md
 
 /**
  * Intent tests for the reservation confirmation screen.

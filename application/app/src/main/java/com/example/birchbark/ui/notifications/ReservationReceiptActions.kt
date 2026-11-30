@@ -25,6 +25,12 @@ import kotlinx.coroutines.withContext
 /**
  * US 01.05.02: Allows an entrant to receive their
  * confirmed reservation as a notification or downloadable CSV.
+ *
+ * @param reservation the confirmed reservation.
+ * @param campsite the reserved campsite.
+ * @param guestCount the number of guests included in the receipt.
+ * @param sendNotification saves the receipt and reports the number sent or an error;
+ *   a fake sender may be passed by UI tests.
  */
 @Composable
 fun ReservationReceiptActions(

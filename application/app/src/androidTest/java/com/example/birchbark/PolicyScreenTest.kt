@@ -20,7 +20,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-// See [TBD 1] in LLM.md
+// See #137 in LLM.md
 
 /**
  * Intent tests for the app policy screen.
@@ -57,7 +57,7 @@ class PolicyScreenTest {
     fun policy_backCallsOnBack() {
         var wentBack = false
         composeRule.setContent { BirchBarkTheme { PolicyScreen(onBack = { wentBack = true }) } }
-        composeRule.onNodeWithText("Back").performClick()
+        composeRule.onNodeWithText("‹ Back").performClick()
         assertTrue(wentBack)
     }
 
@@ -96,7 +96,7 @@ class PolicyScreenTest {
         composeRule.onNodeWithTag("policyMenuItem").performClick()
         composeRule.onNodeWithText(AppPolicy.TITLE).assertIsDisplayed()
 
-        composeRule.onNodeWithText("Back").performClick()
+        composeRule.onNodeWithText("‹ Back").performClick()
         composeRule.onNodeWithTag("policyMenuItem").assertIsDisplayed()
     }
 }

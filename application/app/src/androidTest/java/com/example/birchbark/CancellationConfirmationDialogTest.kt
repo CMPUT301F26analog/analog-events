@@ -44,6 +44,9 @@ class CancellationConfirmationDialogTest {
         )
     )
 
+    /**
+     * Checks that the cancelled reservation can be received as a notification or a CSV.
+     */
     @Test
     fun showsBothConfirmationOptions() {
         composeRule.setContent {
@@ -64,6 +67,9 @@ class CancellationConfirmationDialogTest {
             .assertIsDisplayed()
     }
 
+    /**
+     * Checks that requesting a notification sends the cancellation receipt to the entrant.
+     */
     @Test
     fun notificationOptionSendsConfirmation() {
 
@@ -93,6 +99,9 @@ class CancellationConfirmationDialogTest {
         }
     }
 
+    /**
+     * Checks that a skipped notification leaves the CSV option available.
+     */
     @Test
     fun optedOutEntrantCanStillDownloadCsv() {
 

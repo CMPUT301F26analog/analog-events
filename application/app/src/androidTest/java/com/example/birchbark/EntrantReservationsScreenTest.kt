@@ -57,6 +57,9 @@ class EntrantReservationsScreenTest {
         cancelled = true
     )
 
+    /**
+     * Renders the screen with supplied in-memory reservation rows.
+     */
     private fun showScreen(
         reservations: List<ReservationListItem> =
             listOf(current, upcoming, past, cancelled)
@@ -69,6 +72,9 @@ class EntrantReservationsScreenTest {
         }
     }
 
+    /**
+     * Checks that the default tab displays active reservations.
+     */
     @Test
     fun activeReservationsShownByDefault() {
         showScreen()
@@ -84,6 +90,9 @@ class EntrantReservationsScreenTest {
     }
 
     // US 01.06.02
+    /**
+     * Checks that selecting the Past tab shows ended reservations.
+     */
     @Test
     fun pastTabShowsOnlyPastReservations() {
         showScreen()
@@ -100,6 +109,9 @@ class EntrantReservationsScreenTest {
             .assertDoesNotExist()
     }
 
+    /**
+     * Checks that an empty active list displays its empty-state message.
+     */
     @Test
     fun emptyActiveReservationsShowsMessage() {
         showScreen(listOf(past))
@@ -108,6 +120,9 @@ class EntrantReservationsScreenTest {
             .assertIsDisplayed()
     }
 
+    /**
+     * Checks that an empty past list displays its empty-state message.
+     */
     @Test
     fun emptyPastReservationsShowsMessage() {
         showScreen(listOf(current, upcoming))
@@ -118,6 +133,9 @@ class EntrantReservationsScreenTest {
             .assertIsDisplayed()
     }
 
+    /**
+     * Checks that selecting an active booking opens its details.
+     */
     @Test
     fun tappingActiveReservationOpensDetails() {
         showScreen()
@@ -138,6 +156,9 @@ class EntrantReservationsScreenTest {
             .assertIsDisplayed()
     }
 
+    /**
+     * Checks that Back returns from booking details to the reservations list.
+     */
     @Test
     fun backButtonReturnsToReservations() {
         showScreen()
@@ -155,6 +176,9 @@ class EntrantReservationsScreenTest {
             .assertIsDisplayed()
     }
 
+    /**
+     * Checks that cancelled bookings are absent from active and past tabs.
+     */
     @Test
     fun cancelledReservationNeverAppears() {
         showScreen()
@@ -168,6 +192,9 @@ class EntrantReservationsScreenTest {
             .assertDoesNotExist()
     }
 
+    /**
+     * Checks that returning to the Active tab restores its list.
+     */
     @Test
     fun switchingTabsRestoresActiveList() {
         showScreen()

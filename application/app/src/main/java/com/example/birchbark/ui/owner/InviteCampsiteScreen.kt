@@ -34,6 +34,7 @@ import com.example.birchbark.model.CampsiteRepository
 import com.example.birchbark.model.InviteChecker
 import com.example.birchbark.model.Lottery
 import com.example.birchbark.model.LotteryInviteRepository
+import com.example.birchbark.ui.theme.ScreenBackButton
 
 /**
  * US 02.04.08 Multi-owner lottery. Lets the owner who made a lottery invite
@@ -135,7 +136,7 @@ fun InviteCampsiteContent(
     val shown = InviteChecker.invitable(campsites, lottery, search)
 
     Column(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)) {
-        TextButton(onClick = onBack) { Text("Back") }
+        ScreenBackButton(onBack = onBack)
         Text("Invite Another Owner", style = MaterialTheme.typography.headlineSmall)
         Text(
             "Invite another owner's campsite into your lottery. It only joins once they accept.",

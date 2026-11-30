@@ -46,6 +46,7 @@ import com.example.birchbark.ui.theme.RemotePhoto
 import androidx.compose.ui.platform.testTag
 import com.example.birchbark.model.CampsiteImage
 import com.example.birchbark.model.ImageRepository
+import com.example.birchbark.ui.theme.ScreenBackButton
 
 /**
  * Represents the sections displayed on a details screen, along with their UI metadata.
@@ -99,7 +100,7 @@ fun CampsiteDetailsScreen(
     onSelectCampsite: (Campsite) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    // See [TBD 10] in LLM.md
+    // See #157 in LLM.md
     var selectedSection by remember { mutableStateOf(DetailsSection.DESCRIPTION) }
     var repoImages by remember(campsite.id) { mutableStateOf(emptyList<CampsiteImage>()) }
     androidx.compose.runtime.LaunchedEffect(campsite.id) {
@@ -132,12 +133,7 @@ fun CampsiteDetailsScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Back button
-        TextButton(
-            onClick = onBack
-        ) {
-            Text("Back", color = BirchBarkColors.Gold)
-        }
+        ScreenBackButton(onBack = onBack)
 
         // Photo card with details: rating on top, then name, location and max occupancy
         PhotoCard(
@@ -312,7 +308,7 @@ fun CampsiteDetailsScreen(
     }
 }
 
-// See [TBD 9] in LLM.md
+// See #158 in LLM.md
 /**
  * Displays a card showing the [campsite]'s location name, formatted coordinates, and an
  * interactive [com.example.birchbark.ui.owner.CampsiteMap] when valid coordinates are available.

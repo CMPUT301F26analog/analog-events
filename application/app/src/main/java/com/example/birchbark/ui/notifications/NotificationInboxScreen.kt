@@ -14,6 +14,7 @@ import com.example.birchbark.model.NotificationLogs
 import com.example.birchbark.model.NotificationRepository
 import com.example.birchbark.model.NotificationType
 import com.example.birchbark.ui.theme.BirchBarkColors
+import com.example.birchbark.ui.theme.ScreenBackButton
 import com.example.birchbark.ui.theme.ScreenTitle
 import java.time.LocalDate
 
@@ -33,7 +34,6 @@ import java.time.LocalDate
  * Outstanding issues. It opens the reservations list, not the
  * one reservation the notification is about.
  *
- * @param fid the entrant's FID.
  * @param onBack returns to the previous screen.
  * @param onOpenReservations opens the entrant's reservations page.
  * @param fid FID of the user whose received notifications are displayed.
@@ -89,9 +89,7 @@ fun NotificationInboxScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        TextButton(onClick = onBack) {
-            Text("‹ Back", color = BirchBarkColors.Gold)
-        }
+        ScreenBackButton(onBack = onBack)
 
         Row(
             modifier = Modifier.fillMaxWidth(),

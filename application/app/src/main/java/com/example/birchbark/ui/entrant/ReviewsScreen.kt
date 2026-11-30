@@ -30,6 +30,7 @@ import com.example.birchbark.model.Campsite
 import com.example.birchbark.model.Review
 import com.example.birchbark.model.ReviewRepository
 import com.example.birchbark.ui.theme.BirchBarkColors
+import com.example.birchbark.ui.theme.ScreenBackButton
 import com.example.birchbark.ui.theme.birchBarkButtonColors
 import com.example.birchbark.util.ratingLabel
 import java.text.SimpleDateFormat
@@ -91,9 +92,7 @@ fun ReviewsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            TextButton(onClick = onBack) {
-                Text("Back", color = BirchBarkColors.Gold)
-            }
+            ScreenBackButton(onBack = onBack)
             Text(
                 text = campsiteName,
                 style = MaterialTheme.typography.titleLarge,

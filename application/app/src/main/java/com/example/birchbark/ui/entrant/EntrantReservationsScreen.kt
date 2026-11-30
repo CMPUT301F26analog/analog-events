@@ -37,6 +37,7 @@ import com.example.birchbark.ui.theme.PhotoCard
 import com.example.birchbark.ui.theme.ScreenTitle
 import com.example.birchbark.ui.theme.StatusChip
 import com.example.birchbark.ui.theme.BirchBarkColors
+import com.example.birchbark.ui.theme.ScreenBackButton
 
 /** Filter tabs shown at the top of the entrant's reservation list. */
 private enum class ReservationTab {
@@ -139,11 +140,7 @@ fun EntrantReservationsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (details != null) {
-            TextButton(
-                onClick = { selectedReservation = null }
-            ) {
-                Text("Back to reservations", color = BirchBarkColors.Gold)
-            }
+            ScreenBackButton(onBack = { selectedReservation = null })
 
             ScreenTitle("Reservation Details")
             if (onMessage != null && !details.cancelled && !details.endDate.isBefore(today)) {
@@ -303,7 +300,7 @@ private fun TabButton(
     }
 }
 
-// See [TBD 4] in LLM.md
+// See #166 in LLM.md
 /**
  * Works out the status marker for a reservation. The words are in capitals so
  * they don't clash with the "Active" and "Past" tab buttons.
