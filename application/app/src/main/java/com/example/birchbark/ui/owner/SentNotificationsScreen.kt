@@ -1,5 +1,6 @@
 package com.example.birchbark.ui.owner
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,7 +34,13 @@ import com.example.birchbark.model.Lottery
 import com.example.birchbark.model.LotteryRepository
 import com.example.birchbark.model.NotificationRepository
 import com.example.birchbark.model.SentNotifications
+import com.example.birchbark.ui.notifications.DaySeparator
+import com.example.birchbark.ui.notifications.FeedDays
+import com.example.birchbark.ui.notifications.MessageBubble
+import com.example.birchbark.ui.theme.BirchBarkColors
+import com.example.birchbark.ui.theme.ScreenTitle
 import com.example.birchbark.util.Time
+import java.time.LocalDate
 
 /**
  * US 02.10.02 View sent notifications. Shows the owner every notification they
@@ -130,7 +137,8 @@ fun SentNotificationsScreen(ownerId: String, onBack: () -> Unit) {
 }
 
 /**
- * Draws each sent message as a card, newest first.
+ * Draws the sent messages like a messaging app: gold bubbles on the right,
+ * grouped by day, newest at the bottom. See #118 in LLM.md.
  *
  * @param messages the owner's sent messages, from [SentNotifications.group].
  * @param lotteryLabels which lottery each one went to, by lottery ID.
@@ -142,35 +150,46 @@ fun SentNotificationsContent(
     lotteryLabels: Map<String, String>,
     onBack: () -> Unit
 ) {
-    Column(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)) {
-        TextButton(onClick = onBack) { Text("Back") }
-        Text("Sent Notifications", style = MaterialTheme.typography.headlineSmall)
-        Spacer(modifier = Modifier.height(8.dp))
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(BirchBarkColors.DarkGreen)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        TextButton(onClick = onBack) { Text("‹ Back", color = BirchBarkColors.Gold) }
+        ScreenTitle("Sent Notifications")
 
         if (messages.isEmpty()) {
-            Text("You haven't sent any notifications yet", modifier = Modifier.testTag("noSentNotifications"))
+            Text(
+                "You haven't sent any notifications yet",
+                color = BirchBarkColors.MutedText,
+                modifier = Modifier.testTag("noSentNotifications")
+            )
         } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(messages) { message ->
-                    Card(modifier = Modifier.fillMaxWidth().testTag("sentNotification")) {
-                        Column(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
-                            Text(
-                                "Sent " + Time.format(Time.toLocalDate(message.createdAt)),
-                                style = MaterialTheme.typography.labelMedium
-                            )
-                            val lotteryId = message.lotteryId
-                            Text(
-                                if (lotteryId == null) "Not about a lottery" else lotteryLabels[lotteryId] ?: "Loading...",
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(message.title, style = MaterialTheme.typography.titleMedium)
-                            Text(message.body, style = MaterialTheme.typography.bodyMedium)
-                            Text(
-                                SentNotifications.recipientsText(message.recipientCount),
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                        }
+            val today = LocalDate.now()
+            //the owner's own messages: gold bubbles on the right, newest at the bottom
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                reverseLayout = true,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                for ((day, dayMessages) in FeedDays.byDay(messages, { it.createdAt })) {
+                    items(dayMessages) { message ->
+                        val lotteryId = message.lotteryId
+                        MessageBubble(
+                            fromMe = true,
+                            header = if (lotteryId == null) "Not about a lottery" else lotteryLabels[lotteryId] ?: "Loading...",
+                            title = message.title,
+                            body = message.body,
+                            footer = SentNotifications.recipientsText(message.recipientCount),
+                            time = FeedDays.timeLabel(message.createdAt),
+                            modifier = Modifier.testTag("sentNotification")
+                        )
+                    }
+                    //reverse layout: added after the day's messages so it shows above them
+                    item(key = "day-$day") {
+                        DaySeparator(FeedDays.dayLabel(dayMessages.first().createdAt, today))
                     }
                 }
             }
