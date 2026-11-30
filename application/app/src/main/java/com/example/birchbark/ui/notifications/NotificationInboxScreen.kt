@@ -11,6 +11,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.birchbark.model.AppNotification
 import com.example.birchbark.model.NotificationRepository
+import com.example.birchbark.model.NotificationType
 
 /**
  * US 01.03.01, 01.03.02, 02.10.01: Displays notifications
@@ -18,15 +19,23 @@ import com.example.birchbark.model.NotificationRepository
  * messages sent to waitlisted entrants.
  *
  * Observes Firestore for changes and marks notifications
- * as read when opened.
+ * as read when opened. Tapping a notification about a
+ * reservation (won, confirmed or cancelled) opens the
+ * reservations page, the same one the lotteries page leads to.
+ * Any other notification opens in a pop-up.
+ *
+ * Outstanding issues. It opens the reservations list, not the
+ * one reservation the notification is about.
  *
  * @param fid the entrant's FID.
  * @param onBack returns to the previous screen.
+ * @param onOpenReservations opens the entrant's reservations page.
  */
 @Composable
 fun NotificationInboxScreen(
     fid: String,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onOpenReservations: () -> Unit = {}
 ) {
     val repository = remember { NotificationRepository() }
 
@@ -106,8 +115,6 @@ fun NotificationInboxScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable {
-                                    selected = notification
-
                                     if (!notification.read) {
                                         repository.markRead(
                                             id = notification.id,
@@ -117,6 +124,13 @@ fun NotificationInboxScreen(
                                                     ?: "Unable to mark as read."
                                             }
                                         )
+                                    }
+
+                                    //reservation notifications go to the reservations page, the rest open in a pop-up
+                                    if (opensReservations(notification.type)) {
+                                        onOpenReservations()
+                                    } else {
+                                        selected = notification
                                     }
                                 }
                         ) {
@@ -155,4 +169,17 @@ fun NotificationInboxScreen(
             }
         )
     }
+}
+
+/**
+ * Whether tapping a notification should open the entrant's reservations
+ * page instead of a pop-up. True for notifications about a reservation.
+ *
+ * @param type what the notification is about.
+ * @return true for a lottery win, a confirmed reservation or a cancelled one.
+ */
+fun opensReservations(type: NotificationType): Boolean {
+    return type == NotificationType.LOTTERY_WON ||
+            type == NotificationType.RESERVATION_CONFIRMED ||
+            type == NotificationType.RESERVATION_CANCELLED
 }
