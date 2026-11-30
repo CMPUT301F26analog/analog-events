@@ -217,7 +217,8 @@ private fun RoleHome(
             .statusBarsPadding()
     ) {
 
-        if (selected == "owner") {  // selected == 'entrant'
+        // allow owner or admin to select and edit their profile
+        if (selected == "owner" || selected == "admin") {  // selected == 'entrant'
             TextButton(
                 onClick = { viewingProfile = true }
             ) {
