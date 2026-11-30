@@ -4698,3 +4698,27 @@ batch.commit()
 > Claude found the test read the users document before any sign-in, which the users rule rejects, and added an anonymous sign-in before the read, matching what Authenticator does.
 
 ---
+
+## Prompt #135 (Akshat)
+
+| Field | Details |
+|:------|:--------|
+| **Promptee** | Akshat Singh Chana |
+| **Agent** | Claude |
+| **Model** | Claude Opus 5.5 |
+| **Date** | 11-29-2026 |
+
+### Prompt
+
+> The Message Center looks bad. Make it look like a messaging app, UI only, without changing how it works.
+
+### Answer
+
+> Claude kept all the state, listeners and send logic the same and only changed the layout: avatar cards for the inbox with a gold unread dot, a header for the open conversation, chat bubbles grouped by day (reusing MessageBubble and DaySeparator from #118), a rounded input bar with a gold Send button, and pill tabs instead of the owner side rail.
+
+```kotlin
+MessageBubble(fromMe = m.sender == fid, header = null, title = name, body = m.body,
+    footer = null, time = FeedDays.timeLabel(m.sentAt))
+```
+
+---
