@@ -5934,30 +5934,6 @@ composeRule.runOnIdle {
 
 ### Prompt
 
-Write a test KDoc citation placeholder for the role selection test.
-
-### Answer |
-
-```kotlin
-/**
- * UI tests for choosing a role assigned to an admin profile.
- *
- * Covers the role-selection part of US 03.11.01.
- *
- * LLM assistance: see doc/LLM.md, Prompt [TBD].
- */
-```
-## Prompt #191 (Anahita)
-
-| Field | Details |
-|---|---|
-| Promptee | Anahita Houshyar |
-| Agent | ChatGPT |
-| Model | GPT-6 (Codex) |
-| Date | 11-30-2026 |
-
-### Prompt
-
 Write a Compose test that checks selecting Owner sends the owner role through the selection callback.
 
 ### Answer
