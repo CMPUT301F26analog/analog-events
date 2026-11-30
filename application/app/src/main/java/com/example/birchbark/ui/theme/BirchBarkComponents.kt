@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.birchbark.model.Campsite
 import com.example.birchbark.util.ratingLabel
 import android.graphics.BitmapFactory
@@ -153,7 +154,7 @@ fun UserHeader(
                     .padding(8.dp)
                     .testTag("notificationsButton")
             ) {
-                Text("࿄", color = BirchBarkColors.Cream)
+                GlyphIcon("࿄", BirchBarkColors.Cream)
                 if (hasUnreadNotifications) {
                     Box(
                         modifier = Modifier
@@ -167,6 +168,20 @@ fun UserHeader(
             }
         }
     }
+}
+
+// See #136 in LLM.md
+/**
+ * A symbol used as an icon, like the bottom bar tabs. Sized in sp so it grows with the
+ * phone's font size setting instead of staying tiny on big or high-density screens.
+ *
+ * @param glyph the symbol to show.
+ * @param color the colour, or unspecified to take it from the parent (like a nav item).
+ * @param modifier modifier from the parent layout.
+ */
+@Composable
+fun GlyphIcon(glyph: String, color: Color = Color.Unspecified, modifier: Modifier = Modifier) {
+    Text(glyph, color = color, fontSize = 24.sp, lineHeight = 28.sp, modifier = modifier)
 }
 
 /** The colours a [StatusChip] can have. */

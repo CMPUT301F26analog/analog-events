@@ -50,6 +50,7 @@ import com.example.birchbark.ui.qr.QrScanScreen
 import com.example.birchbark.ui.screens.BlankEntrantScreen
 import com.example.birchbark.ui.screens.PolicyScreen
 import com.example.birchbark.ui.theme.BirchBarkColors
+import com.example.birchbark.ui.theme.GlyphIcon
 import com.example.birchbark.model.Campsite
 import com.example.birchbark.model.ReviewRepository
 import androidx.compose.foundation.lazy.LazyColumn
@@ -379,7 +380,7 @@ private fun EntrantBottomBar(selected: EntrantTab, onSelect: (EntrantTab) -> Uni
                 selected = selected == tab,
                 onClick = { onSelect(tab) },
                 icon = {
-                    Text(
+                    GlyphIcon(
                         tab.icon,
                         color = if (selected == tab) BirchBarkColors.DarkGreen else BirchBarkColors.MutedText
                     )
