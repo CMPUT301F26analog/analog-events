@@ -14,7 +14,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * UI tests for the admin profile deletion confirmation dialog.
+ * UI tests for confirming or canceling profile deletion.
+ *
+ * Covers US 03.02.01: an admin can remove profiles.
+ *
+ * LLM assistance: see doc/LLM.md, Prompt #175.
  */
 @RunWith(AndroidJUnit4::class)
 class AdminProfileDeletionConfirmationTest {

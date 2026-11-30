@@ -1,4 +1,5 @@
 package com.example.birchbark
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.ui.platform.testTag
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
@@ -207,19 +208,12 @@ fun AdminProfilesScreen() {
                     modifier = Modifier.padding(20.dp)
                 )
             }
-            else {
-                LazyRow(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    contentPadding = PaddingValues(
-                        horizontal = 20.dp,
-                        vertical = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    items(sortedProfiles) { profile ->
-                        ProfileCard(profile) {
-                            selectedProfile = profile } } } } } }
+            else {AdminProfileBrowseContent(
+                profiles = sortedProfiles,
+                onProfileSelected = { selectedProfile = it }
+            )
+               }}}
+
 
     // Shows the filter dialog while the admin is choosing profile filters.
     if (showFilters) {
@@ -535,7 +529,9 @@ private fun ProfileCard(
 
             Button(
                 onClick = onDetailsClick,
-                modifier = Modifier.padding(top = 24.dp),
+                modifier = Modifier
+                    .testTag("admin-profile-details-${profile.userId}")
+                    .padding(top = 24.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = ProfileGold,
                     contentColor = ProfileBackground))
@@ -554,7 +550,7 @@ private fun ProfileCard(
  * @property area Location/area of the owned campsite, if any.
  * @property imageData saved profile photo bytes, or null when no photo is set.
  */
-private data class ProfilePreview(
+internal data class ProfilePreview(
     val userId: String,
     val authUid: String,
     val name: String,
@@ -635,3 +631,33 @@ internal fun AdminProfileDeleteConfirmationDialog(
         }
     )
 }
+/**
+ * Displays profile cards for admin browsing without loading profiles from Firebase.
+ *
+ * @param profiles profiles to display.
+ * @param onProfileSelected called when the admin opens a profile's details.
+ */
+@Composable
+internal fun ColumnScope.AdminProfileBrowseContent(
+    profiles: List<ProfilePreview>,
+    onProfileSelected: (ProfilePreview) -> Unit
+) {
+    LazyRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .weight(1f),
+        contentPadding = PaddingValues(
+            horizontal = 20.dp,
+            vertical = 12.dp
+        ),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        items(profiles) { profile ->
+            ProfileCard(profile) {
+                onProfileSelected(profile)
+            }
+        }
+
+      }
+    }

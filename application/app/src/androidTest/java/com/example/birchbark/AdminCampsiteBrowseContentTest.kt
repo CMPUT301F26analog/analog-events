@@ -14,7 +14,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * UI tests for displaying campsite cards and opening their details from admin browse.
+ * UI tests for the content displayed while an admin browses campsites.
+ *
+ * Covers US 03.04.01: an admin can browse campsites.
+ *
+ * LLM assistance: see doc/LLM.md, Prompt #172.
  */
 @RunWith(AndroidJUnit4::class)
 class AdminCampsiteBrowseContentTest {

@@ -14,7 +14,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * UI test for the admin campsite deletion confirmation flow.
+ * UI tests for confirming or canceling campsite deletion.
+ *
+ * Covers US 03.01.01: an admin can remove registered campsites.
+ *
+ * LLM assistance: see doc/LLM.md, Prompt #173–#174, #178–#182
  */
 @RunWith(AndroidJUnit4::class)
 class AdminCampsiteDeletionConfirmationTest {

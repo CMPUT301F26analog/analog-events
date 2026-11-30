@@ -9,12 +9,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-
 /**
- * UI tests for choosing among the roles assigned to a profile.
+ * UI tests for choosing a role assigned to an admin profile.
  *
- * These tests render RoleSelectionScreen directly with sample role data, so they
- * do not launch MainActivity or connect to Firebase.
+ * Covers the role-selection part of US 03.11.01: an admin can act as a
+ * campsite owner and/or entrant using the admin profile.
+ *
+ * LLM assistance: see doc/LLM.md, Prompt #186–#190
  */
 @RunWith(AndroidJUnit4::class)
 class RoleSelectionScreenTest {
@@ -101,6 +102,47 @@ class RoleSelectionScreenTest {
 
         composeRule.runOnIdle {
             assertEquals("admin", selectedRole)
+        }
+    }
+    /**
+     * Checks that choosing Owner in the role picker reports the owner role.
+     */
+    @Test
+    fun selectingOwnerReportsOwnerRole() {
+        var selectedRole: String? = null
+
+        composeRule.setContent {
+            RoleSelectionScreen(
+                roles = listOf("admin", "owner", "entrant"),
+                onSelect = { selectedRole = it }
+            )
+        }
+
+        composeRule.onNodeWithText("Owner").performClick()
+
+        composeRule.runOnIdle {
+            assertEquals("owner", selectedRole)
+        }
+    }
+
+    /**
+     * Checks that choosing Entrant in the role picker reports the entrant role.
+     */
+    @Test
+    fun selectingEntrantReportsEntrantRole() {
+        var selectedRole: String? = null
+
+        composeRule.setContent {
+            RoleSelectionScreen(
+                roles = listOf("admin", "owner", "entrant"),
+                onSelect = { selectedRole = it }
+            )
+        }
+
+        composeRule.onNodeWithText("Entrant").performClick()
+
+        composeRule.runOnIdle {
+            assertEquals("entrant", selectedRole)
         }
     }
 }
