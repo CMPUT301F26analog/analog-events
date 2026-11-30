@@ -66,6 +66,8 @@ For any sources not forum, AI, or verbal, we will utilize IEEE (engineering refe
 
 [14] Firebase, "Writing conditions for Cloud Firestore Security Rules," Firebase. [Online] Available: https://firebase.google.com/docs/firestore/security/rules-conditions [Accessed: Nov. 04/2026]
 
+[15] Android Developers, "Photo picker," Android Developers. [Online] Available: https://developer.android.com/training/data-storage/shared/photopicker [Accessed: Nov. 27/2026]
+
 ## Text
 
 [2]
