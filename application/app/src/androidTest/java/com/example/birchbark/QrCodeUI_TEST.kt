@@ -61,7 +61,7 @@ class QrCodeUiTest {
         compose.onNodeWithTag("entrant-scan-tab").performClick()
         compose.onNodeWithTag("scanQrButton").performClick()
         compose.onNodeWithText("Pine Ridge").assertIsDisplayed()
-        compose.onNodeWithText("Back", substring = false).performClick()
+        compose.onNodeWithText("‹ Back", substring = false).performClick()
         compose.onNodeWithTag("scanQrButton").assertIsDisplayed()
     }
 

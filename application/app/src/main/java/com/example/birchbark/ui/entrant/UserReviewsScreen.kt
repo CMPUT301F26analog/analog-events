@@ -30,6 +30,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import androidx.compose.foundation.clickable
+import com.example.birchbark.ui.theme.ScreenBackButton
 
 /**
  * Profile screen listing all reviews posted by the signed-in entrant. Tapping a
@@ -72,9 +73,7 @@ fun UserReviewsRoute(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            TextButton(onClick = onBack) {
-                Text("Back", color = BirchBarkColors.Gold)
-            }
+            ScreenBackButton(onBack = onBack)
             ScreenTitle("Ratings & Reviews")
         }
 

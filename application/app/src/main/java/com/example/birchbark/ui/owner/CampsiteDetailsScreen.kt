@@ -53,6 +53,7 @@ import com.example.birchbark.model.ReservationRepository
 import android.util.Log
 import com.example.birchbark.model.LotteryInviteRepository
 import com.example.birchbark.model.OwnerWaitlistRepository
+import com.example.birchbark.ui.theme.ScreenBackButton
 
 /**
  * US 02.01.04 View campsite details. The owner's campsite details screen from
@@ -183,14 +184,11 @@ fun CampsiteDetailsScreen(
     val lotteryList = lotteries
 
     if (error != null) {
-        Column(
-            modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
+        Box(
+            modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)
         ) {
-            Text(error)
-            Spacer(modifier = Modifier.height(12.dp))
-            OutlinedButton(onClick = onBack) { Text("Back") }
+            ScreenBackButton(onBack = onBack)
+            Text(error, modifier = Modifier.align(Alignment.Center))
         }
     } else if (shown == null) {
         //still loading
@@ -349,7 +347,7 @@ fun CampsiteDetailsContent(
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        TextButton(onClick = onBack) { Text("‹ Back", color = BirchBarkColors.Gold) }
+        ScreenBackButton(onBack = onBack)
 
         //photo header with the name and location, like the admin and entrant cards
         PhotoCard(

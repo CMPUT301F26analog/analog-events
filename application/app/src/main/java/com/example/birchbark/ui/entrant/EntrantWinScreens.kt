@@ -51,6 +51,7 @@ import java.time.LocalDate
 import com.example.birchbark.ui.notifications.CancellationConfirmationDialog
 import com.example.birchbark.model.ReservationReceipt
 import com.example.birchbark.ui.notifications.ReservationReceiptActions
+import com.example.birchbark.ui.theme.ScreenBackButton
 
 
 // See #056 in LLM.md
@@ -152,7 +153,7 @@ fun EntrantReservationsRoute(
     val list = reservations
     val error = errorMessage
     Column(modifier = Modifier.fillMaxSize()) {
-        TextButton(onClick = onBack) { Text("Back", color = BirchBarkColors.Gold) }
+        ScreenBackButton(onBack = onBack)
 
         when {
             error != null -> Text(error, modifier = Modifier.padding(16.dp))
@@ -628,7 +629,7 @@ fun PickDatesContent(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        TextButton(onClick = onBack) { Text("Back", color = BirchBarkColors.Gold) }
+        ScreenBackButton(onBack = onBack)
 
         when {
             state.loadError != null -> Text(state.loadError, color = BirchBarkColors.Cream)

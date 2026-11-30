@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import com.example.birchbark.model.Campsite
 import com.example.birchbark.model.CampsiteImage
 import com.example.birchbark.model.ImageRepository
+import com.example.birchbark.ui.theme.ScreenBackButton
 import com.example.birchbark.util.ImageUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -240,7 +241,7 @@ fun CampsiteGalleryContent(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            TextButton(onClick = { opened = null }) { Text("Back to gallery") }
+            ScreenBackButton(onBack = { opened = null })
             GalleryPhoto(
                 image = openedImage,
                 modifier = Modifier.fillMaxWidth().testTag("bigImage")
@@ -281,7 +282,7 @@ fun CampsiteGalleryContent(
             .safeDrawingPadding()
             .padding(16.dp)
     ) {
-        TextButton(onClick = onBack) { Text("Back") }
+        ScreenBackButton(onBack = onBack)
         Text(
             "$campsiteName Gallery",
             style = MaterialTheme.typography.headlineSmall,

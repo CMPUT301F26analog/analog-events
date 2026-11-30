@@ -35,6 +35,7 @@ import com.example.birchbark.model.CurrentLottery
 import com.example.birchbark.model.Lottery
 import com.example.birchbark.model.LotteryRepository
 import com.example.birchbark.ui.theme.DatePickerField
+import com.example.birchbark.ui.theme.ScreenBackButton
 import com.example.birchbark.util.Time
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
@@ -181,7 +182,7 @@ fun CreateLotteryForm(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        TextButton(onClick = onCancel) { Text("Back") }
+        ScreenBackButton(onBack = onCancel)
         Text("Campsite Lottery", style = MaterialTheme.typography.headlineSmall)
 
         //US 02.04.02: tick every campsite that should be in this lottery

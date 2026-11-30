@@ -46,6 +46,7 @@ import com.example.birchbark.ui.theme.RemotePhoto
 import androidx.compose.ui.platform.testTag
 import com.example.birchbark.model.CampsiteImage
 import com.example.birchbark.model.ImageRepository
+import com.example.birchbark.ui.theme.ScreenBackButton
 
 /**
  * Represents the sections displayed on a details screen, along with their UI metadata.
@@ -132,12 +133,7 @@ fun CampsiteDetailsScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Back button
-        TextButton(
-            onClick = onBack
-        ) {
-            Text("Back", color = BirchBarkColors.Gold)
-        }
+        ScreenBackButton(onBack = onBack)
 
         // Photo card with details: rating on top, then name, location and max occupancy
         PhotoCard(

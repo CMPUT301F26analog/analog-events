@@ -48,6 +48,7 @@ import kotlinx.coroutines.withContext
 import java.net.URL
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.offset
+import androidx.compose.material3.TextButton
 import com.example.birchbark.model.CampsiteImage
 import com.example.birchbark.model.ImageRepository
 
@@ -186,6 +187,30 @@ fun UserHeader(
                     )
                 }
             }
+        }
+    }
+}
+
+/**
+ * Places the shared Back action at the top right of a screen's content.
+ * @param modifier applied to the clickable Back button
+ **/
+@Composable
+fun ScreenBackButton(
+    onBack: () -> Unit,
+    enabled: Boolean = true,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = Modifier.fillMaxWidth(),
+        contentAlignment = Alignment.CenterEnd
+    ) {
+        TextButton(onClick = onBack, enabled = enabled, modifier = modifier) {
+            Text(
+                text = "‹ Back",
+                color = if (enabled) BirchBarkColors.Gold
+                else BirchBarkColors.Gold.copy(alpha = 0.38f)
+            )
         }
     }
 }

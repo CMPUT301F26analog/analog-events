@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.dp
 import com.example.birchbark.UserProfile
 import com.example.birchbark.UserRepository
 import com.example.birchbark.model.ProfileDeletionCoordinator
+import com.example.birchbark.ui.theme.ScreenBackButton
 import com.example.birchbark.ui.theme.birchBarkButtonColors
 import com.example.birchbark.ui.theme.birchBarkFieldColors
 import com.google.firebase.installations.FirebaseInstallations
@@ -89,12 +90,7 @@ fun EditProfileScreen(
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        TextButton(
-            onClick = onBack,
-            enabled = !saving && !deleting
-        ) {
-            Text("Back")
-        }
+        ScreenBackButton(onBack = onBack, enabled = !saving && !deleting)
 
         Text(
             text = "Edit Profile",
