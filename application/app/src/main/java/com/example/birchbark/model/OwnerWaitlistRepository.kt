@@ -7,6 +7,22 @@ class OwnerWaitlistRepository {
 
     private val db = FirebaseFirestore.getInstance()
 
+    /**
+     * Links an invited owner's waitlist read to the campsite checked by Firestore.
+     **/
+    fun prepareInvitedRead(
+        lotteryId: String,
+        campsite: Campsite,
+        onReady: () -> Unit,
+        onFailure: (Exception) -> Unit
+    ) {
+        db.collection("lotteries").document(lotteryId)
+            .collection("waitlistReaders").document(campsite.ownerId)
+            .set(mapOf("campsiteId" to campsite.id))
+            .addOnSuccessListener { onReady() }
+            .addOnFailureListener { onFailure(it) }
+    }
+
     fun observeWaitlist(
         lotteryId: String,
         onResult: (List<String>) -> Unit,
