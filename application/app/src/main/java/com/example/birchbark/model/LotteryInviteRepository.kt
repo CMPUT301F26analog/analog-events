@@ -9,7 +9,7 @@ import com.google.firebase.firestore.FirebaseFirestore
  * "lotteryInvites" collection, and adds the campsite to the lottery when an
  * invite is accepted.
  *
- * Outstanding issues. An owner can't withdraw their campsite after accepting.
+ * An invited owner can withdraw an individual campsite before registration ends.
  */
 class LotteryInviteRepository {
 
@@ -134,5 +134,28 @@ class LotteryInviteRepository {
             .update("status", InviteStatus.DECLINED.name)
             .addOnSuccessListener { callback.onDone() }
             .addOnFailureListener { callback.onError("Couldn't decline, check your connection and try again") }
+    }
+
+    /**
+     * Removes the displayed campsite and marks its accepted invitation withdrawn.
+     *
+     * @param callback told if it worked.
+     * @param campsiteId the campsite Id being withdrawn
+     * @param lotteryId the lottery Id of the lottery the original owner created
+     *
+     **/
+    fun withdrawCampsite(lotteryId: String, campsiteId: String, callback: DoneCallback) {
+        val lottery = db.collection("lotteries").document(lotteryId)
+        val invite = db.collection("lotteryInvites").document("${lotteryId}_${campsiteId}")
+
+        val batch = db.batch()
+        batch.update(lottery, "campsiteIds", FieldValue.arrayRemove(campsiteId))
+        batch.update(invite, "status", InviteStatus.WITHDRAWN.name)
+        batch.commit()
+            .addOnSuccessListener { callback.onDone() }
+            .addOnFailureListener { error ->
+                Log.e("LotteryInviteRepository", "Withdrawal failed", error)
+                callback.onError("Couldn't remove this campsite. Check that registration is still open.")
+            }
     }
 }

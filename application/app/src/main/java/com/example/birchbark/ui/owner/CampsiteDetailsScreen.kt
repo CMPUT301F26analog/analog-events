@@ -51,6 +51,7 @@ import com.example.birchbark.model.BookedDates
 import com.example.birchbark.model.Reservation
 import com.example.birchbark.model.ReservationRepository
 import android.util.Log
+import com.example.birchbark.model.LotteryInviteRepository
 import com.example.birchbark.model.OwnerWaitlistRepository
 
 /**
@@ -104,6 +105,8 @@ fun CampsiteDetailsScreen(
 ) {
     val repository = remember { CampsiteRepository() }
     val lotteryRepository = remember { LotteryRepository() }
+    val inviteRepository = remember { LotteryInviteRepository() }
+    var withdrawing by remember(campsiteId) { mutableStateOf(false) }
     val reservationRepository = remember { ReservationRepository() }
     var loadedCampsite by remember { mutableStateOf<Campsite?>(null) }
     // bug fix for multicampsite lottery detail view
@@ -214,6 +217,12 @@ fun CampsiteDetailsScreen(
         val current = lotteryList?.let { CurrentLottery.pick(it) }
         val ownsLottery = current != null && current.ownerId == shown.ownerId
 
+        // Bug fix to allow an owner to leave a multicampsite lottery depending
+        // on campsite they are viewing.
+        val withdrawableLottery = current?.takeIf {
+            !ownsLottery && shown.id in it.campsiteIds && now < it.registrationEnd
+        }
+
         val canEditLottery = ownsLottery
 
         val selectedLottery = lotteryList?.let { list ->
@@ -236,9 +245,9 @@ fun CampsiteDetailsScreen(
             onInviteClick = { current?.let { onInviteClick(it) } },
             bookedDatesText = booked?.let { BookedDates.label(it) } ?: "Loading...",
             canViewWaitlist = selectedLottery?.id?.isNotBlank() == true,
-            // Edited to handle invited owner access to view lottery details
+          // Edited to handle invited owner access to view lottery details
             onViewWaitlist = {
-                selectedLottery?.let { lottery ->
+                selectedLottery?.takeIf { it.id.isNotBlank() }?.let { lottery ->
                     if (lottery.ownerId == shown.ownerId) {
                         onViewWaitlist(lottery.id)
                     } else {
@@ -246,11 +255,36 @@ fun CampsiteDetailsScreen(
                             lotteryId = lottery.id,
                             campsite = shown,
                             onReady = { onViewWaitlist(lottery.id) },
-                            onFailure = { waitlistError = it.localizedMessage ?: "Unable to open waitlist." }
+                            onFailure = {
+                                waitlistError = it.localizedMessage ?: "Unable to open waitlist."
+                            }
                         )
                     }
                 }
-            }
+            },
+            // withdraw a specific campsite from a multi campsite lottery
+            onWithdrawCampsite = withdrawableLottery?.let { lottery ->
+                {
+                    if (!withdrawing) {
+                        withdrawing = true
+                        inviteRepository.withdrawCampsite(
+                            lottery.id,
+                            shown.id,
+                            object : LotteryInviteRepository.DoneCallback {
+                                override fun onDone() {
+                                    withdrawing = false
+                                    lotteries = lotteries?.filterNot { it.id == lottery.id }
+                                }
+
+                                override fun onError(message: String) {
+                                    withdrawing = false
+                                    errorMessage = message
+                                }
+                            }
+                        )
+                    }
+                }
+            },
         )
         // Alert dialog box in case of not able to load a lottery detail
         waitlistError?.let { message ->
@@ -283,6 +317,7 @@ fun CampsiteDetailsScreen(
  * @param onInviteClick called when the owner taps Invite Another Owner.
  * @param bookedDatesText the campsite's booked date ranges, one per line (US 02.06.01).
  * @param onQrClick optional action for viewing the campsite QR code (US 02.02.01).
+ * @param onWithdrawCampsite removes the displayed invited campsite from its lottery.
  */
 @Composable
 fun CampsiteDetailsContent(
@@ -300,7 +335,8 @@ fun CampsiteDetailsContent(
     bookedDatesText: String = "No booked dates yet",
     canViewWaitlist: Boolean = false,
     onViewWaitlist: () -> Unit = {},
-    onQrClick: (() -> Unit)? = null
+    onQrClick: (() -> Unit)? = null,
+    onWithdrawCampsite: (() -> Unit)? = null
 ) {
     Column(
         modifier = Modifier
@@ -387,6 +423,15 @@ fun CampsiteDetailsContent(
                         .testTag("viewWaitlistButton")
                 ) {
                     Text("View Waitlist", color = BirchBarkColors.Gold)
+                }
+                // allow to withdraw specified campsite from multi camp lottery
+                if (onWithdrawCampsite != null) {
+                    OutlinedButton(
+                        onClick = onWithdrawCampsite,
+                        modifier = Modifier.fillMaxWidth().testTag("withdrawCampsiteButton")
+                    ) {
+                        Text("Remove this campsite from lottery", color = BirchBarkColors.Gold)
+                    }
                 }
             }
         }

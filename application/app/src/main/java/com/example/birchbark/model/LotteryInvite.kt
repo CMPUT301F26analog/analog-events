@@ -44,4 +44,7 @@ enum class InviteStatus {
 
     /** The other owner said no. */
     DECLINED,
+
+    /** The invited owner removed this campsite before registration ended. */
+    WITHDRAWN,
 }
