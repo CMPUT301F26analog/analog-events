@@ -159,8 +159,8 @@ class EditProfileScreenTest {
         composeRule.onNodeWithTag("saveProfileButton")
             .performScrollTo()
             .performClick()
-
-        assertEquals("5871234567", saved?.phoneNumber)
+        // Updated from bug fix
+        assertEquals("(587) 123-4567", saved?.phoneNumber)
     }
 
     @Test

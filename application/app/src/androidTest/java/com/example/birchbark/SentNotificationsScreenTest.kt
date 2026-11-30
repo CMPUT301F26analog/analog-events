@@ -10,6 +10,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.birchbark.model.NotificationType
 import com.example.birchbark.model.SentNotifications
 import com.example.birchbark.ui.owner.MyCampsitesList
+import com.example.birchbark.ui.owner.OwnerCampsitesApp
 import com.example.birchbark.ui.owner.SentNotificationsContent
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -21,6 +22,7 @@ import org.junit.runner.RunWith
  * Covers US 02.10.02 (view sent notifications).
  *
  * Uses the drawing part of the screen with fake messages, so these don't need Firestore.
+ * Content tests use fake messages. The navigation test follows the owner's bell to Sent.
  */
 @RunWith(AndroidJUnit4::class)
 class SentNotificationsScreenTest {
@@ -60,13 +62,16 @@ class SentNotificationsScreenTest {
         composeRule.onNodeWithTag("noSentNotifications").assertExists()
     }
 
+    // Verifies that an owner can open sent notifications through the header bell.
+    // Part of bug fixing when doing UI change layout, test needed to be updated to reflect this change
     @Test
-    fun myCampsites_sentButtonOpensScreen() {
-        var opened = false
+    fun ownerBell_opensInboxThenSentNotifications() {
         composeRule.setContent {
-            MyCampsitesList(campsites = listOf(), onCampsiteClick = {}, onSentClick = { opened = true })
+            OwnerCampsitesApp(ownerId = "test-owner", ownerName = "Test Owner")
         }
-        composeRule.onNodeWithTag("sentNotificationsButton").performClick()
-        assertTrue(opened)
+
+        composeRule.onNodeWithTag("notificationsButton").performClick()
+        composeRule.onNodeWithText("Sent").performClick()
+        composeRule.onNodeWithTag("ownerSentNotificationsScreen").assertExists()
     }
 }
