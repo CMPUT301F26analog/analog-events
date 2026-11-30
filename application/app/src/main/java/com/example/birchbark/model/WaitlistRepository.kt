@@ -71,11 +71,21 @@ class WaitlistRepository {
                 ) -> JoinResult.WAITLIST_FULL
 
                 else -> {
+                    // US 02.09.01: keep the entrant's name as it was when they joined.
+                    // Part of bug fix to live update entrants name, and propagate for waitlist calls
+                    val profile = transaction.get(db.collection("users").document(userId))
+                    val firstName = profile.getString("firstName").orEmpty().trim()
+                    val lastName = profile.getString("lastName").orEmpty().trim()
+                    require(firstName.isNotEmpty() && lastName.isNotEmpty()) {
+                        "A first and last name are required to join the waitlist."
+                    }
+
                     transaction.set(
                         entrantRef,
                         mapOf(
                             "userId" to userId,
-                            "joinedAt" to FieldValue.serverTimestamp()
+                            "joinedAt" to FieldValue.serverTimestamp(),
+                            "entrantName" to "$firstName $lastName"
                         )
                     )
 
