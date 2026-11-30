@@ -1,17 +1,21 @@
 package com.example.birchbark.ui.notifications
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.birchbark.model.AppNotification
+import com.example.birchbark.model.NotificationLogs
 import com.example.birchbark.model.NotificationRepository
 import com.example.birchbark.model.NotificationType
+import com.example.birchbark.ui.theme.BirchBarkColors
+import com.example.birchbark.ui.theme.ScreenTitle
+import java.time.LocalDate
 
 /**
  * US 01.03.01, 01.03.02, 02.10.01: Displays notifications
@@ -19,10 +23,12 @@ import com.example.birchbark.model.NotificationType
  * messages sent to waitlisted entrants.
  *
  * Observes Firestore for changes and marks notifications
- * as read when opened. Tapping a notification about a
- * reservation (won, confirmed or cancelled) opens the
- * reservations page, the same one the lotteries page leads to.
- * Any other notification opens in a pop-up.
+ * as read when opened. Drawn like a messaging app: bubbles
+ * grouped by day, newest at the bottom (see #118 in LLM.md).
+ * Tapping a notification about a reservation (won, confirmed
+ * or cancelled) opens the reservations page, the same one the
+ * lotteries page leads to. Other bubbles already show their
+ * full text, so tapping just marks them read.
  *
  * Outstanding issues. It opens the reservations list, not the
  * one reservation the notification is about.
@@ -51,10 +57,6 @@ fun NotificationInboxScreen(
         mutableStateOf<String?>(null)
     }
 
-    var selected by remember(fid) {
-        mutableStateOf<AppNotification?>(null)
-    }
-
     DisposableEffect(fid) {
         val listener = repository.observeInbox(
             recipientId = fid,
@@ -78,18 +80,15 @@ fun NotificationInboxScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .safeDrawingPadding()
+            .background(BirchBarkColors.DarkGreen)
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         TextButton(onClick = onBack) {
-            Text("Back")
+            Text("‹ Back", color = BirchBarkColors.Gold)
         }
 
-        Text(
-            text = "Notifications",
-            style = MaterialTheme.typography.headlineMedium
-        )
+        ScreenTitle("Notifications")
 
         if (error != null) {
             Text(
@@ -99,22 +98,33 @@ fun NotificationInboxScreen(
         }
 
         when {
-            loading -> CircularProgressIndicator()
+            loading -> CircularProgressIndicator(color = BirchBarkColors.Gold)
 
             notifications.isEmpty() && error == null -> {
-                Text("No notifications yet.")
+                Text("No notifications yet.", color = BirchBarkColors.MutedText)
             }
 
             else -> {
+                val today = LocalDate.now()
+                //newest at the bottom, and the list starts there, like a messaging app
                 LazyColumn(
                     modifier = Modifier.weight(1f),
+                    reverseLayout = true,
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(notifications, key = { it.id }) { notification ->
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
+                    for ((_, dayMessages) in FeedDays.byDay(notifications.sortedByDescending { it.createdAt }, { it.createdAt })) {
+                        items(dayMessages, key = { it.id }) { notification ->
+                            MessageBubble(
+                                fromMe = false,
+                                header = NotificationLogs.typeLabel(notification.type),
+                                title = notification.title,
+                                body = notification.body,
+                                footer = null,
+                                time = FeedDays.timeLabel(notification.createdAt),
+                                unread = !notification.read,
+                                modifier = Modifier.testTag("inboxMessage"),
+                                onClick = {
+                                    //opening a message marks it read
                                     if (!notification.read) {
                                         repository.markRead(
                                             id = notification.id,
@@ -125,55 +135,27 @@ fun NotificationInboxScreen(
                                             }
                                         )
                                     }
-
-                                    //reservation notifications go to the reservations page, the rest open in a pop-up
+                                    //reservation notifications go to the reservations page
                                     if (opensReservations(notification.type)) {
                                         onOpenReservations()
-                                    } else {
-                                        selected = notification
                                     }
                                 }
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(16.dp)
-                            ) {
-                                Text(
-                                    text = notification.title,
-                                    fontWeight = if (notification.read)
-                                        FontWeight.Normal
-                                    else FontWeight.Bold
-                                )
-
-                                Text(notification.body)
-
-                                if (!notification.read) {
-                                    Text("Unread")
-                                }
-                            }
+                            )
+                        }
+                        //reverse layout: added after the day's messages so it shows above them
+                        item(key = "day-" + dayMessages.first().id) {
+                            DaySeparator(FeedDays.dayLabel(dayMessages.first().createdAt, today))
                         }
                     }
                 }
             }
         }
     }
-
-    selected?.let { notification ->
-        AlertDialog(
-            onDismissRequest = { selected = null },
-            title = { Text(notification.title) },
-            text = { Text(notification.body) },
-            confirmButton = {
-                TextButton(onClick = { selected = null }) {
-                    Text("Close")
-                }
-            }
-        )
-    }
 }
 
 /**
  * Whether tapping a notification should open the entrant's reservations
- * page instead of a pop-up. True for notifications about a reservation.
+ * page. True for notifications about a reservation.
  *
  * @param type what the notification is about.
  * @return true for a lottery win, a confirmed reservation or a cancelled one.
